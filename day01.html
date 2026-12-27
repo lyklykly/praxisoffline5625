@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 1 — Piaget vs. Vygotsky</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 1 · 2026-11-11 (수)</div>
+    <h1>Piaget vs. Vygotsky: Two Roads to Cognitive Development</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">혼자 탐험하는 꼬마 과학자 vs 함께 한 칸 오르는 학습자</p>
+    <div class="chips">
+      <span class="chip strong">I. Students as Learners · 31%</span>
+      <span class="chip">I.A</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도</span>
+      <span class="chip">5362 연결: ZPD·scaffolding·private speech</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p>Piaget = 아이는 스스로 탐색하며 지식을 만드는 꼬마 과학자, 생각은 4단계(stages)를 같은 순서로 거친다. Vygotsky = 배움은 사회적·언어적, 도움을 받으면 할 수 있는 구간(ZPD)에서 더 잘 아는 사람(MKO)이 비계(scaffolding)를 주고 점점 줄인다.</p>
+      <p>Study Companion I.A의 기초 이론가 목록(Piaget, Vygotsky)과 key concepts(schema, zone of proximal development)에 직접 나온다. 시험은 이름 대신 교실 장면을 주고 '이 교사 행동과 가장 일치하는 이론·개념', '가장 적절한 다음 단계'를 묻는다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en"><mark>Piaget</mark> saw the child as a little scientist who builds knowledge by exploring.</p><p class="ko">→ 피아제: 아이 = 스스로 탐험하는 꼬마 과학자.</p></div>
+      <div class="pair"><p class="en">Children move through four <mark>stages</mark> in the same order: sensorimotor, preoperational, concrete operational, and formal operational.</p><p class="ko">→ 4단계, 순서는 바뀌지 않음 (감·전·구·형).</p></div>
+      <div class="pair"><p class="en">When new information fits what a child already knows, it is <mark>assimilation</mark>. When the child must change the idea, it is <mark>accommodation</mark>.</p><p class="ko">→ 기존 틀에 끼워 넣기 = 동화, 틀을 고치기 = 조절.</p></div>
+      <div class="pair"><p class="en">Confusion (<mark>disequilibrium</mark>) pushes the child to find balance again (<mark>equilibration</mark>).</p><p class="ko">→ '어? 이상하다' → 다시 균형 찾기가 성장의 엔진.</p></div>
+      <div class="pair"><p class="en"><mark>Vygotsky</mark> said children learn by talking and working with other people.</p><p class="ko">→ 비고츠키: 배움은 사회적 상호작용 + 언어.</p></div>
+      <div class="pair"><p class="en">The <mark>zone of proximal development (ZPD)</mark> is what a child can do with help but cannot yet do alone.</p><p class="ko">→ ZPD = 혼자는 아직, 도움 받으면 되는 구간.</p></div>
+      <div class="pair"><p class="en">A <mark>more knowledgeable other (MKO)</mark> gives <mark>scaffolding</mark> and then takes it away step by step.</p><p class="ko">→ 교사·또래가 비계 제공 → 점점 제거.</p></div>
+      <div class="pair"><p class="en"><mark>Private speech</mark> (talking to yourself) helps children guide their own thinking.</p><p class="ko">→ 혼잣말 = 스스로 생각을 이끄는 도구 (Vygotsky).</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Sensorimotor (약 0–2세)</td><td>감각과 몸 움직임으로 세상 탐색, object permanence(대상 영속성) 형성</td><td>영아반: 담요 밑에 숨긴 공을 찾아냄</td><td>까꿍 놀이·감각 탐색처럼 반복해서 만지고 움직이는 놀이 제공</td></tr>
+          <tr><td>Preoperational (약 2–7세)</td><td>말·상징이 폭발적으로 늘지만 egocentrism(자기중심성), 보존(conservation) 개념 아직 없음</td><td>K: 같은 양의 주스를 길쭉한 컵에 옮기자 '더 많아졌다'고 함</td><td>구체물·그림·실제 조작 활동, 추상 규칙만 설명하는 수업 줄이기</td></tr>
+          <tr><td>Concrete operational (약 7–11세)</td><td>보존·가역성·분류 가능, 단 구체물이 있어야 논리가 잘 됨</td><td>3학년: 분수 막대로 1/2 = 2/4 확인</td><td>manipulatives와 실제 예시로 논리 연습</td></tr>
+          <tr><td>Formal operational (약 11세 이상)</td><td>추상적·가설적 사고, 'if… then' 가설-연역 추론</td><td>고등 과학: 진자 실험에서 변인 하나씩 통제</td><td>가설 설계·토론·증명 과제, 그래도 구체 예시로 연결</td></tr>
+          <tr><td>ZPD + scaffolding</td><td>혼자 못하지만 도움 받으면 가능한 과제에서 지원 → 점점 제거</td><td>2학년 한국어 사용 EL: 문장틀 'I think ___ because ___'로 의견 말하기</td><td>문장틀·시범 제공 후 익숙해지면 하나씩 빼기</td></tr>
+          <tr><td>MKO (more knowledgeable other)</td><td>나보다 더 잘 아는 사람 = 교사, 또래, 형제</td><td>중학교 수학: 잘하는 친구와 짝지어 풀이 설명하기</td><td>역할과 설명하기 규칙이 있는 짝 활동으로 구조화</td></tr>
+          <tr><td>Private speech</td><td>소리 내어 하는 혼잣말로 자기 행동 조절, 나중에 속말(inner speech)이 됨</td><td>1학년이 블록을 쌓으며 '빨간 거 먼저, 그다음 파란 거' 중얼거림</td><td>막지 않고 허용, 교사도 think-aloud로 시범</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">단계 나이는 대략적 기준이다. 시험은 나이보다 특징(보존 개념, 자기중심성, 가설 추론)으로 단계를 판별하게 만든다.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: Piaget vs Vygotsky</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Piaget</th><th>Vygotsky</th><th>시험 단서</th></tr></thead>
+        <tbody>
+          <tr><td>배움의 원천</td><td>개인의 탐색·실험 (cognitive constructivism)</td><td>사회적 상호작용과 문화 (sociocultural, social constructivism)</td><td>'explores on her own' vs 'with a peer / with the teacher'</td></tr>
+          <tr><td>발달과 학습</td><td>발달이 먼저, 준비(readiness)되면 학습</td><td>학습이 발달을 이끈다</td><td>'not yet ready' vs 'can do with help'</td></tr>
+          <tr><td>언어</td><td>사고의 결과; 혼잣말 = egocentric speech</td><td>사고의 도구; 혼잣말 = private speech → inner speech</td><td>'talks to himself while working' → Vygotsky</td></tr>
+          <tr><td>교사 역할</td><td>자료·환경을 준비하는 촉진자, 인지 갈등 유발</td><td>MKO로서 비계 제공 후 점점 제거</td><td>'gradually removes support' → Vygotsky</td></tr>
+          <tr><td>핵심 용어</td><td>stages, schema, assimilation, accommodation, conservation, egocentrism</td><td>ZPD, MKO, scaffolding, private speech</td><td>용어가 이론가 이름표</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>감·전·구·형 (Piaget 단계 순서)</b><span>감각운동기(sensorimotor) → 전조작기(preoperational) → 구체적 조작기(concrete operational) → 형식적 조작기(formal operational). 순서는 건너뛰거나 바뀌지 않는다.</span></div>
+      <div class="mn"><b>두 살 넘어 세븐일레븐 (경계 나이 2 · 7 · 11)</b><span>약 0–2세 감각운동 / 2–7세 전조작 / 7–11세 구체적 조작 / 11세 이상 형식적 조작. 2살을 넘기고 7-Eleven(7과 11)에서 단계가 바뀐다. 나이는 대략적인 기준.</span></div>
+      <div class="mn"><b>동화 = 그대로 쏙, 조절 = 틀을 고침</b><span>강아지만 아는 아이가 소를 보고 '큰 멍멍이!' = 기존 틀에 그대로 넣기(assimilation). '소는 개가 아니구나' 하고 새 범주를 만들기 = 틀 고치기(accommodation).</span></div>
+      <div class="mn"><b>ZPD 신호등</b><span>초록 = 혼자 할 수 있음 / 노랑 = 도움 받으면 할 수 있음 = ZPD, 여기서 가르친다 / 빨강 = 도움 받아도 아직 어려움.</span></div>
+      <div class="mn"><b>비고츠키의 '비' = 비계의 '비'</b><span>ZPD·MKO·scaffolding·private speech는 모두 '함께, 말로' 배우는 Vygotsky 용어. 비계(scaffolding)는 공사가 끝나면 떼어 낸다 = 점점 제거.</span></div>
+      <div class="mn"><b>혼잣말 이름표 두 개</b><span>Piaget = egocentric speech(자기중심적 말, 자라면 사라짐), Vygotsky = private speech(생각을 이끄는 도구, 속말이 됨). 보기에 private speech가 나오면 Vygotsky.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>피아제는 단계(혼자 탐험), 비고츠키는 비계(함께 한 칸)!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (I.A)</td><td>I.A 기초 이론가 목록에 Piaget·Vygotsky, key concepts에 schema·zone of proximal development, 발달 단계와 '학습 이론으로 교실 문제 해결'이 있다.</td><td><span class="verdict-chip ok">맞음</span></td><td>이름 회상보다 장면 → 이론·개념 연결로 대비.</td></tr>
+          <tr><td>구 PLT 교재 오류 (§4.3 Cliffs, §4.2 REA)</td><td>scaffolding을 'social learning theory'(Cliffs) 또는 ZPD와 함께 Bruner(REA)로 채점한 문항.</td><td><span class="verdict-chip no">교정</span></td><td>ZPD·scaffolding이 지문에 있으면 Vygotsky. social learning = Bandura. 'scaffolding' 용어 자체는 Wood, Bruner &amp; Ross(1976).</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'ZPD = 아이가 혼자 할 수 있는 수준', 'Piaget는 사회적 상호작용을 완전히 무시했다'처럼 너무 좁힌 정의.</td><td><span class="verdict-chip no">교정</span></td><td>ZPD = 혼자 수준과 도움 받은 수준 사이. Piaget도 또래와의 의견 충돌이 인지 갈등을 만든다고 봤지만 중심은 개인의 구성.</td></tr>
+          <tr><td>꼭 볼 것</td><td>단계 나이는 대략적 기준. 문항은 보존 개념, 자기중심성, 가설 추론 같은 특징으로 단계를 판별하게 한다.</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>특징 단어 → 단계: conservation 없음 = 전조작, 구체물 논리 = 구체적 조작, 가설·추상 = 형식적 조작.</td></tr>
+          <tr><td>ETS 토론 질문 관점 (I.A)</td><td>발달 이론을 실제 교실 문제(과제가 너무 어렵거나 쉬움, 추상 설명만 하는 수업)에 적용하는 방법.</td><td><span class="verdict-chip add">보충</span></td><td>정답 = 발달 수준에 맞는 구체물 + 도움 받으면 되는 과제 + 점점 줄이는 지원.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>The teacher gradually removes the sentence frames as students gain confidence. → scaffolding (Vygotsky)</li>
+      <li>A student insists the tall glass has more juice after it is poured from a short, wide glass. → 전조작기, 보존(conservation) 개념 없음</li>
+      <li>Students work on tasks just beyond what they can do alone, with a peer's help. → ZPD + MKO</li>
+      <li>The child changes his idea that every four-legged animal is a dog. → accommodation (조절)</li>
+      <li>Students design an experiment to test which variable changes a pendulum's swing. → 형식적 조작기 (가설-연역 추론)</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>with assistance / with support / with a peer</td><td>ZPD, Vygotsky</td></tr>
+          <tr><td>gradually / fade / withdraw support</td><td>scaffolding (점점 제거)</td></tr>
+          <tr><td>hands-on / concrete materials / manipulatives</td><td>구체적 조작기(또는 전조작기)에 맞는 수업</td></tr>
+          <tr><td>abstract / hypothetical / if… then</td><td>형식적 조작기</td></tr>
+          <tr><td>talks to himself while working</td><td>private speech (Vygotsky)</td></tr>
+          <tr><td>new information conflicts with what she believed</td><td>disequilibrium → accommodation</td></tr>
+          <tr><td>MOST consistent with Vygotsky</td><td>사회적 상호작용 + 언어 + 도움이 있는 보기</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>형제 용어 바꿔치기: assimilation ↔ accommodation</li>
+      <li>다른 이론가: ZPD·scaffolding을 Bandura(social learning)나 Piaget에 붙인 보기</li>
+      <li>단계 나이 틀림: 1학년을 형식적 조작기로, 고등학생은 추상 사고가 불가능하다고 단정</li>
+      <li>비계를 끝까지 유지: 사라지지 않는 도움은 scaffolding이 아니라 의존</li>
+      <li>ZPD 밖 과제: 너무 어려운 과제를 혼자 하게 하거나, 이미 아는 것만 반복</li>
+      <li>'준비될 때까지 기다린다'만 있는 보기: 학생 과소평가</li>
+      <li>혼잣말을 문제 행동으로 보고 금지하는 보기</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답 보기는 지문 단서(학년·나이, 혼자 vs 함께, 도움이 줄어드는지, 언어 사용)에 맞는 이론을 고르고, 교사 행동은 구체적이다: 구체물 제공, 역할이 있는 또래 협력, 문장틀 같은 비계를 주고 점점 줄이기, 현재 수준보다 한 칸 높은 과제.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 'Which theorist proposed the ZPD?' 같은 회상 문항 → 5625에서는 이론가 이름 없이 교실 장면·수업안을 주고 '이 교사 행동과 가장 일치하는 개념', 'Vygotsky 이론에 따른 가장 적절한 계획', '수업의 가장 큰 약점'을 묻는다. 오답은 같은 가족 용어(assimilation/accommodation)와 다른 이론가(Bandura, Bruner).</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 표시: BEST / MOST / weakness / 몇 개 고르기</li>
+      <li>지문 단서 표시: 학년·나이, 혼자 vs 함께, 도움이 줄어드는지, 언어 사용</li>
+      <li>단서 → 이론: 단계·schema = Piaget / ZPD·MKO·비계·혼잣말 = Vygotsky</li>
+      <li>오답 원형 지우기: 형제 용어, 다른 이론가, 나이 틀림, 과소평가·통제</li>
+      <li>남은 보기 중 구체적이고 발달에 맞는 교사 행동 고르기</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 4 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>시작 전에: 시험 오리엔테이션</summary>
+      <ul>
+        <li>시험 구조: 선택형 100문항 / 120분 → 문항당 약 72초, 서술형 없음. 막히면 플래그하고 넘어갔다가 돌아오기.</li>
+        <li>4영역 비율: I Students as Learners 약 31% · II Instructional Process 약 30% · III Assessment 약 20% · IV Professional Development, Leadership, and Community 약 19%. 오늘 주제는 I.A.</li>
+        <li>질문어 먼저: BEST = 맞는 보기 여럿 중 가장 좋은 것, FIRST = 순서상 맨 처음 할 일(보통 확인·증거 수집), NOT/EXCEPT = 틀린 것 하나 찾기(표시하고 거꾸로 판단).</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">Day 1은 첫날이라 스파이럴 복습이 없어요. Day 2부터 지난 Day 문제가 섞여요.</p>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Piaget vs. Vygotsky 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/12</span><span class="plus">목</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/14</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">11/18</span><span class="plus">수</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">11/25</span><span class="plus">수</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/11</span><span class="plus">금</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Piaget</span><span>Piaget → stages 감·전·구·형 (약 0–2 · 2–7 · 7–11 · 11+) + assimilation / accommodation / equilibration → 혼자 탐험하는 꼬마 과학자</span></div>
+      <div class="sp"><span class="when">Vygotsky</span><span>Vygotsky → ZPD(도움 받으면 되는 구간) · MKO · scaffolding(점점 제거) · private speech → 함께 한 칸 위</span></div>
+      <div class="sp"><span class="when">대비</span><span>Piaget = 발달이 먼저(readiness) vs Vygotsky = 학습이 발달을 이끔 → 피아제는 단계(혼자 탐험), 비고츠키는 비계(함께 한 칸)!</span></div>
+      <div class="sp"><span class="when">시험 형식</span><span>100문항 · 120분 · 약 72초 / I 31 · II 30 · III 20 · IV 19% / BEST · FIRST · NOT 먼저 표시</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>단서가 혼자·단계면 Piaget, 함께·도움·혼잣말이면 Vygotsky</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 2 · Bruner &amp; Dewey</div>
+      <p>발견학습·나선형 교육과정·세 가지 표상 양식(Bruner)과 경험 + 성찰의 learning by doing(Dewey)</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "문서 지문형 · I.A",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "문서 지문형 · most significant weakness",
+  "stem": "Based on the lesson plan and the teacher's note, which of the following is the most significant weakness of the lesson?",
+  "hint": "교사 기록의 마지막 문장(Jae-min과 큐브)이 정답의 방향을 알려 준다. 무엇이 주어졌을 때 1학년이 이해했나?",
+  "pattern": "OG 계획 강점·약점형 → 문서 지문형",
+  "stimulus": "<p><b>Lesson plan excerpt: Grade 1 math, Ms. Ortiz<\/b><\/p><ul><li>Objective: Students will compare two numbers up to 20 using the symbols &gt;, &lt;, and =.<\/li><li>Step 1: The teacher explains the rule for each symbol on the board.<\/li><li>Step 2: Students complete a 30-item worksheet of number pairs (for example, 14 __ 17) independently and silently.<\/li><li>Step 3: The teacher collects the worksheets for grading.<\/li><\/ul><p><b>Teacher's note after the lesson<\/b><\/p><blockquote>Many students guessed. Two newcomer ELs copied from their neighbors. When I gave Jae-min linking cubes, he built towers for 14 and 17 and said, 'Seventeen is taller, so it is bigger.'<\/blockquote>",
+  "steps": [
+   "질문어 'most significant weakness' 표시 → 약점 하나, 지문 증거가 가리키는 것",
+   "계획서 증거 표시: 'explains the rule on the board' → 추상 설명만, 'independently and silently' → 도움·대화 없음",
+   "관찰 증거 표시: 'guessed', 'copied', 큐브를 주자 이해함 → 구체물과 도움이 빠져 있었다",
+   "오답 지우기: A 과소평가, C 방향 반대, D 참이지만 무관",
+   "남은 B가 Piaget(구체물)와 Vygotsky(비계) 원리로 모두 설명됨"
+  ],
+  "clues": "'explains the rule for each symbol on the board' = 기호부터 설명 · 'independently and silently' = 비계·또래 상호작용 없음 · 'gave Jae-min linking cubes … Seventeen is taller' = 구체물이 주어지자 이해",
+  "tip": "ETS의 weakness 문항은 관찰 기록 속 증거가 가리키는 결함이 정답. 목표가 너무 어렵다며 학생을 과소평가하는 보기는 거의 오답.",
+  "options": [
+   {
+    "k": "A",
+    "t": "The objective asks first graders to use comparison symbols, which they are too young to learn.",
+    "ok": false,
+    "why": "학생 과소평가 원형. 1학년도 구체물을 거치면 기호를 배울 수 있고, 목표 자체는 문제가 아니다."
+   },
+   {
+    "k": "B",
+    "t": "The lesson moves straight to abstract symbols, with no concrete materials and no guided practice with the teacher or a peer.",
+    "ok": true,
+    "why": "정답. 1학년(전조작→구체적 조작 전환기)은 구체물이 필요하고(Piaget), 혼자 조용히 푸는 단계만 있어 비계도 없다(Vygotsky). Jae-min의 큐브 장면이 증거."
+   },
+   {
+    "k": "C",
+    "t": "The worksheet has too few items to give the teacher reliable information about each student.",
+    "ok": false,
+    "why": "지문 증거와 반대 방향. 문제는 문항 수가 아니라 추상적 설명 뒤 바로 혼자 풀게 한 것."
+   },
+   {
+    "k": "D",
+    "t": "The teacher wrote an informal note instead of giving a standardized test after the lesson.",
+    "ok": false,
+    "why": "참이지만 무관 + 형식 바꾸기. 관찰 기록은 오히려 좋은 증거이고, 이 수업의 약점과 상관없다."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · I.A",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → MOST consistent 계획",
+  "stem": "Mr. Han's 8th-grade students solve one-step equations correctly on their own. On two-step equations, most students make errors when working alone, but they finish correctly when he works through the first step with them. Which plan is MOST consistent with Vygotsky's theory?",
+  "hint": "'혼자는 틀리지만 도와주면 해낸다' = 어느 구간인가? 그리고 그 도움은 언제까지 주나?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 'MOST consistent with Vygotsky' 표시",
+   "증거: 1단계는 혼자 가능(초록), 2단계는 혼자 틀림 + 도와주면 성공(노랑 = ZPD)",
+   "Vygotsky 행동 = ZPD에서 비계 → 점점 제거",
+   "오답 지우기: A ZPD 아래, B 비계를 안 뗌, C 다른 이론가",
+   "D 선택: 비계 제공 + 점점 줄이기 둘 다 있음"
+  ],
+  "clues": "'make errors when working alone' = 혼자 수준을 넘는 과제 · 'finish correctly when he works through the first step with them' = 도움 받으면 성공 = ZPD",
+  "tip": "Vygotsky 정답은 '도움 + 점점 줄이기'가 한 세트. 지원만 있고 줄이지 않는 보기는 형제 개념 함정.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Assign more one-step equations until every student reaches 100 percent accuracy.",
+    "ok": false,
+    "why": "ZPD 아래(이미 혼자 할 수 있는 것) 반복 = 현상 유지. 새 배움이 없다."
+   },
+   {
+    "k": "B",
+    "t": "Keep the step-by-step prompts in place for the rest of the year so that students never solve without them.",
+    "ok": false,
+    "why": "형제 개념 함정: 지원은 맞지만 scaffolding은 점점 줄여야 한다. 영구 지원은 의존을 만든다."
+   },
+   {
+    "k": "C",
+    "t": "Wait until students reach the formal operational stage before teaching two-step equations.",
+    "ok": false,
+    "why": "다른 이론가(Piaget readiness) + 과소평가. 8학년은 이미 11세 이상이고, Vygotsky는 도움으로 지금 배울 수 있다고 본다."
+   },
+   {
+    "k": "D",
+    "t": "Provide worked examples and step prompts for two-step equations, then reduce the prompts as students succeed.",
+    "ok": true,
+    "why": "정답. 도움 받으면 되는 과제(ZPD)에서 비계를 주고 성공에 따라 줄인다 = Vygotsky."
+   }
+  ]
+ },
+ {
+  "id": "Q3",
+  "group": "짝짓기 · I.A",
+  "level": "Medium",
+  "type": "match",
+  "time": 72,
+  "src": "짝짓기 (drag-and-drop 모의)",
+  "stem": "Match each classroom scene with the concept it BEST illustrates. One choice is not used.",
+  "hint": "1번: 아이가 생각을 '바꿨나', 아니면 기존 생각에 '넣었나'? 2번: 누구에게 하는 말인가?",
+  "pattern": "REA·Cliffs 장면 3개↔개념 3개 → 짝짓기",
+  "steps": [
+   "'One choice is not used' 표시 → 형제 용어 하나가 남는다",
+   "1번: 'calls it a big dog' = 기존 틀 유지 → 동화",
+   "2번: 'alone', 'quietly says' = 자신에게 하는 말 → private speech",
+   "3번: 'cannot yet … alone' + 'when the teacher provides' → ZPD",
+   "남은 accommodation이 함정임을 확인"
+  ],
+  "clues": "'calls it a big dog' = 틀을 바꾸지 않음 · 'alone … quietly says' = 혼잣말 · 'cannot yet … alone' + 'when the teacher provides' = 도움 받으면 가능",
+  "tip": "짝짓기 문항은 같은 가족 용어(assimilation/accommodation)를 함께 주고 하나를 남긴다. 아이가 생각을 바꿨는지가 갈림길.",
+  "match": {
+   "items": [
+    {
+     "k": "1",
+     "t": "A kindergartner who knows only dogs sees a cow for the first time and calls it a 'big dog.'"
+    },
+    {
+     "k": "2",
+     "t": "While solving a subtraction problem alone, a 2nd grader quietly says, 'First I take from the tens, then I subtract the ones.'"
+    },
+    {
+     "k": "3",
+     "t": "A 5th grader cannot yet write a persuasive paragraph alone but writes one successfully when the teacher provides a planning organizer and feedback."
+    }
+   ],
+   "choices": [
+    {
+     "k": "a",
+     "t": "Assimilation"
+    },
+    {
+     "k": "b",
+     "t": "Accommodation"
+    },
+    {
+     "k": "c",
+     "t": "Zone of proximal development"
+    },
+    {
+     "k": "d",
+     "t": "Private speech"
+    }
+   ],
+   "answer": {
+    "1": "a",
+    "2": "d",
+    "3": "c"
+   },
+   "why": {
+    "1": "소를 기존 '개' 틀에 그대로 넣었다 = assimilation(동화). 틀을 고친 것이 아니다.",
+    "2": "혼자 문제를 풀며 소리 내어 자기 행동을 이끄는 말 = private speech(Vygotsky).",
+    "3": "혼자는 못하지만 조직자·피드백이 있으면 해냄 = ZPD."
+   },
+   "whyUnused": "accommodation(조절)은 새 정보 때문에 기존 틀을 바꾸는 것. 1번 아이는 아직 틀을 바꾸지 않았으므로 형제 용어 함정."
+  },
+  "options": []
+ },
+ {
+  "id": "Q4",
+  "group": "여러 개 고르기 · I.A",
+  "level": "Hard",
+  "type": "all",
+  "time": 72,
+  "src": "여러 개 고르기 · 진술마다 참·거짓",
+  "stem": "A high school teacher wants to plan activities that fit Piaget's description of the formal operational stage. Which of the following activities are consistent with that stage? <em>Select ALL that apply.<\/em>",
+  "hint": "보기마다 따로 판단: '가설·추상·연역'이면 형식적 조작, '구체물로 확인'이면 구체적 조작.",
+  "pattern": "REA 로마숫자형 → 여러 개 고르기",
+  "steps": [
+   "'Select ALL' 표시 → 진술 5개를 하나씩 참·거짓",
+   "형식적 조작 기준 = 가설, 추상, 'if… then', 연역",
+   "A 가설·변인 통제 O / B 가정 상황 O / D 증명(연역) O",
+   "C 보존 개념 = 구체적 조작 X / E 과소평가 X"
+  ],
+  "clues": "'high school' = 11세 이상 · 'hypothesis', 'might have changed if', 'proof' = 추상·가설·연역",
+  "tip": "여러 개 고르기는 진술마다 따로 채점하듯 판단. 아래 단계 과제(보존 개념)를 섞어 놓고 '쉬워 보이니 맞겠지'를 노린다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Students form a hypothesis about which factor changes how fast a pendulum swings and test one variable at a time.",
+    "ok": true,
+    "why": "맞음. 가설을 세우고 변인을 하나씩 통제 = 가설-연역 추론(형식적 조작기의 대표 과제)."
+   },
+   {
+    "k": "B",
+    "t": "Students debate how history might have changed if a key event had never happened.",
+    "ok": true,
+    "why": "맞음. 실제로 일어나지 않은 가정 상황을 추론 = 추상적·가설적 사고."
+   },
+   {
+    "k": "C",
+    "t": "Students count two rows of buttons to show that spreading a row out does not change the number.",
+    "ok": false,
+    "why": "틀림. 수의 보존(conservation)은 구체적 조작기 수준의 과제다."
+   },
+   {
+    "k": "D",
+    "t": "Students write a geometry proof that reaches a conclusion from given statements.",
+    "ok": true,
+    "why": "맞음. 주어진 전제에서 결론을 끌어내는 연역 추론 = 형식적 조작기."
+   },
+   {
+    "k": "E",
+    "t": "The teacher avoids abstract ideas because adolescents can reason only about concrete objects.",
+    "ok": false,
+    "why": "틀림. 학생 과소평가 + 단계 오류. 11세 이상은 추상 사고가 가능해지는 시기."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "Exit · I.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 단계 판별",
+  "stem": "In Piaget's theory, a child who believes a ball of clay has less clay after it is flattened into a pancake is most likely in which stage?",
+  "hint": "보존(conservation)이 '아직 없는' 단계는?",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Preoperational",
+    "ok": true,
+    "why": "정답. 모양이 바뀌면 양도 바뀐다고 믿음 = 보존 개념 없음 = 전조작기."
+   },
+   {
+    "k": "B",
+    "t": "Sensorimotor",
+    "ok": false,
+    "why": "감각운동기는 언어·상징 이전 단계로, 양 비교 질문에 답하는 단계가 아니다."
+   },
+   {
+    "k": "C",
+    "t": "Concrete operational",
+    "ok": false,
+    "why": "구체적 조작기에는 보존 개념이 생겨 '양은 같다'고 답한다."
+   },
+   {
+    "k": "D",
+    "t": "Formal operational",
+    "ok": false,
+    "why": "형식적 조작기는 추상·가설 사고 단계. 보존은 이미 해결됨."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "Exit · I.A",
+  "level": "Medium",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · 이론가 묶음",
+  "stem": "Which of the following are key ideas of Vygotsky's theory? <em>Select ALL that apply.<\/em>",
+  "hint": "'함께·말·도움'이면 Vygotsky, '단계'면 Piaget, '보고 따라 하기'면 Bandura.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "The zone of proximal development",
+    "ok": true,
+    "why": "Vygotsky의 대표 개념."
+   },
+   {
+    "k": "B",
+    "t": "Private speech helps children guide their own thinking.",
+    "ok": true,
+    "why": "Vygotsky: 혼잣말은 생각의 도구, 나중에 속말이 된다."
+   },
+   {
+    "k": "C",
+    "t": "Development follows four universal stages, so instruction should wait until the child reaches each stage.",
+    "ok": false,
+    "why": "Piaget의 단계·준비도 관점. 다른 이론가 함정."
+   },
+   {
+    "k": "D",
+    "t": "A more knowledgeable other supports learning.",
+    "ok": true,
+    "why": "MKO = 교사·또래 등 더 잘 아는 사람, Vygotsky 용어."
+   },
+   {
+    "k": "E",
+    "t": "Children learn mainly by watching models and seeing others rewarded.",
+    "ok": false,
+    "why": "Bandura의 관찰학습·대리 강화. 다른 이론가 함정 (Day 3)."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "Exit · I.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 형제 용어",
+  "stem": "A child who thought all flying animals were birds learns about bats and creates a new category for flying animals that are not birds. Which process does this show?",
+  "hint": "아이가 생각의 틀을 '바꿨다' → 어떤 용어?",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Assimilation",
+    "ok": false,
+    "why": "형제 용어. 동화는 새 정보를 기존 틀에 그대로 넣는 것."
+   },
+   {
+    "k": "B",
+    "t": "Conservation",
+    "ok": false,
+    "why": "보존은 모양이 바뀌어도 양이 같다는 이해. 범주 만들기와 무관."
+   },
+   {
+    "k": "C",
+    "t": "Accommodation",
+    "ok": true,
+    "why": "정답. 새 정보에 맞춰 기존 틀을 고치고 새 범주를 만듦 = 조절."
+   },
+   {
+    "k": "D",
+    "t": "Object permanence",
+    "ok": false,
+    "why": "대상 영속성은 보이지 않아도 물체가 존재함을 아는 것 (감각운동기)."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "피아제(Piaget)의 4단계, 맞는 설명은?",
+  "hint": "감·전·구·형, 순서는 고정",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "순서 바꾸기·건너뛰기 보기는 오답",
+  "explain": "피아제는 아이를 혼자 탐험하는 꼬마 과학자로 봐요. 감각운동→전조작→구체적 조작→형식적 조작 순서는 고정, 나이는 대략이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "도와주면 단계를 건너뛴다",
+    "ok": false,
+    "why": "단계는 건너뛸 수 없어요."
+   },
+   {
+    "k": "B",
+    "t": "순서는 고정, 나이는 대략",
+    "ok": true,
+    "why": "맞아요. 감·전·구·형 순서예요."
+   },
+   {
+    "k": "C",
+    "t": "나이가 딱 맞아야 넘어간다",
+    "ok": false,
+    "why": "나이는 대략적인 기준이에요."
+   },
+   {
+    "k": "D",
+    "t": "아이마다 단계 순서가 다르다",
+    "ok": false,
+    "why": "순서는 모두 똑같아요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "헷갈리는 쌍 구별",
+  "stem": "비고츠키(Vygotsky)는 혼잣말을 어떻게 볼까?",
+  "hint": "혼잣말 = 비고츠키의 생각 도구",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "'혼잣말 허용' 보기가 비고츠키 쪽",
+  "explain": "비고츠키는 혼잣말(private speech)을 스스로 생각을 이끄는 도구로 봐요. 피아제는 자라면 줄어드는 자기중심적 말(egocentric speech)로 봤어요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "수업을 방해하는 행동",
+    "ok": false,
+    "why": "막아야 한다고 보지 않아요."
+   },
+   {
+    "k": "B",
+    "t": "생각과 상관없는 습관",
+    "ok": false,
+    "why": "생각을 돕는 도구로 봐요."
+   },
+   {
+    "k": "C",
+    "t": "자라면 사라질 자기중심 말",
+    "ok": false,
+    "why": "그건 피아제의 시각이에요."
+   },
+   {
+    "k": "D",
+    "t": "생각을 이끄는 도구",
+    "ok": true,
+    "why": "맞아요. private speech예요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호어·함정",
+  "stem": "'gradually removes support'는 어떤 개념?",
+  "hint": "도움 + 점점 줄임 = 비계",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "'도움을 끝까지 유지' 보기는 오답",
+  "explain": "비고츠키의 비계(scaffolding)는 더 잘 아는 사람(MKO)이 돕다가 도움을 점점 줄이는 거예요. ZPD 안에서 일어나요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "비계(scaffolding)",
+    "ok": true,
+    "why": "맞아요. 도움을 점점 줄여요."
+   },
+   {
+    "k": "B",
+    "t": "동화(assimilation)",
+    "ok": false,
+    "why": "기존 틀에 끼워 넣기예요."
+   },
+   {
+    "k": "C",
+    "t": "보존(conservation)",
+    "ok": false,
+    "why": "겉모습이 바뀌어도 양은 같아요."
+   },
+   {
+    "k": "D",
+    "t": "자기중심성(egocentrism)",
+    "ok": false,
+    "why": "내 관점으로만 보는 거예요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

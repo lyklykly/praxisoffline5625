@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 14 — Grouping</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 14 · 2026-11-23 (월)</div>
+    <h1>Grouping Configurations, Cooperative vs. Collaborative Learning, and Instructional Partners</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">모둠 구성법, Jigsaw vs Numbered Heads Together, 실패한 모둠 활동 진단</p>
+    <div class="chips">
+      <span class="chip strong">II. Instructional Process · 30%</span>
+      <span class="chip">II.B</span>
+      <span class="chip">II.A</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도</span>
+      <span class="chip">교재 오류 주의: Jigsaw ≠ NHT</span>
+      <span class="chip">5362 연결: Jigsaw = 상호작용·output</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p>모둠은 목적에 맞게 짠다: 전체(whole-class)·소집단(small-group)·개별(independent)·1:1(one-on-one)·짝(pair/share). <b>Cooperative</b> = 교사가 역할·상호의존·개인 책무성을 구조화한 모둠, <b>collaborative</b> = 학생이 스스로 방식을 정하는 느슨한 공동 작업. 구성은 <b>heterogeneous</b>(섞기) · <b>homogeneous</b>(비슷한 수준) · <b>multi-age</b>(다른 나이).</p>
+      <p>Study Companion II.B grouping 항목 + II.A instructional partners. 구 PLT의 '시끄럽고 비생산적인 모둠 활동을 어떻게 고칠까' 문항이 5625에서는 Select TWO·BEST 보기로 나온다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en">Teachers choose <mark>whole-class</mark>, <mark>small-group</mark>, <mark>pair</mark>, <mark>one-on-one</mark>, or <mark>independent</mark> work for a reason.</p><p class="ko">→ 모둠 형태는 '목적'으로 고른다 — 습관이 아니라 목표에 맞게.</p></div>
+      <div class="pair"><p class="en"><mark>Cooperative learning</mark> has clear roles, <mark>positive interdependence</mark>, and <mark>individual accountability</mark>.</p><p class="ko">→ 협동학습 = 역할 + 서로 필요함 + 각자 책임. 교사가 구조를 짠다.</p></div>
+      <div class="pair"><p class="en"><mark>Collaborative learning</mark> is looser: students decide together how to do the work.</p><p class="ko">→ 협력학습 = 학생이 함께 방법을 정하는 느슨한 공동 작업.</p></div>
+      <div class="pair"><p class="en"><mark>Heterogeneous</mark> groups mix levels; <mark>homogeneous</mark> groups have similar levels; <mark>multi-age</mark> groups mix ages.</p><p class="ko">→ 섞기 / 비슷한 수준끼리 / 나이가 다른 학생끼리.</p></div>
+      <div class="pair"><p class="en">In <mark>Jigsaw</mark>, each student learns one part in an expert group and teaches it back to the home group.</p><p class="ko">→ Jigsaw = 홈 모둠 → 전문가 모둠 → 홈으로 돌아와 가르치기.</p></div>
+      <div class="pair"><p class="en">In <mark>Numbered Heads Together</mark>, the teacher calls one number, so everyone must know the answer.</p><p class="ko">→ NHT = 번호 → 질문 → 머리 맞대기 → 번호 호명. 누구든 불릴 수 있다.</p></div>
+      <div class="pair"><p class="en">Group work fails when roles, directions, time, or monitoring are unclear.</p><p class="ko">→ 실패 원인 4가지: 역할·지시·시간·교사 모니터링 부족.</p></div>
+      <div class="pair"><p class="en"><mark>Instructional partners</mark> such as special educators, librarians, and paraeducators help plan and support groups.</p><p class="ko">→ 특수교사·사서·영재 교사·보조교사와 함께 모둠을 계획·지원.</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Pair/share (think-pair-share)</td><td>혼자 생각 → 짝과 의논 → 전체 공유</td><td>K–2: 1학년, 한국어를 쓰는 EL이 이야기 결말 예측</td><td>생각 시간을 먼저 주고, 짝 대화용 문장 틀('I think ... because ...')과 그림 단서 제공</td></tr>
+          <tr><td>Cooperative group</td><td>교사가 구조화 (Johnson &amp; Johnson 5요소: 긍정적 상호의존, 개인 책무성, 대면 상호작용, 사회적 기술, 모둠 활동 성찰) + 역할 배정</td><td>Middle: 8학년 생태계 포스터 모둠</td><td>역할 카드 + 각자 맡은 내용 + 개인별 확인 문항, 교사는 순회하며 모니터링</td></tr>
+          <tr><td>Collaborative group</td><td>학생이 함께 방향·방법을 정하는 느슨한 공동 작업</td><td>High school: 12학년 동아리식 프로젝트 기획</td><td>목표·마감·점검일만 정해 주고 진행 방식은 학생이 결정, 중간 협의로 확인</td></tr>
+          <tr><td>Heterogeneous vs homogeneous</td><td>섞인 수준 vs 비슷한 수준 (동질 모둠은 짧고 유연하게)</td><td>3–5: 4학년 독해 — 같은 기능이 부족한 학생 4명</td><td>특정 기능 재지도는 단기 동질 모둠, 협동 과제는 이질 모둠. 자료로 수시 재편성</td></tr>
+          <tr><td>Multi-age grouping</td><td>나이·학년이 다른 학생이 함께 배움</td><td>PreK–K: 유치원생과 5학년 읽기 짝(reading buddies)</td><td>상급생에게 질문하기·칭찬하기 역할을 미리 가르치고 짝 활동 목표를 분명히</td></tr>
+          <tr><td>Jigsaw</td><td>홈 모둠 → 같은 부분 맡은 전문가 모둠 → 홈에서 가르치기</td><td>High school: 11학년 1차 세계대전 원인 4가지</td><td>전문가 모둠용 안내지 제공 → 돌아가서 가르친 뒤 전원이 4가지 모두 개인 퀴즈</td></tr>
+          <tr><td>Instructional partners</td><td>특수교사, 사서, 영재 교사, IEP 팀, 보조교사</td><td>3–5: IEP 학생이 있는 모둠 탐구 수업</td><td>특수교사와 함께 역할·자료 조정 계획, 보조교사에게 모둠 지원 방법을 구체적으로 안내</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">ETS 성향: 실패한 모둠 활동을 '없애기'보다 '구조를 고치기'(역할·책무성·지시·모니터링)가 정답. 능력별 동질 모둠을 '고정'하는 보기는 의심.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: Cooperative vs Collaborative / Jigsaw vs Numbered Heads Together</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Cooperative / Jigsaw</th><th>Collaborative / Numbered Heads Together</th><th>시험 단서</th></tr></thead>
+        <tbody>
+          <tr><td>누가 구조를 정하나</td><td>Cooperative: 교사가 역할·과제 분담·책무성을 설계</td><td>Collaborative: 학생이 함께 방식을 정함</td><td>'assigned roles', 'each member is responsible for' → cooperative</td></tr>
+          <tr><td>Jigsaw vs NHT 순서</td><td>Jigsaw: 홈 모둠 → 전문가 모둠 → 홈으로 돌아와 가르침</td><td>NHT: 번호 매기기 → 교사 질문 → 머리 맞대기 → 번호 호명</td><td>'expert group', 'teach back' → Jigsaw / 'teacher calls a number' → NHT</td></tr>
+          <tr><td>책무성을 만드는 방법</td><td>Jigsaw: 내 부분을 모르면 모둠 전체가 그 부분을 모름 + 개인 퀴즈</td><td>NHT: 누가 불릴지 모르니 모두가 답을 알아야 함</td><td>'any member could be called' → NHT의 개인 책무성</td></tr>
+          <tr><td>모둠 구성</td><td>Heterogeneous: 수준·배경을 섞음 (협동 과제)</td><td>Homogeneous: 비슷한 수준 (단기 집중 지도) / Multi-age: 나이가 다름</td><td>'flexible', 'based on data', 'short-term' → 동질 모둠도 정답 가능</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>역할이 정해지면 cooperative, 같이 알아서 collaborative</b><span><b>Co-OP</b>erative = <b>OP</b>erator(교사)가 역할을 배정. <b>Co-LAB</b>orative = 연구실(lab)처럼 연구자들이 알아서 함께.</span></div>
+      <div class="mn"><b>Jigsaw 퍼즐 3단계: 집 → 전문가 → 집</b><span>퍼즐 한 조각(내 부분)을 들고 '전문가 모임'에서 다듬은 뒤 '집'으로 돌아와 끼워 맞춘다(가르친다). 조각 하나라도 빠지면 그림이 안 된다 = 긍정적 상호의존.</span></div>
+      <div class="mn"><b>NHT = 번호 뽑기 복불복</b><span>Numbered Heads Together: 번호 → 질문 → 머리 맞대기 → '3번!' 누가 걸릴지 모르니 다 같이 알아야 산다 = 개인 책무성. 전문가 모둠은 없다!</span></div>
+      <div class="mn"><b>헤테로 = 다른 맛 섞기, 호모 = 같은 맛, 멀티에이지 = 형·동생</b><span>Hetero(다른) = 섞인 수준 · Homo(같은) = 비슷한 수준 · Multi-age = 나이가 다른 학생끼리 (읽기 짝꿍).</span></div>
+      <div class="mn"><b>망한 모둠 4종 세트: 역·지·시·모</b><span><b>역</b>할 없음 · <b>지</b>시 불명확 · <b>시</b>간 계획 없음 · 교사 <b>모</b>니터링 없음 (+ 개인 책무성 없는 단체 점수).</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>역할이 정해지면 cooperative, 같이 알아서 collaborative — 전문가 모둠이 보이면 Jigsaw!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (II.B, II.A)</td><td>whole-class, small-group, independent, one-on-one, pair/share; cooperative, collaborative, heterogeneous, homogeneous, multi-age grouping; instructional partners</td><td><span class="verdict-chip ok">맞음</span></td><td>모둠 형태 이름보다 '목적에 맞는 모둠'과 '구조 개선'을 묻는다.</td></tr>
+          <tr><td>구 PLT 교재 오류 (§4.3 Cliffs)</td><td>홈 모둠 → 전문가 모둠 → 홈에서 가르치기 구조를 Numbered Heads Together로 채점한 문항 2개</td><td><span class="verdict-chip no">교정</span></td><td>이 구조는 Jigsaw. NHT에는 전문가 모둠이 없다.</td></tr>
+          <tr><td>구 PLT 교재 오류 (§4.2 REA)</td><td>협동학습 모둠에는 자세한 교사 지시가 없다는 해설</td><td><span class="verdict-chip no">교정</span></td><td>협동학습은 교사가 역할·상호의존·개인 책무성을 구조화한다. 느슨한 것은 collaborative.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'cooperative = collaborative 같은 말' / '동질(능력별) 모둠은 항상 나쁘다'</td><td><span class="verdict-chip no">교정</span></td><td>구조화 정도로 구별. 동질 모둠도 단기·유연·자료 기반이면 적절.</td></tr>
+          <tr><td>ETS Study Companion 5625 토론 질문 관점</td><td>'어떤 모둠 구성이 이 목표·이 학생들에게 가장 효과적이며, 모둠 활동이 실패하면 무엇을 바꿔야 하는가'</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>정답 = 역할·개인 책무성·명확한 지시·시간·교사 순회 모니터링.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>Each student studies one section with classmates from other teams and then returns to teach it. → Jigsaw</li>
+      <li>Any member of the team may be called on to give the team's answer. → Numbered Heads Together (개인 책무성)</li>
+      <li>The group cannot finish unless each member completes an assigned part. → positive interdependence (cooperative)</li>
+      <li>Students who need the same skill are pulled together for a short lesson. → flexible homogeneous grouping</li>
+      <li>Kindergartners read with fifth-grade buddies. → multi-age grouping</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>expert group / teach back</td><td>Jigsaw</td></tr>
+          <tr><td>teacher calls a number</td><td>Numbered Heads Together</td></tr>
+          <tr><td>one or two students did all the work</td><td>개인 책무성·역할 부족 → 역할 + 개인 확인 추가</td></tr>
+          <tr><td>one group grade</td><td>개인 책무성 없음 신호</td></tr>
+          <tr><td>teacher graded papers at her desk</td><td>모니터링 부재 → 순회하며 확인</td></tr>
+          <tr><td>based on assessment data / flexible</td><td>단기 동질 모둠도 정답 가능</td></tr>
+          <tr><td>Select TWO</td><td>구조를 고치는 두 보기 (역할·책무성·지시·모니터링)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>Jigsaw 구조를 Numbered Heads Together로 이름 붙인 보기 (형제 용어)</li>
+      <li>모둠 활동을 개인 워크시트로 통째 교체 (활동 교체)</li>
+      <li>떠든 모둠 전체 감점 (처벌·교사 편의)</li>
+      <li>친구끼리 모둠 짜기로 '편하게' (목적과 무관)</li>
+      <li>능력별 모둠을 학기 내내 고정 (학생 과소평가·추적)</li>
+      <li>cooperative를 '교사가 개입하지 않는 자유 모둠'으로 설명 (collaborative와 혼동)</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 모둠을 없애지 않고 구조를 고친다: 역할 배정, 각자 맡은 부분(상호의존), 개인 책무성(개인 퀴즈·누구나 호명), 명확한 지시와 시간, 교사 순회 모니터링. 구성은 목적·자료에 따라 유연하게.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재: 'Which cooperative strategy uses expert groups?' (회상) → ETS: 교사의 목표('모든 학생이 4가지를 다 배우되 각자 한 가지를 가르친다')를 주고 BEST 구조를 고르게 하거나, 실패한 모둠 관찰 기록을 주고 Select TWO 개선책을 고르게 한다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 확인: BEST / Select TWO / 무엇을 바꿔야 하나</li>
+      <li>지문에서 실패 신호 표시: 소수만 일함, 단체 점수, 교사가 자리에 있음, 지시·시간 불명확</li>
+      <li>보기를 '구조 고치기' vs '없애기·처벌·편의'로 나눈다</li>
+      <li>형제 용어(Jigsaw vs NHT, cooperative vs collaborative) 정의 한 줄로 대조</li>
+      <li>역할·책무성·모니터링을 직접 고치는 보기를 고른다</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 13 핵심 다시 보기 (Instructional models)</summary>
+      <ul>
+        <li>Day 13: 수업 모델 5가지 — direct(설명·시범) · indirect(발견) · independent(혼자) · experiential/virtual(해 보기) · interactive(서로).</li>
+        <li>목표 동사가 모델을 고른다: follow/recall → direct, infer/discover → indirect, design/test → experiential, debate → interactive.</li>
+        <li>수업안의 가장 큰 약점 = 목표와 활동·평가의 불일치.</li>
+        <li>구호: 설명=direct, 발견=indirect, 혼자=independent, 해보기=experiential, 서로=interactive</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 13 · Day 11 · Day 3). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Grouping 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/24</span><span class="plus">화</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/26</span><span class="plus">목</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">11/30</span><span class="plus">월</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/7</span><span class="plus">월</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/23</span><span class="plus">수</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 13</span><span>수업 모델 → direct · indirect · independent · experiential/virtual · interactive → 설명=direct, 발견=indirect, 혼자=independent, 해보기=experiential, 서로=interactive</span></div>
+      <div class="sp"><span class="when">Day 11</span><span>목표 → observable, measurable verb (ABCD) → 범위·순서, 보이는 동사로!</span></div>
+      <div class="sp"><span class="when">Day 3</span><span>Bandura → modeling, vicarious reinforcement, self-efficacy → 성·구·응·긴: 말보다 직접 성공!</span></div>
+      <div class="sp"><span class="when">Day 14 (오늘)</span><span>모둠 → cooperative(역할·상호의존·개인 책무성) vs collaborative, Jigsaw = home → expert → teach back → 역할이 정해지면 cooperative, 같이 알아서 collaborative</span></div>
+      <div class="sp"><span class="when">5362 연결</span><span>Jigsaw → 정보 차(information gap) 과제 → EL이 의미 협상(negotiation of meaning)과 말하기 출력(output)을 하게 만든다.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>실패한 모둠은 없애지 말고 역할·개인 책무성·지시·모니터링을 고친다 — 전문가 모둠이 보이면 Jigsaw, 번호 호명이면 NHT.</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 15 · Supporting learning &amp; memory</div>
+      <p>비계(scaffolding)와 I do → we do → you do, 모델링·차별화·안내 연습·코칭, 단기·장기 기억(청킹·반복·정교화), 가르칠 순간(teachable moment).</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "Select TWO · II.B",
+  "level": "Medium",
+  "type": "two",
+  "time": 72,
+  "src": "관찰 기록 지문 · 모둠 활동 개선 2개 고르기",
+  "stem": "Which TWO changes to the plan would MOST likely make the group work more productive? <em>Select TWO.<\/em>",
+  "hint": "관찰 기록에서 문제가 된 문장 세 개(누가 일했나, 교사는 어디 있었나, 점수는 어떻게 줬나)에 표시하고, 그것을 '직접' 고치는 보기를 찾으세요.",
+  "pattern": "OG Identify TWO형 → Select TWO",
+  "stimulus": "<p><b>Observation note — Grade 8 science<\/b><\/p><p>Groups of five made an ecosystem poster in 40 minutes. In most groups, one or two students did all the drawing and writing while the others talked about unrelated topics. The teacher graded papers at her desk during the activity. Each group received one grade for its poster.<\/p>",
+  "steps": [
+   "질문어: Select TWO + 'more productive' → 구조 개선 두 개.",
+   "증거 표시: '한두 명만 일함', '교사는 책상에서 채점', '모둠 점수 하나'.",
+   "A(친구 모둠), C(활동 교체), D(처벌)를 오답 원형으로 지운다.",
+   "B = 역할·상호의존, E = 개인 책무성 + 모니터링 → 두 증거를 각각 해결."
+  ],
+  "clues": "'one or two students did all the drawing and writing' — 역할·상호의존 없음 · 'graded papers at her desk' — 모니터링 없음 · 'one grade for its poster' — 개인 책무성 없음",
+  "tip": "OG의 '시끄럽고 비생산적인 모둠' 문항: ETS 만점 답은 언제나 '없애지 말고 구조를 고쳐라'.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Let students form groups with their friends so they feel more comfortable.",
+    "ok": false,
+    "why": "목적과 무관한 편의 — 역할·책무성 문제를 고치지 못하고 잡담이 늘 수 있음."
+   },
+   {
+    "k": "B",
+    "t": "Assign each member a specific role and a part of the content that the group needs in order to finish the poster.",
+    "ok": true,
+    "why": "정답: 역할 + 각자 맡은 부분 = 긍정적 상호의존. '한두 명만 일함'을 직접 해결."
+   },
+   {
+    "k": "C",
+    "t": "Replace the poster with an individual textbook worksheet to reduce off-task talk.",
+    "ok": false,
+    "why": "활동 통째 교체 — 개선이 아니라 포기 (OG 0점 원형)."
+   },
+   {
+    "k": "D",
+    "t": "Deduct points from the whole group whenever any member is off task.",
+    "ok": false,
+    "why": "처벌·연대 감점 — 예방 구조가 아니고 학생 간 갈등 유발."
+   },
+   {
+    "k": "E",
+    "t": "Add individual accountability, such as having each student explain one part of the poster, while the teacher circulates to monitor and support groups.",
+    "ok": true,
+    "why": "정답: 개인 책무성(단체 점수 문제 해결) + 교사 순회 모니터링(책상에 있던 문제 해결)."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · II.B",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "목표 → BEST 협동 구조 · 형제 용어 오답",
+  "stem": "Mr. Chen's eleventh-grade history class must learn four causes of World War I in two class periods. He wants every student to be responsible for teaching one cause to classmates while still learning all four. Which cooperative structure BEST fits his goal?",
+  "hint": "'각자 하나를 맡아 가르치고, 모두가 전부를 배운다' — 퍼즐 조각 구조를 떠올리세요.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "목표 두 개 표시: ① 각자 한 원인을 가르친다 ② 모두가 4가지를 배운다.",
+   "C는 학생이 가르치지 않음 → 지운다.",
+   "B는 분담 구조 없음, A(NHT)는 번호 호명 구조로 분담·가르치기가 없음 → 지운다.",
+   "D Jigsaw가 두 목표를 모두 충족."
+  ],
+  "clues": "'responsible for teaching one cause to classmates' · 'while still learning all four' · 'four causes' — 4인 홈 모둠에 딱 맞는 분할",
+  "tip": "'expert group'이나 '맡은 부분을 돌아가서 가르친다'가 보이면 Jigsaw. NHT는 '번호 호명'.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Numbered Heads Together, in which group members number off, discuss a question, and the teacher calls one number to answer for the group",
+    "ok": false,
+    "why": "형제 용어: 개인 책무성은 있지만 '각자 한 부분을 맡아 가르치기' 구조가 없음 (Cliffs 오류 함정)."
+   },
+   {
+    "k": "B",
+    "t": "Think-pair-share, in which students think alone, discuss with a partner, and share with the class",
+    "ok": false,
+    "why": "짧은 질문 토의용 — 내용 분담·가르치기 구조 없음."
+   },
+   {
+    "k": "C",
+    "t": "A whole-class lecture on all four causes followed by a quiz",
+    "ok": false,
+    "why": "direct instruction — 학생이 가르치는 역할이 없음."
+   },
+   {
+    "k": "D",
+    "t": "Jigsaw, in which each home-group member studies one cause in an expert group and then returns to teach it to the home group",
+    "ok": true,
+    "why": "정답: 홈 → 전문가 → 홈에서 가르치기 = 각자 한 원인 책임 + 전원이 4가지 학습."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 13",
+  "level": "Easy–Medium",
+  "type": "single",
+  "time": 72,
+  "src": "Day 13 direct vs indirect 함정",
+  "stem": "Before their first lab, ninth-grade chemistry students must learn six safety procedures and follow them exactly. Which approach is MOST appropriate for this objective?",
+  "hint": "Day 13 구호: 목표 동사가 모델을 고른다. 'follow them exactly'는 어떤 모델?",
+  "pattern": "REA 장면→BEST 행동 → 적용형 (스파이럴)",
+  "steps": [
+   "목표 동사 표시: learn and follow exactly → 절차·정확성.",
+   "절차·안전 = direct instruction.",
+   "A(발견), C(혼자 읽기), D(토론)는 형제 모델 → 지운다.",
+   "B를 고른다."
+  ],
+  "clues": "'follow them exactly' · 'Before their first lab' — 안전 확보가 먼저",
+  "tip": "안전·절차·기초 기능 = direct가 정답. 'direct는 항상 나쁘다'는 편견을 버려라.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Indirect instruction: students experiment with the equipment and work out the safety rules on their own.",
+    "ok": false,
+    "why": "형제 모델 함정 — 안전 절차를 '발견'하게 하면 위험하고 부정확."
+   },
+   {
+    "k": "B",
+    "t": "Direct instruction: the teacher explains and demonstrates each procedure, students practice with feedback, and the teacher checks each student before lab work begins.",
+    "ok": true,
+    "why": "정답: 정확해야 하는 절차 = direct (설명·시범·연습·확인)."
+   },
+   {
+    "k": "C",
+    "t": "Independent study: students read about lab safety at home and write a short report.",
+    "ok": false,
+    "why": "혼자 읽기만으로는 정확한 수행을 확인할 수 없음."
+   },
+   {
+    "k": "D",
+    "t": "Interactive instruction: students debate which safety rules are most important.",
+    "ok": false,
+    "why": "토론은 관점 비교용 — 모든 절차를 정확히 지키는 목표와 불일치."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 11",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "Day 11 관찰 가능한 목표 × 오늘 협동학습",
+  "stem": "A sixth-grade teacher is writing an objective for a cooperative-learning lesson on the water cycle. Which objective is written in the MOST measurable form?",
+  "hint": "Day 11 ABCD: 조건·관찰 가능한 동사·기준이 모두 있는 보기는?",
+  "pattern": "Cliffs 장면→용어 → 적용형 (스파이럴)",
+  "steps": [
+   "질문어 MOST measurable 표시.",
+   "각 보기의 동사에 동그라미: understand / appreciate / label / learn·enjoy.",
+   "관찰 불가 동사 보기(A·B·D)를 지운다.",
+   "C: Given(조건) + label(행동) + 3 of 4(기준)."
+  ],
+  "clues": "'MOST measurable' · 'Given a blank diagram' + 'at least three of the four'",
+  "tip": "understand·know·appreciate·learn about이 보이면 측정 불가 보기로 먼저 지운다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Students will understand the water cycle by working in groups.",
+    "ok": false,
+    "why": "'understand'는 관찰 불가 동사."
+   },
+   {
+    "k": "B",
+    "t": "Students will appreciate the importance of teamwork.",
+    "ok": false,
+    "why": "'appreciate'는 관찰 불가 + 내용 목표가 아님."
+   },
+   {
+    "k": "C",
+    "t": "Given a blank diagram, each student will label evaporation, condensation, precipitation, and collection, with at least three of the four labels correct.",
+    "ok": true,
+    "why": "정답: 조건(Given) + 관찰 가능한 동사(label) + 기준(3 of 4) + 각자(개인 책무성)."
+   },
+   {
+    "k": "D",
+    "t": "Students will learn about the water cycle and enjoy working together.",
+    "ok": false,
+    "why": "'learn about', 'enjoy' — 측정 불가."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 3",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "Day 3 대리 강화 × 오늘 모둠 활동",
+  "stem": "During group work in a second-grade class, the teacher says, 'Table 3 is sharing materials and taking turns. Great teamwork!' Other tables immediately begin sharing materials and taking turns. Which concept BEST explains the change in the other tables' behavior?",
+  "hint": "칭찬을 받은 것은 Table 3인데, 행동이 바뀐 것은 다른 모둠입니다. '보고 배우기'는 누구의 이론?",
+  "pattern": "Cliffs 장면→용어 → 적용형 (스파이럴)",
+  "steps": [
+   "누가 강화받았나(Table 3) vs 누가 변했나(다른 모둠) 구별.",
+   "남이 강화받는 것을 보고 변함 = vicarious reinforcement.",
+   "B(부적 강화), C(다른 이론가), D(고전적 조건형성) 지우기.",
+   "A를 고른다."
+  ],
+  "clues": "'Table 3 is sharing ... Great teamwork!' — 칭찬 대상은 한 모둠 · 'Other tables immediately begin sharing' — 관찰한 모둠이 변함",
+  "tip": "'다른 학생이 보고 따라 함' = Bandura. negative reinforcement는 '없애기'가 있어야 한다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Vicarious reinforcement",
+    "ok": true,
+    "why": "정답: 다른 모둠이 칭찬받는 것을 보고 행동이 늘어남 = 대리 강화 (Bandura)."
+   },
+   {
+    "k": "B",
+    "t": "Negative reinforcement",
+    "ok": false,
+    "why": "형제 용어: 싫은 것을 없애서 행동이 느는 것 — 장면에 없앤 것이 없다."
+   },
+   {
+    "k": "C",
+    "t": "Zone of proximal development",
+    "ok": false,
+    "why": "다른 이론가(Vygotsky) — 도움을 받으면 할 수 있는 범위, 관찰·칭찬과 무관."
+   },
+   {
+    "k": "D",
+    "t": "Classical conditioning",
+    "ok": false,
+    "why": "비자발적·정서 반응의 연합 — 자발적 협력 행동 변화가 아님."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "회상 · II.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "cooperative vs collaborative 인출",
+  "stem": "Which feature BEST distinguishes cooperative learning from more loosely structured collaborative learning?",
+  "hint": "Co-OP-erative = 교사(operator)가 구조를 짠다.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Students decide on their own how to divide and complete the work.",
+    "ok": false,
+    "why": "이것은 collaborative의 특징."
+   },
+   {
+    "k": "B",
+    "t": "Groups are always formed from students of the same ability level.",
+    "ok": false,
+    "why": "homogeneous 구성 — 협동학습의 정의 요소가 아님 (형제 용어)."
+   },
+   {
+    "k": "C",
+    "t": "The teacher structures roles, positive interdependence, and individual accountability.",
+    "ok": true,
+    "why": "정답: 교사가 구조화한 역할·상호의존·개인 책무성 = cooperative."
+   },
+   {
+    "k": "D",
+    "t": "The group receives one shared grade with no individual measure.",
+    "ok": false,
+    "why": "개인 책무성이 없는 것은 오히려 협동학습 실패 신호."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "회상 · II.B",
+  "level": "Medium",
+  "type": "all",
+  "time": 30,
+  "src": "Jigsaw vs NHT 진술 판별",
+  "stem": "Which statements about Jigsaw and Numbered Heads Together are accurate? <em>Select ALL that apply.<\/em>",
+  "hint": "Jigsaw = 집 → 전문가 → 집 / NHT = 번호 → 질문 → 머리 맞대기 → 호명.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "In Jigsaw, students meet in expert groups with classmates who studied the same section.",
+    "ok": true,
+    "why": "Jigsaw의 전문가 모둠 단계."
+   },
+   {
+    "k": "B",
+    "t": "In Numbered Heads Together, the teacher calls a number and the student with that number answers for the group.",
+    "ok": true,
+    "why": "NHT의 핵심: 번호 호명."
+   },
+   {
+    "k": "C",
+    "t": "In Jigsaw, every home-group member reads all of the sections before meeting in expert groups.",
+    "ok": false,
+    "why": "각자 한 부분만 맡는다 — 그래서 서로 필요하다."
+   },
+   {
+    "k": "D",
+    "t": "Numbered Heads Together requires students to leave their team to form expert groups.",
+    "ok": false,
+    "why": "전문가 모둠은 Jigsaw. Cliffs 오류 함정."
+   },
+   {
+    "k": "E",
+    "t": "After the expert groups meet, Jigsaw students return to their home groups to teach what they learned.",
+    "ok": true,
+    "why": "teach back 단계."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "회상 · II.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "모둠 구성 용어 인출",
+  "stem": "Which type of grouping is BEST described as students of different ages or grade levels learning together?",
+  "hint": "형·동생이 함께 = ?",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Multi-age grouping",
+    "ok": true,
+    "why": "정답: 나이·학년이 다른 학생끼리."
+   },
+   {
+    "k": "B",
+    "t": "Heterogeneous grouping",
+    "ok": false,
+    "why": "같은 학년 안에서 수준·배경을 섞는 것 (형제 용어)."
+   },
+   {
+    "k": "C",
+    "t": "Homogeneous grouping",
+    "ok": false,
+    "why": "비슷한 수준끼리 묶기."
+   },
+   {
+    "k": "D",
+    "t": "Whole-class grouping",
+    "ok": false,
+    "why": "학급 전체를 한 번에 가르치는 형태."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "협동학습(cooperative)의 핵심은 무엇일까요?",
+  "hint": "서로 필요 + 각자 책임",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "역할 + 개인 확인이 있으면 cooperative",
+  "explain": "협동학습은 교사가 짠 구조예요. 서로의 몫이 있어야 완성되고(positive interdependence), 각자 책임져요(individual accountability).",
+  "options": [
+   {
+    "k": "A",
+    "t": "잘하는 학생이 대신 하기",
+    "ok": false,
+    "why": "그러면 나머지는 배우지 못해요."
+   },
+   {
+    "k": "B",
+    "t": "교사 없이 알아서 하기",
+    "ok": false,
+    "why": "구조 없이 두면 실패해요."
+   },
+   {
+    "k": "C",
+    "t": "역할로 서로 필요, 각자 책임",
+    "ok": true,
+    "why": "맞아요. 상호의존 + 개인 책무성이에요."
+   },
+   {
+    "k": "D",
+    "t": "친한 친구끼리 모이기",
+    "ok": false,
+    "why": "친밀도는 기준이 아니에요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "형제 개념 구별",
+  "stem": "교사가 역할을 정해 준 모둠은 무엇일까요?",
+  "hint": "역할이 정해지면 cooperative",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "역할 정해짐 = cooperative",
+  "explain": "Cooperative는 역할과 구조가 있고, collaborative는 더 느슨해서 학생이 방식을 스스로 정해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "cooperative(협동)",
+    "ok": true,
+    "why": "맞아요. 역할·구조가 있어요."
+   },
+   {
+    "k": "B",
+    "t": "collaborative(협력)",
+    "ok": false,
+    "why": "협력은 학생이 방식을 정해요."
+   },
+   {
+    "k": "C",
+    "t": "whole-class(전체)",
+    "ok": false,
+    "why": "모둠이 아니라 전체 수업이에요."
+   },
+   {
+    "k": "D",
+    "t": "one-on-one(1대1)",
+    "ok": false,
+    "why": "한 명과 하는 지도예요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호·함정 분석",
+  "stem": "'same skill, short lesson'은 어떤 모둠일까요?",
+  "hint": "같은 기능 = 동질, 짧게!",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "동질은 단기·유동적이어야 정답",
+  "explain": "같은 기능이 필요한 학생을 짧게 모으는 것이 homogeneous예요. 평가를 보고 수시로 바꿔요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "heterogeneous(이질)",
+    "ok": false,
+    "why": "이질은 수준을 섞어요."
+   },
+   {
+    "k": "B",
+    "t": "homogeneous(동질)",
+    "ok": true,
+    "why": "맞아요. 같은 기능끼리 짧게 모아요."
+   },
+   {
+    "k": "C",
+    "t": "multi-age(혼합 연령)",
+    "ok": false,
+    "why": "연령이 아니라 기능이 기준이에요."
+   },
+   {
+    "k": "D",
+    "t": "고정 능력별 모둠",
+    "ok": false,
+    "why": "학기 내내 고정하면 오답이에요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

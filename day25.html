@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 25 — Law II</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 25 · 2026-12-04 (금)</div>
+    <h1>Law II: Tinker, Goss, T.L.O., Mandated Reporting, Liability, Copyright, Intellectual Freedom</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">학생 권리 판례 3개 + 교사의 법적 의무(신고·주의 의무·저작권·도서 이의 제기)</p>
+    <div class="chips">
+      <span class="chip strong">IV. Professional Development, Leadership, and Community · 19%</span>
+      <span class="chip">IV.B</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 법 빈출</span>
+      <span class="chip">어제 Law I과 한 세트</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p>학생은 학교 안에서도 권리가 있다: 표현(<b>Tinker</b>), 적법 절차(<b>Goss</b>), 수색 기준(<b>T.L.O.</b> = reasonable suspicion). 교사는 의무가 있다: 학대 의심 즉시 신고(<b>mandated reporting</b>), 합리적 감독(<b>negligence</b> 방지), <b>fair use</b> 4요소 지키기, 이의 제기된 자료는 <b>review procedure</b>로.</p>
+      <p>Study Companion IV.B 법 목록(First Amendment, due process, mandated reporting, liability, copyright, intellectual freedom). ETS는 판례 이름보다 '학교 상황 → 법이 요구하는 행동'을 묻는다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en">In <mark>Tinker v. Des Moines</mark> (1969), students wore black armbands. The Court said students keep free speech at school unless it causes <mark>substantial disruption</mark> or hurts the rights of others.</p><p class="ko">→ 검은 완장 사건: 수업을 크게 방해하지 않으면 표현은 보호.</p></div>
+      <div class="pair"><p class="en">In <mark>Goss v. Lopez</mark> (1975), the Court said: before a short suspension (10 days or fewer), the student gets <mark>notice</mark> of the charges and a <mark>chance to tell their side</mark>.</p><p class="ko">→ 짧은 정학도 '무슨 일로'(통지) + '네 말도 듣자'(소명 기회)가 먼저.</p></div>
+      <div class="pair"><p class="en">In <mark>New Jersey v. T.L.O.</mark> (1985), the Court said a school search needs <mark>reasonable suspicion</mark>, not a warrant or probable cause.</p><p class="ko">→ 학교 수색 기준 = 합리적 의심 (영장·probable cause 아님).</p></div>
+      <div class="pair"><p class="en">A teacher who <mark>suspects</mark> abuse or neglect must <mark>report right away</mark>. The teacher does not investigate and does not wait for proof.</p><p class="ko">→ 의심만으로 즉시 신고. 조사·증거 확인은 기관의 일.</p></div>
+      <div class="pair"><p class="en">A report made in <mark>good faith</mark> is protected by law, even if no abuse is found later.</p><p class="ko">→ 선의의 신고는 면책. 나중에 사실이 아니어도 괜찮다.</p></div>
+      <div class="pair"><p class="en"><mark>Negligence</mark> means a teacher did not use reasonable care, such as leaving a class with no supervision, and a student got hurt.</p><p class="ko">→ 과실 = 합리적 주의 의무를 안 지켜서 다침.</p></div>
+      <div class="pair"><p class="en"><mark>Fair use</mark> looks at four things: purpose, nature of the work, amount used, and effect on the market. Being a teacher is not enough by itself.</p><p class="ko">→ 교육 목적이라고 자동 fair use 아님. 4요소를 함께 본다.</p></div>
+      <div class="pair"><p class="en">When a parent challenges a book, the teacher follows the district's <mark>review procedure</mark> and does not remove the book alone.</p><p class="ko">→ 이의 제기 도서 = 정해진 재검토 절차 (혼자 즉시 빼지 않기).</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Tinker v. Des Moines (1969)</td><td>학생 표현의 자유(First Amendment). 상당한 수업 방해(substantial disruption)나 타인 권리 침해가 예상될 때만 제한</td><td>고등학교: 학생들이 정치적 메시지 배지를 달고 수업은 평소대로 진행됨</td><td>메시지가 불편하다는 이유만으로 금지하지 않기. 실제 방해가 생기면 그 행동을 다룸</td></tr>
+          <tr><td>Goss v. Lopez (1975)</td><td>적법 절차(due process): 10일 이하 정학 전 통지 + 소명 기회 (위험할 때는 즉시 분리 후 가능한 빨리)</td><td>중학교: 복도 다툼 직후 학생이 이유도 못 듣고 3일 정학 통보</td><td>무슨 규칙 위반인지 알려 주고 학생 쪽 이야기를 듣는 절차 지키기</td></tr>
+          <tr><td>New Jersey v. T.L.O. (1985)</td><td>학교 수색 = reasonable suspicion. 시작이 정당하고 범위가 목적에 맞아야 함</td><td>고등학교: 교사가 화장실에서 흡연 장면을 보고 보고 → 관리자가 가방 확인</td><td>구체적 근거가 있을 때 학교 절차대로 관리자가 진행. 부모 동의·영장 필수 아님</td></tr>
+          <tr><td>Mandated reporting</td><td>학대·방임이 '의심'되면 즉시 법이 정한 기관(CPS 등)에 신고. 선의 신고 면책. 신고 안 하면 대부분 주에서 처벌 가능</td><td>2학년: 아이가 '집에 가기 무섭다'고 말하고 팔에 멍</td><td>추가 캐묻기·부모 확인 전화 X. 아이 말 그대로 기록, 즉시 신고 + 학교 절차대로 관리자에게도 알림</td></tr>
+          <tr><td>Liability / negligence</td><td>과실 4요소: 의무(duty) · 위반(breach) · 인과(causation) · 손해(injury). 핵심 = 예측 가능한 위험에 대한 합리적 감독</td><td>유치원: 교사가 복사하러 가며 아이들만 교실에 남김</td><td>아이들을 혼자 두지 않기. 위험 예측·안전 규칙 가르치기·사고 기록·보고</td></tr>
+          <tr><td>Copyright / fair use</td><td>4요소: 목적·성격 / 저작물 성격 / 사용 분량 / 시장 영향. 교육 목적은 유리한 요소일 뿐 자동 통과 아님</td><td>중학교: 매년 시판 워크북 전체를 복사해 구입 대신 사용</td><td>필요한 부분만 짧게, 출처 표시, 반복 대량 복사 대신 구입·허락·학교 라이선스 확인</td></tr>
+          <tr><td>Intellectual freedom / challenged materials</td><td>학생이 다양한 생각에 접근할 권리. 이의 제기된 자료는 학교·교육청의 재검토(reconsideration) 절차로 판단</td><td>5학년: 부모가 학급 문고 소설에 항의</td><td>부모 의견을 존중해 듣고, 정식 절차 안내. 필요하면 정책에 따라 그 학생에게 대체 도서 제공. 혼자 즉시 제거 X</td></tr>
+          <tr><td>Licensing &amp; tenure (교사 자격·재직권)</td><td>자격(license)은 주(state)가 발급·갱신·정지·취소. Tenure = 수습 기간(probationary) 뒤 받는 고용 보호: 해고하려면 정당한 사유 + 통지·청문(due process). 종신 보장이 아니고, 기간·규정은 주마다 다름</td><td>고등학교 교사: 자격 갱신 연수 기한을 놓침 / 재직권 교사가 해고 통보를 받음</td><td>자격 요건·갱신 기한은 교사 본인이 관리. 재직권 교사도 정당한 사유로 해고될 수 있지만 통지·청문 절차가 먼저</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">주(state)마다 신고 기한·신고처·방법이 조금씩 다르다. 시험에서는 '의심되면 즉시, 직접, 증거 없이' 신고하는 보기를 고른다. 많은 주에서 교장에게만 알리는 것으로 교사 본인의 신고 의무가 끝나지 않는다. Licensing and tenure는 ETS Study Companion IV.B 법 목록에 들어 있다(구 교재 일부는 범위 밖으로 봄): '재직권 = 해고 전 적법 절차 보호, 평생 보장 아님'만 정확히.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 판례 구별: Tinker vs Goss vs T.L.O.</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Tinker (1969)</th><th>Goss v. Lopez (1975)</th><th>New Jersey v. T.L.O. (1985)</th></tr></thead>
+        <tbody>
+          <tr><td>보호하는 권리</td><td>표현의 자유 (First Amendment)</td><td>적법 절차 (Fourteenth Amendment Due Process)</td><td>부당한 수색 금지 (Fourth Amendment)</td></tr>
+          <tr><td>핵심 기준</td><td>substantial disruption 또는 타인 권리 침해일 때만 제한</td><td>짧은 정학 전 notice + opportunity to be heard</td><td>reasonable suspicion (영장·probable cause 불필요)</td></tr>
+          <tr><td>시험 장면</td><td>armbands, buttons, T-shirts, 평화적 항의</td><td>suspended without being told why / no chance to explain</td><td>searched a student's bag, purse, locker</td></tr>
+          <tr><td>오답 함정</td><td>'논란이 될까 봐' 금지 → 단순 우려는 부족</td><td>변호사 동반 정식 재판 필요 → 짧은 정학엔 비공식 절차로 충분</td><td>probable cause, 부모 동의, 영장 필요 → 모두 오답</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>Tinker = 팅커벨 검은 완장</b><span>검은 완장(armbands)을 찬 팅커벨이 조용히 날면 OK, 수업을 깨부수면(substantial disruption) NO. '조용한 표현은 보호!'</span></div>
+      <div class="mn"><b>Goss = 고스란히 들어 주기</b><span>정학 전에 학생 말을 고스란히 듣는다: ① 통지(notice) ② 소명 기회(chance to tell their side). 10일 이하 짧은 정학도 마찬가지.</span></div>
+      <div class="mn"><b>T.L.O. = 티 나는 의심</b><span>티(T) 나게 의심(reasonable suspicion)되면 수색 가능. 영장도, probable cause도, 부모 동의도 필요 없다. '티엘오는 리즈너블!'</span></div>
+      <div class="mn"><b>신고는 3금지 1즉시</b><span>탐정 금지(investigate X) · 기다림 금지(wait for proof X) · 비밀 약속 금지(promise secrecy X) → 즉시 신고! 선의(good faith)면 면책. 구호: 의심되면 신고, 확인은 기관 몫.</span></div>
+      <div class="mn"><b>Fair use = 목성 양시장</b><span>목(목적·성격 purpose) · 성(저작물 성격 nature) · 양(분량 amount) · 시장(market effect). '목성에서 양 시장 열렸다'. 교사라는 신분은 요소가 아니다.</span></div>
+      <div class="mn"><b>과실 = 의위인손</b><span>의무(duty) → 위반(breach) → 인과(causation) → 손해(injury). '의위인손' 네 개가 다 있어야 negligence. 핵심은 합리적 감독(reasonable supervision).</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>의심되면 신고(확인은 기관 몫) / 소명 기회 / 수업 방해 없으면 표현 보호</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (IV.B)</td><td>IV.B 법 영역에 First Amendment, intellectual freedom, mandated reporting, due process, liability, copyright 등이 목록으로 나옴.</td><td><span class="verdict-chip ok">맞음</span></td><td>판례 이름 회상보다 '이 상황에서 교사·학교가 해야 할 행동'으로 출제.</td></tr>
+          <tr><td>REA PLT (구 교재) §4.2 오류</td><td>학생 소지품 수색 기준을 'probable cause'로 채점한 문항.</td><td><span class="verdict-chip no">교정</span></td><td>New Jersey v. T.L.O. (1985) 기준은 reasonable suspicion. probable cause 보기는 오답.</td></tr>
+          <tr><td>REA PLT 오답 원형 (§3.1 법 오해)</td><td>'수색 전 부모 통지가 필요하다' 같은 법 오해형 보기.</td><td><span class="verdict-chip no">교정</span></td><td>T.L.O.는 부모 동의·통지를 수색 요건으로 두지 않음. 학교 정책은 별개.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'교육 목적이면 무엇이든 fair use', '학대는 증거가 있어야 신고', '교장에게 말하면 교사 의무 끝'.</td><td><span class="verdict-chip no">교정</span></td><td>fair use는 4요소 종합 판단 / 신고는 의심만으로 / 많은 주에서 교사 본인의 신고 의무는 그대로.</td></tr>
+          <tr><td>꼭 볼 것: Tinker 이후 판례</td><td>Bethel v. Fraser (1986, 조회 중 음란·저속 발언 제재 가능), Hazelwood v. Kuhlmeier (1988, 학교 주관 신문은 교육적 이유로 편집 통제 가능), Morse v. Frederick (2007, 마약 사용 조장 메시지 제재 가능), Mahanoy v. B.L. (2021, 교외 발언에 대한 학교 권한은 약해짐).</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>기본 원칙은 Tinker. 보기에 '학교 주관 출판물'이 나오면 Hazelwood 예외를 떠올림.</td></tr>
+          <tr><td>ETS discussion-question 관점</td><td>'교사가 학대를 의심할 때 FIRST로 할 일', '도서 이의 제기에 대한 적절한 대응'처럼 절차를 묻는 질문.</td><td><span class="verdict-chip add">보충</span></td><td>정답은 법·정책 절차를 따르고, 학생 권리와 존엄을 지키며, 혼자 판단하지 않는 행동.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>students wore buttons to protest a policy; classes continued as usual → Tinker: substantial disruption 없음 → 보호</li>
+      <li>suspended for three days without being told which rule he broke → Goss v. Lopez: notice + 소명 기회 누락</li>
+      <li>an assistant principal opened a student's backpack after a teacher's report → New Jersey v. T.L.O.: reasonable suspicion</li>
+      <li>a child says she is afraid to go home and has an unexplained bruise → mandated reporting: 의심 → 즉시 신고</li>
+      <li>copies an entire workbook every year instead of buying it → fair use 4요소 중 market effect·amount 위반</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>suspects / has reason to believe</td><td>증거 아님 → 신고 의무 발생</td></tr>
+          <tr><td>FIRST</td><td>신고가 먼저, 조사·부모 연락은 아님</td></tr>
+          <tr><td>substantial disruption</td><td>Tinker 기준</td></tr>
+          <tr><td>search, purse, locker, backpack</td><td>T.L.O. → reasonable suspicion</td></tr>
+          <tr><td>suspension, without a chance to explain</td><td>Goss → due process</td></tr>
+          <tr><td>entire, every year, instead of purchasing</td><td>fair use 아님 (분량·시장 영향)</td></tr>
+          <tr><td>a parent objects to a book</td><td>reconsideration 절차 (혼자 제거 X)</td></tr>
+          <tr><td>left the students unattended</td><td>negligence / 감독 의무</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>기준 바꿔치기: reasonable suspicion 대신 probable cause·영장·부모 동의</li>
+      <li>판례 바꿔치기(형제 용어): 표현 문제에 Goss의 절차, 수색 문제에 Tinker 기준을 붙임</li>
+      <li>신고 미루기: '증거를 더 모은 뒤', '부모에게 먼저 물어보고', '아이를 더 캐물어서'</li>
+      <li>책임 넘기기: '상담교사·교장에게 말하고 끝' (교사 본인 의무는 그대로인 주가 많음)</li>
+      <li>자기 방어 동기: '오신고로 가족이 해를 입을까 봐 기다림' (선의 신고는 면책)</li>
+      <li>막연한 우려로 금지: '논란이 될 것 같아서', '교사들이 불편해해서' 표현 제한</li>
+      <li>교사 신분 = 자동 fair use / 항의 받은 책을 그날 바로 제거</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 ① 법이 정한 기준을 정확히 씀(substantial disruption, notice + hearing, reasonable suspicion) ② 의심 단계에서 즉시 신고하고 조사는 기관에 맡김 ③ 학교·교육청 절차를 따름(관리자 알림, reconsideration 절차) ④ 학생의 권리·존엄·안전을 지킴 ⑤ 혼자 극단적으로 처리하지 않음.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 '다음 중 Tinker 판결의 내용은?' 같은 회상형 → ETS형은 '학생들이 배지를 달고 수업은 정상 진행. 교장이 금지하려 함. 학교의 법적 입장은?'처럼 장면 → 기준 적용. 신고 문항은 '교사가 FIRST로 할 일'로, 저작권은 '어떤 사용이 fair use에 가장 가까운가'로 바뀜.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 표시: BEST / FIRST / legal position인지, 어떤 권리(표현·절차·수색) 또는 어떤 의무(신고·감독·저작권)를 묻는지 정함</li>
+      <li>지문 증거 표시: 수업이 실제로 방해됐나? 수색 근거가 있나? 정학 전 설명을 들었나? '의심' 단서가 있나?</li>
+      <li>기준 한 줄 대입: Tinker = disruption / Goss = notice + hearing / T.L.O. = reasonable suspicion / 신고 = 즉시·증거 불필요</li>
+      <li>오답 원형 지우기: 기준 바꿔치기, 신고 미루기·조사하기, 책임 넘기기, 막연한 우려, 자기 방어</li>
+      <li>남은 보기 중 절차를 지키고 학생 안전·권리를 보호하는 것 선택</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 24 핵심 다시 보기 (Law I)</summary>
+      <ul>
+        <li>FERPA = 교육 기록 프라이버시: 부모 열람권, 18세가 되면 학생에게 권리 이전, 공개 전 동의 필요</li>
+        <li>Title IX = 연방 지원 교육에서 성차별 금지(괴롭힘·운동 포함) / Equal Access Act = 중등학교가 비교과 동아리를 허용하면 종교·정치 동아리도 동등하게</li>
+        <li>Lau v. Nichols (1974) = 같은 교과서·교사가 EL에게 평등은 아님(방법은 지정 안 함) / Plyler v. Doe (1982) = 체류 신분과 무관하게 K-12 무상교육</li>
+        <li>Brown v. Board (1954) = 공립학교 인종 분리 위헌. 구호: 프라이버시=FERPA, 성별=Title IX, 동아리=EAA, 언어=Lau, 체류 신분=Plyler, 인종=Brown</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 24 · Day 22 · Day 17). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Law II 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">12/5</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">12/7</span><span class="plus">월</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">12/11</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/18</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">1/3</span><span class="plus">일</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 24</span><span>교육 기록 프라이버시 → FERPA → 프라이버시=FERPA, 성별=Title IX, 동아리=EAA, 언어=Lau, 체류 신분=Plyler, 인종=Brown</span></div>
+      <div class="sp"><span class="when">Day 22</span><span>내 교실 데이터로 개선 → action research → 데이터로 내 수업 고치기 = action research (best PD = ongoing, collaborative, job-embedded)</span></div>
+      <div class="sp"><span class="when">Day 17</span><span>되말하기·질문하기 → active listening → 끄덕이고 되말하고 물어보기!</span></div>
+      <div class="sp"><span class="when">Day 25 (오늘)</span><span>Tinker = substantial disruption / Goss = notice + chance to tell their side / T.L.O. = reasonable suspicion / mandated reporting = 즉시·증거 불필요·good-faith immunity / fair use 4요소 → 의심되면 신고(확인은 기관 몫) / 소명 기회 / 수업 방해 없으면 표현 보호</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>표현은 방해 기준, 정학은 통지와 소명, 수색은 합리적 의심, 학대는 의심만으로 즉시 신고, 저작권은 목성 양시장</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 26 · Mixed review: Categories I and II</div>
+      <p>Students as Learners와 Instructional Process를 섞어 이웃 개념끼리 구별하는 복습 6문항 (공유 지문 세트 포함)</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "문서 지문형 · IV.B",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "문서 지문형 · BEST 행동",
+  "stem": "Based on the notes, which of the following is the BEST action for Mr. Hayes to take?",
+  "hint": "Mr. Hayes의 계획 (1)(2)(3)이 각각 '조사하기·부모 확인·증거 기다리기'라는 점에 주목하세요. 신고 의무는 언제 생길까요?",
+  "pattern": "OG 행동 원인 가설 + 확인 → BEST 증거 수집형",
+  "stimulus": "<p><b>Teacher's notes: Mr. Hayes, Grade 3, Thursday 10:40 a.m.<\/b><\/p><ul><li>During independent reading, Dana (age 8) winced when she sat down. When I asked if she was okay, she said, “My uncle gets really mad. I can't tell you more or I'll get in trouble.”<\/li><li>I noticed a large bruise on the back of her arm. Last week she wore the same clothes three days in a row and told me she had not eaten breakfast.<\/li><li>My plan: (1) Ask Dana more questions after lunch to find out exactly what happened. (2) Call her mother tonight to ask about the bruise. (3) If I find clear proof, make a report next week.<\/li><\/ul>",
+  "steps": [
+   "질문어: BEST action → 법적 의무(mandated reporting)를 묻는 문서형임을 표시",
+   "증거 표시: 아이의 말('uncle gets really mad', 'I'll get in trouble'), 멍, 같은 옷·아침 결식 = 학대·방임 의심 단서 충분",
+   "계획의 문제 찾기: 캐묻기(조사), 부모 전화(조사·위험), 증거 후 다음 주 신고(지연) → 모두 의무 위반",
+   "오답 원형 지우기: A 자기 방어·보류, B 증거 수집, D 비밀 약속·기다림",
+   "남은 C: 즉시 신고 + 학교 절차 + 객관적 기록"
+  ],
+  "clues": "“I can't tell you more or I'll get in trouble.” · large bruise / same clothes three days / no breakfast · My plan: … If I find clear proof, make a report next week.",
+  "tip": "ETS는 '신중해 보이는' 지연 보기(증거 확인, 부모에게 먼저)를 함정으로 쓴다. 의심이면 바로 신고가 정답.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Follow his plan, because questioning Dana and her mother first will prevent a false report that could harm the family.",
+    "ok": false,
+    "why": "자기 방어·판단 보류: 조사와 증거 확인은 교사의 일이 아니고, 선의 신고는 면책된다."
+   },
+   {
+    "k": "B",
+    "t": "Ask the school nurse to examine and photograph the bruise so that he has proof before deciding whether to report.",
+    "ok": false,
+    "why": "증거부터 모으기 = 신고 미루기. 신고 의무는 '의심' 단계에서 생긴다."
+   },
+   {
+    "k": "C",
+    "t": "Report his suspicion right away to child protective services or the agency his state designates, notify the principal as school policy requires, and record Dana's exact words and what he observed.",
+    "ok": true,
+    "why": "정답: 의심 → 즉시 신고 + 학교 절차 + 아이의 말 그대로 객관적 기록. 조사는 기관 몫."
+   },
+   {
+    "k": "D",
+    "t": "Promise Dana that he will keep her secret so she keeps trusting him, and watch her closely for another week.",
+    "ok": false,
+    "why": "비밀 약속 금지 + 기다리기. 아이 안전보다 관계 유지를 앞세운 오답."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · IV.B",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 법적 입장 고르기",
+  "stem": "Several Grade 11 students wear buttons reading “Fund Climate Action Now” on the day the school board debates the district budget. Classes run as usual and no one is threatened, but a few teachers complain that the message is too political. The principal asks the civics teacher what the law allows. Which statement BEST describes the school's legal position?",
+  "hint": "이 장면은 표현·절차·수색 중 어떤 권리일까요? 그리고 수업은 실제로 방해되었나요?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어: legal position → 판례 기준을 정확히 고르는 문항",
+   "권리 분류: 배지 = 표현(First Amendment) → Tinker",
+   "증거 표시: 'Classes run as usual', 'no one is threatened' → substantial disruption 없음",
+   "오답 원형 지우기: A 막연한 우려, C Goss(절차), D T.L.O.(수색) = 다른 판례 기준",
+   "B 선택: 방해·타인 권리 침해가 예측될 때만 제한 가능"
+  ],
+  "clues": "buttons reading “Fund Climate Action Now” · Classes run as usual and no one is threatened · a few teachers complain that the message is too political",
+  "tip": "법 문항의 오답은 다른 판례의 '진짜 기준'을 엉뚱한 장면에 붙인다. 권리 종류부터 분류하자.",
+  "options": [
+   {
+    "k": "A",
+    "t": "The school may ban the buttons because staff members find the message controversial and political.",
+    "ok": false,
+    "why": "막연한 불편함·논란 우려만으로는 Tinker 기준(substantial disruption)을 넘지 못함."
+   },
+   {
+    "k": "B",
+    "t": "The buttons are protected expression unless school officials can reasonably forecast that they would substantially disrupt school work or interfere with the rights of others.",
+    "ok": true,
+    "why": "정답: Tinker v. Des Moines (1969) 기준 그대로. 수업 정상 진행 → 보호."
+   },
+   {
+    "k": "C",
+    "t": "The school may ban the buttons as long as it first gives each student notice of the charges and a chance to tell his or her side.",
+    "ok": false,
+    "why": "형제 판례 바꿔치기: Goss의 절차 요건은 표현을 금지할 수 있는 근거가 아님."
+   },
+   {
+    "k": "D",
+    "t": "The school may remove the buttons whenever it has reasonable suspicion that they break a school rule.",
+    "ok": false,
+    "why": "형제 판례 바꿔치기: reasonable suspicion은 T.L.O.의 수색 기준이지 표현 제한 기준이 아님."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 24",
+  "level": "Easy",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · FERPA",
+  "stem": "To motivate her Grade 8 class, a teacher plans to post a list of students' names and their unit-test scores on the classroom door. A colleague warns her about the plan. Which response BEST reflects the relevant law?",
+  "hint": "어제 배운 '프라이버시 = ?' 구호를 떠올려 보세요.",
+  "pattern": "REA 장면→BEST 행동 → 적용형 (원래: 법 회상)",
+  "steps": [
+   "질문어: relevant law → 어떤 법인지 + 무엇을 요구하는지",
+   "증거 표시: 이름 + 점수 + 공개 게시",
+   "구호 대입: 프라이버시 = FERPA",
+   "오답 지우기: A·B 예외 조건 지어내기, C 다른 법",
+   "D 선택: 개별로 비공개 전달"
+  ],
+  "clues": "post a list of students' names and their unit-test scores · on the classroom door",
+  "tip": "ETS는 '이 조건이면 괜찮다'는 가짜 예외를 오답으로 자주 만든다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Posting is acceptable because the scores come from classroom tests rather than state tests.",
+    "ok": false,
+    "why": "교사가 기록한 성적도 교육 기록의 일부. 시험 종류는 상관없음."
+   },
+   {
+    "k": "B",
+    "t": "Posting is acceptable if the names are listed in alphabetical order instead of by rank.",
+    "ok": false,
+    "why": "순서를 바꿔도 이름 + 점수가 함께 공개되면 개인정보 공개."
+   },
+   {
+    "k": "C",
+    "t": "The Equal Access Act requires all students' scores to be treated equally, so every score must be posted.",
+    "ok": false,
+    "why": "다른 법(EAA = 동아리 동등 대우)을 끌어온 오답."
+   },
+   {
+    "k": "D",
+    "t": "Under FERPA, grades a teacher records about identifiable students are protected education records, so she should return the scores privately to each student.",
+    "ok": true,
+    "why": "정답: FERPA = 교육 기록 프라이버시. 이름과 성적을 공개 게시하면 안 됨."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 22",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 전문성 개발 유형",
+  "stem": "A Grade 9 English teacher notices that her English learners' paragraphs rarely use transitions. She teaches a transition-word routine for four weeks, compares rubric scores from before and after, and shares the results with her professional learning community to decide next steps. This process is BEST described as which of the following?",
+  "hint": "Day 22 구호: '데이터로 내 수업 고치기 = ?'",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어: BEST described → 용어 판별",
+   "증거 표시: 내 교실 문제 발견 → 4주 실행 → before/after 점수 비교 → PLC와 다음 단계",
+   "형제 용어 구별: 사건 하나 분석(critical incident) vs 데이터로 개선(action research)",
+   "A 선택"
+  ],
+  "clues": "compares rubric scores from before and after · for four weeks · to decide next steps",
+  "tip": "before/after 데이터 + 자기 교실 = action research. 사건 한 개 = critical incident analysis.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Action research",
+    "ok": true,
+    "why": "정답: 자기 교실 문제 → 시도 → 데이터 비교 → 성찰·다음 단계 = action research."
+   },
+   {
+    "k": "B",
+    "t": "Critical incident analysis",
+    "ok": false,
+    "why": "형제 용어: 한 번의 중요한 사건을 깊이 분석하는 성찰 도구. 4주 데이터 비교가 아님."
+   },
+   {
+    "k": "C",
+    "t": "Peer observation",
+    "ok": false,
+    "why": "동료가 수업을 보고 피드백하는 방식. 지문에 관찰자가 없음."
+   },
+   {
+    "k": "D",
+    "t": "Mentoring",
+    "ok": false,
+    "why": "경력 교사가 신임 교사를 지속 지원하는 관계. 지문과 무관."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 17",
+  "level": "Easy",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · active listening",
+  "stem": "During recess duty, a Grade 5 student walks up to the teacher and says, “Nobody ever lets me play.” Which response BEST demonstrates active listening?",
+  "hint": "Day 17 구호: '끄덕이고 되말하고 물어보기!'",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어: active listening → 경청 기술을 보여 주는 말",
+   "구호 대입: 되말하기 + 물어보기가 들어간 보기 찾기",
+   "오답 지우기: 조언(A), 무시(B), 처벌(D)",
+   "C 선택"
+  ],
+  "clues": "“Nobody ever lets me play.” · BEST demonstrates active listening",
+  "tip": "active listening 정답은 대개 'It sounds like… + 질문' 모양.",
+  "options": [
+   {
+    "k": "A",
+    "t": "“Just ask them nicely, and I'm sure they will let you join.”",
+    "ok": false,
+    "why": "바로 조언하기: 학생의 감정을 확인하거나 되말하지 않음."
+   },
+   {
+    "k": "B",
+    "t": "“Everybody feels that way sometimes. You'll be fine.”",
+    "ok": false,
+    "why": "감정을 가볍게 넘김(dismissing). 존중·경청이 아님."
+   },
+   {
+    "k": "C",
+    "t": "“It sounds like you felt left out at recess today. Can you tell me what happened?”",
+    "ok": true,
+    "why": "정답: 감정 되말하기(restate) + 열린 질문(ask) = active listening."
+   },
+   {
+    "k": "D",
+    "t": "“I'll give the whole class a consequence so this doesn't happen again.”",
+    "ok": false,
+    "why": "듣기 전에 처벌로 점프. 처벌·통제 원형."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "출구 티켓 · IV.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · T.L.O.",
+  "stem": "In New Jersey v. T.L.O. (1985), the U.S. Supreme Court held that a school official's search of a student's belongings must be based on which standard?",
+  "hint": "티엘오 = 티 나는 의심!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Probable cause and a search warrant",
+    "ok": false,
+    "why": "경찰 수사 기준. 학교에는 적용 안 됨 (REA 오류 포인트)."
+   },
+   {
+    "k": "B",
+    "t": "Reasonable suspicion",
+    "ok": true,
+    "why": "정답: 학교 수색 = reasonable suspicion."
+   },
+   {
+    "k": "C",
+    "t": "Written consent from a parent",
+    "ok": false,
+    "why": "판결이 요구한 요건이 아님."
+   },
+   {
+    "k": "D",
+    "t": "Substantial disruption of school work",
+    "ok": false,
+    "why": "형제 판례: Tinker의 표현 제한 기준."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "출구 티켓 · IV.B",
+  "level": "Medium",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · fair use 4요소",
+  "stem": "Which of the following are among the four factors considered in deciding whether a use of copyrighted material is fair use? <em>Select ALL that apply.<\/em>",
+  "hint": "목성 양시장: 목적·성격 / 저작물 성격 / 분량 / 시장.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "The purpose and character of the use",
+    "ok": true,
+    "why": "1요소: 목적·성격(교육·비영리면 유리)."
+   },
+   {
+    "k": "B",
+    "t": "The nature of the copyrighted work",
+    "ok": true,
+    "why": "2요소: 저작물의 성격(사실 중심인지 창작물인지 등)."
+   },
+   {
+    "k": "C",
+    "t": "The amount and substantiality of the portion used",
+    "ok": true,
+    "why": "3요소: 사용 분량·핵심 부분 여부."
+   },
+   {
+    "k": "D",
+    "t": "Whether the person copying is a certified teacher",
+    "ok": false,
+    "why": "교사 신분은 요소가 아님. 흔한 오개념."
+   },
+   {
+    "k": "E",
+    "t": "The effect of the use on the potential market for the work",
+    "ok": true,
+    "why": "4요소: 시장 영향(구입 대신 복사하면 불리)."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "출구 티켓 · IV.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · Goss v. Lopez",
+  "stem": "Under Goss v. Lopez (1975), before a public school student is suspended for 10 days or fewer, the school must generally give the student which of the following?",
+  "hint": "Goss = 고스란히 들어 주기.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "A formal trial-type hearing with a lawyer present",
+    "ok": false,
+    "why": "짧은 정학에는 정식 재판형 절차까지 요구하지 않음."
+   },
+   {
+    "k": "B",
+    "t": "A review of the student's IEP by the full IEP team",
+    "ok": false,
+    "why": "IDEA 절차와 혼동한 오답."
+   },
+   {
+    "k": "C",
+    "t": "A written warning signed by the student's parents",
+    "ok": false,
+    "why": "판결 요건이 아님."
+   },
+   {
+    "k": "D",
+    "t": "Notice of the charges and an opportunity to present his or her side of the story",
+    "ok": true,
+    "why": "정답: 통지 + 소명 기회 = 최소한의 due process."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "학대가 의심되면 교사는 어떻게 할까?",
+  "hint": "의심 = 즉시 신고",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "'증거 더 모은 뒤'는 오답",
+  "explain": "의심되는 순간 바로 신고해요(mandated reporter). 조사는 기관이 해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "확인된 뒤에 신고",
+    "ok": false,
+    "why": "기다리면 늦어요."
+   },
+   {
+    "k": "B",
+    "t": "의심되면 바로 신고",
+    "ok": true,
+    "why": "맞아요. 조사는 기관의 일."
+   },
+   {
+    "k": "C",
+    "t": "아이를 캐물어 증거 모으기",
+    "ok": false,
+    "why": "캐묻기는 교사의 일이 아니에요."
+   },
+   {
+    "k": "D",
+    "t": "부모에게 먼저 확인",
+    "ok": false,
+    "why": "부모 확인은 미루기예요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "헷갈리는 쌍 구별",
+  "stem": "T.L.O. 판례: 가방 수색에 필요한 기준은?",
+  "hint": "학교 수색 = 합리적 의심",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "T.L.O.에 probable cause가 섞이면 오답",
+  "explain": "Tinker=표현의 자유, Goss=정학 전 통지, T.L.O.=합리적 의심이면 수색 가능.",
+  "options": [
+   {
+    "k": "A",
+    "t": "영장(warrant)",
+    "ok": false,
+    "why": "학교는 영장이 필요 없어요."
+   },
+   {
+    "k": "B",
+    "t": "probable cause",
+    "ok": false,
+    "why": "그건 경찰 기준이에요."
+   },
+   {
+    "k": "C",
+    "t": "합리적 의심(reasonable suspicion)",
+    "ok": true,
+    "why": "맞아요. 학교는 이 기준이에요."
+   },
+   {
+    "k": "D",
+    "t": "부모 동의",
+    "ok": false,
+    "why": "동의는 필수가 아니에요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호어·함정 판별",
+  "stem": "학부모가 학급 책에 항의하면 정답 모양은?",
+  "hint": "듣고 → 절차 안내",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "'즉시 제거'와 '무시'는 둘 다 오답",
+  "explain": "이의 제기된 책은 학교·교육청의 재검토(reconsideration) 절차로 판단해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "그 자리에서 책 치우기",
+    "ok": false,
+    "why": "성급한 극단이에요."
+   },
+   {
+    "k": "B",
+    "t": "교사 혼자 결론 내기",
+    "ok": false,
+    "why": "혼자 결정하면 안 돼요."
+   },
+   {
+    "k": "C",
+    "t": "항의 무시하기",
+    "ok": false,
+    "why": "무시도 극단이에요."
+   },
+   {
+    "k": "D",
+    "t": "듣고 재검토 절차 안내",
+    "ok": true,
+    "why": "맞아요. 정해진 절차를 따라요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

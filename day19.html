@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 19 — Assessment tools</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 19 · 2026-11-28 (토)</div>
+    <h1>Assessment II: Rubrics, Checklists, Anecdotal Notes, Portfolios, Self/Peer, Holistic vs. Analytic</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">목표에 맞는 평가 도구 고르기: 기준표·체크리스트·일화기록·포트폴리오·수행평가</p>
+    <div class="chips">
+      <span class="chip strong">III. Assessment · 20%</span>
+      <span class="chip">III.A</span>
+      <span class="chip">III.B</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도: holistic vs analytic</span>
+      <span class="chip">오류 교정: 포트폴리오 = 성찰 핵심</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p>평가 도구는 '무엇을 보고 싶은가(objective)'에 맞춰 고른다: 기준×수준 = <b>rubric</b>, 있다/없다 = <b>checklist</b>, 날짜 붙은 사실 기록 = <b>anecdotal notes</b>, 성장 증거 + 성찰 = <b>portfolio</b>, 한 점수 = <b>holistic</b>, 항목별 점수 = <b>analytic</b>.</p>
+      <p>Study Companion III.A(도구·형식·자기/동료평가, 목표에 맞는 형식)와 III.B(holistic vs analytic). 용어 정의보다 '이 교사의 목적에 가장 맞는 도구/채점 방식'을 고르는 장면형으로 나온다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en">A <mark>rubric</mark> lists the criteria and describes each level of quality.</p><p class="ko">→ 루브릭 = 기준(무엇을) × 수준(얼마나 잘). 과제 전에 미리 보여 준다.</p></div>
+      <div class="pair"><p class="en">A <mark>checklist</mark> only asks: is the skill there, yes or not yet?</p><p class="ko">→ 체크리스트 = 있다/없다(O/X). 질의 수준은 판단하지 않는다.</p></div>
+      <div class="pair"><p class="en"><mark>Anecdotal notes</mark> are short, dated notes about what a student said or did.</p><p class="ko">→ 일화기록 = 날짜 + 본 것·들은 것 사실만. 'lazy' 같은 판단은 쓰지 않는다.</p></div>
+      <div class="pair"><p class="en">A <mark>portfolio</mark> collects work over time, and the student <mark>reflects</mark> on growth.</p><p class="ko">→ 포트폴리오 = 모으고·고르고·돌아보기. 성찰(reflection)이 핵심.</p></div>
+      <div class="pair"><p class="en">In <mark>self-assessment</mark> and <mark>peer assessment</mark>, students judge work with clear criteria.</p><p class="ko">→ 자기·동료평가는 기준표가 먼저. 기준 없이 '좋아/별로'는 안 된다.</p></div>
+      <div class="pair"><p class="en">A <mark>performance assessment</mark> asks students to use what they know to make or do something.</p><p class="ko">→ 수행평가 = 직접 해 보이기 → 적용·고차원 사고 측정. 실제 상황이면 authentic.</p></div>
+      <div class="pair"><p class="en"><mark>Holistic</mark> scoring gives one overall score. <mark>Analytic</mark> scoring gives a score for each criterion.</p><p class="ko">→ holistic = 전체 인상 한 점수(빠름), analytic = 항목별 점수(자세한 피드백).</p></div>
+      <div class="pair"><p class="en">Choose the tool that matches the <mark>objective</mark>.</p><p class="ko">→ 목표 동사가 '설계하다'면 객관식이 아니라 수행 과제. 형식은 목표를 따라간다.</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Rubric (scoring guide)</td><td>기준 × 수준 묘사</td><td>8학년 논설문: claim, evidence, organization, conventions</td><td>쓰기 전에 루브릭을 나눠 주고 예시 글로 수준을 보여 준 뒤 초안을 스스로 점검하게 함</td></tr>
+          <tr><td>Checklist</td><td>기술·단계가 있는지 yes/not yet</td><td>유치원 첫 주: 이름 쓰기, 글자 10개 말하기, 가위 잡기</td><td>짧게 관찰해 표시하고 몇 주 뒤 다시 체크해 변화를 봄</td></tr>
+          <tr><td>Anecdotal notes</td><td>날짜 붙은 짧고 객관적인 관찰 기록</td><td>2학년 수학 센터: 한국어 EL Ji-ho가 손가락으로 8부터 이어 세며 숫자를 한국어로 먼저, 그다음 영어로 말함</td><td>'11/3 10:15, 8에서 이어 세기 사용'처럼 본 것만 기록. 모국어 사용은 강점으로 기록</td></tr>
+          <tr><td>Portfolio</td><td>시간에 따른 성장 증거 모음 + 학생 성찰</td><td>11학년 생물: 실험 보고서 초안·완성본 중 3개를 골라 성장 성찰문 작성</td><td>학생이 작품을 고르고 이유를 쓰게 한 뒤 conference로 목표를 함께 세움</td></tr>
+          <tr><td>Self / peer assessment</td><td>학생이 기준으로 자기·친구 작품 판단</td><td>4학년 이야기 쓰기 짝 피드백</td><td>기준을 가르치고 구체적 피드백 문장을 모델링한 뒤 기준표로 피드백하게 함</td></tr>
+          <tr><td>Performance / authentic assessment</td><td>지식을 실제 과제에 적용해 결과물·수행으로 보임</td><td>10학년 보건: 정해진 예산으로 가족의 3일 식단 짜고 이유 설명</td><td>목표와 같은 과제를 주고 루브릭으로 채점</td></tr>
+          <tr><td>Holistic vs analytic</td><td>한 개 종합 점수 vs 항목별 점수</td><td>대규모 작문 채점 vs 교실 초안 피드백</td><td>항목별 피드백이 목적이면 analytic, 빠른 전체 판단이면 holistic</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">도구 이름을 외우는 것보다 '교사의 목적'을 먼저 찾는 것이 시험 포인트다. 같은 루브릭도 초안 피드백에 쓰면 formative, 최종 판정에 쓰면 summative (Day 18 연결).</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: checklist vs analytic rubric vs holistic rubric</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Checklist</th><th>Analytic rubric</th><th>Holistic rubric</th></tr></thead>
+        <tbody>
+          <tr><td>판단</td><td>있다 / 없다</td><td>항목마다 수준(예: 1–4) 판단</td><td>작품 전체를 한 수준으로 판단</td></tr>
+          <tr><td>결과</td><td>체크 표시 목록</td><td>항목별 점수 여러 개 (+ 합계)</td><td>점수 하나</td></tr>
+          <tr><td>강점</td><td>빠르고 간단, 기능 확인</td><td>어디가 약한지 구체적 피드백 (진단적)</td><td>빠르고 전체 품질을 봄</td></tr>
+          <tr><td>약점</td><td>질(얼마나 잘)을 못 봄</td><td>채점 시간이 더 듦</td><td>어느 부분이 약한지 알려 주지 못함</td></tr>
+          <tr><td>지문 신호어</td><td>observed / not observed, yes / not yet</td><td>separate score for each criterion, which parts need work</td><td>one overall score, general impression</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>홀로 하나, 아는 나눠</b><span><b>Hol</b>istic ← whole(전체) → 점수 <b>하나</b>. <b>Ana</b>lytic ← analyze(쪼개 보기) → 항목별로 <b>나눠</b> 점수.</span></div>
+      <div class="mn"><b>체크는 O/X, 루브릭은 계단</b><span>Checklist는 있다/없다 두 칸. Rubric은 기준마다 수준 계단(예: 1·2·3·4)이 있다. '얼마나 잘?'을 묻으면 루브릭.</span></div>
+      <div class="mn"><b>일화기록 = 날·사·짧</b><span><b>날</b>짜·시간 + <b>사</b>실(본 것·들은 것) + <b>짧</b>게. 'lazy', 'rude' 같은 해석·낙인은 금지.</span></div>
+      <div class="mn"><b>포트폴리오 = 모·고·돌</b><span><b>모</b>으고(collect) → <b>고</b>르고(select) → <b>돌</b>아보기(reflect). 돌아보기(성찰)가 빠지면 그냥 파일철.</span></div>
+      <div class="mn"><b>수행평가 = 해 보여 줘</b><span>Performance = 아는 것을 '해 보여 주기' → 적용·고차원 사고. 실제 세상 맥락까지 있으면 authentic(진짜).</span></div>
+      <div class="mn"><b>형식은 목표 동사 따라간다</b><span>identify → 선택형도 가능, design/create/perform → 수행 과제 + 루브릭. 동사와 형식이 다르면 오답.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>한 점수 holistic, 항목별 analytic — 도구는 목표를 따라간다!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (III.A, III.B)</td><td>III.A: 평가 형식을 목표에 맞추기; 도구 rubrics, checklists, scoring guides, anecdotal notes, continuums; self- and peer assessment; 형식 essay, selected response, portfolio, conference, observation, performance. III.B: holistic vs analytic scoring.</td><td><span class="verdict-chip ok">맞음</span></td><td>도구 정의 회상보다 '이 목적에 가장 맞는 도구'를 고르는 적용형으로 대비</td></tr>
+          <tr><td>REA PLT 오류 (§4.2)</td><td>Performance assessment가 '절차적 지식'을 잰다고 채점한 문항</td><td><span class="verdict-chip no">교정</span></td><td>수행평가 = 지식·기술을 실제 과제에 적용하는 평가 → 적용·고차원 사고</td></tr>
+          <tr><td>REA PLT 오류 (§4.2)</td><td>교사 포트폴리오에서 성찰은 빠진다고 채점한 문항</td><td><span class="verdict-chip no">교정</span></td><td>학생·교사 포트폴리오 모두 성찰이 핵심. 목적은 성장 기록이지 민원 대비가 아님</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'rubric과 checklist는 같은 것', 'holistic 채점이 더 자세한 피드백을 준다', '일화기록 = 교사 의견 메모'</td><td><span class="verdict-chip no">교정</span></td><td>checklist = 유무, rubric = 수준; 자세한 피드백 = analytic; 일화기록 = 객관적 사실</td></tr>
+          <tr><td>꼭 볼 것</td><td>Study Companion 목록의 continuum(발달 연속선: 기술이 어디까지 왔는지 단계로 표시)과 scoring guide(채점 안내) 용어; holistic vs analytic의 장단점(속도 vs 진단 정보)</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>보기에 낯선 도구 이름이 나와도 '유무/수준/사실/성장' 중 어디인지로 판단</td></tr>
+          <tr><td>ETS 토론형 관점 (보충)</td><td>한 학습 목표에 대해 알맞은 평가 형식 두 가지를 고르고 각각 무엇을 보여 주며 한계가 무엇인지 설명할 수 있는가</td><td><span class="verdict-chip add">보충</span></td><td>정답 보기는 '목표와 같은 형식 + 기준 공유 + 학생 참여(자기평가·성찰)'</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>a list of skills the teacher marks as observed or not yet observed → checklist</li>
+      <li>brief, dated notes describing exactly what a student said and did → anecdotal notes</li>
+      <li>drafts, final pieces, and the student's written reflection collected over the year → portfolio</li>
+      <li>a single score based on the overall quality of the work → holistic scoring</li>
+      <li>students apply what they learned to plan, build, or solve a real-world task → performance / authentic assessment</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>separate scores for each criterion / which parts need work</td><td>analytic rubric</td></tr>
+          <tr><td>one overall score / general impression / quickly</td><td>holistic rubric</td></tr>
+          <tr><td>observed / not observed, yes / not yet</td><td>checklist</td></tr>
+          <tr><td>objective, dated, specific behavior</td><td>anecdotal notes</td></tr>
+          <tr><td>growth over time, select, reflect</td><td>portfolio</td></tr>
+          <tr><td>real-world, design, demonstrate, create</td><td>performance / authentic</td></tr>
+          <tr><td>shared before the task, clear criteria</td><td>정답 방향: 기준 공유 → 자기·동료평가 가능</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>형제 용어: '얼마나 잘'을 봐야 하는데 checklist(유무)를 고르게 함</li>
+      <li>형제 용어: 항목별 피드백이 목적인데 holistic(한 점수)을 넣음</li>
+      <li>형식-목표 불일치: '설계·적용' 목표를 객관식 회상 시험으로 측정</li>
+      <li>자기 방어 동기: 포트폴리오 = 민원·책임 대비용 보관함 (성찰 빠짐)</li>
+      <li>일화기록에 해석·낙인('lazy', 'unmotivated')을 쓰는 보기</li>
+      <li>존엄 훼손: 점수 순위 공개, 기준 없는 동료 비판</li>
+      <li>수행평가 = 암기·절차 측정이라는 옛 교재식 정의</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 (1) 교사의 목적·목표 동사와 같은 형식, (2) 기준을 과제 전에 공유, (3) 학생이 기준으로 자기평가·성찰, (4) 구체적·항목별 피드백, (5) 객관적 기록 — 이 다섯 가지 중 여러 개를 갖춘 보기.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재 'holistic scoring이란?' 회상 → 5625는 '교사가 학생마다 어느 부분이 약한지 보여 주려면 어떤 채점이 BEST?' 장면형. Cliffs 장면→용어는 짝짓기(장면 3 ↔ 도구 4), REA 로마숫자형은 포트폴리오·수행평가 진술 '모두 고르기'로 바뀐다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어(BEST, 몇 개 고르기)와 교사의 목적(항목별 피드백? 전체 판단? 성장 기록? 유무 확인?)에 표시</li>
+      <li>목표 동사 확인: identify·recall이면 선택형 가능, design·create·apply면 수행 과제</li>
+      <li>도구 모양 맞추기: 유무 → checklist, 수준 → rubric, 사실 기록 → anecdotal, 성장+성찰 → portfolio, 한 점수/항목별 → holistic/analytic</li>
+      <li>오답 원형 지우기: 형제 도구, 형식-목표 불일치, 낙인·순위 공개, 자기 방어 동기</li>
+      <li>남은 보기 중 기준 공유·학생 참여(자기평가·성찰)가 있는 것을 고름</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 18 핵심 다시 보기 (Assessment types)</summary>
+      <ul>
+        <li>Formal = 구조화·표준화된 채점, informal = 관찰·질문·일화기록.</li>
+        <li>Formative = 수업 도중 조정용, summative = 끝에서 숙달 판정, diagnostic = 수업 전 강점·결손 파악(사전검사).</li>
+        <li>분류 기준은 채점 여부가 아니라 목적 + 시점 (도중=formative, 끝=summative, 시작 전=diagnostic).</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 18 · Day 16 · Day 7). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Assessment tools 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/29</span><span class="plus">일</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">12/1</span><span class="plus">화</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">12/5</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/12</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/28</span><span class="plus">월</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 18</span><span>평가 목적 → formative / summative / diagnostic → 도중=formative, 끝=summative, 시작 전=diagnostic (채점 여부가 아니라 목적+시점)</span></div>
+      <div class="sp"><span class="when">Day 16</span><span>틀린 답 다루기 → wait time 3–5초, 맞는 부분 찾고 probe → 질문하고 3초 쉬기, 틀려도 존중!</span></div>
+      <div class="sp"><span class="when">Day 7</span><span>Bloom → revised top = Create (original top = Evaluation) → 기·이·적·분·평·창</span></div>
+      <div class="sp"><span class="when">Day 19 (오늘)</span><span>평가 도구 → rubric(기준×수준), checklist(유무), anecdotal(날짜·사실), portfolio(성장+성찰), holistic(한 점수) vs analytic(항목별) → 한 점수 holistic, 항목별 analytic</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>유무는 checklist, 수준은 rubric, 사실은 anecdotal, 성장과 성찰은 portfolio, 피드백이 목적이면 analytic</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 20 · Standardized tests</div>
+      <p>표준화 검사: achievement·aptitude·ability, norm- vs criterion-referenced, 시험 조정과 EL 평가 편향</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "적용 · III.A",
+  "level": "Medium",
+  "type": "match",
+  "time": 72,
+  "src": "짝짓기형 · 장면 3개 ↔ 평가 도구 4개",
+  "stem": "Match each classroom scene with the assessment tool it BEST represents. One choice is not used.",
+  "hint": "각 장면에서 '기록 모양'을 보세요: 날짜+사실 / 모음+성찰 / yes·not yet.",
+  "pattern": "REA·Cliffs 장면 3개↔개념 3개 → 짝짓기",
+  "steps": [
+   "질문어 확인: 장면 3개 ↔ 도구 4개, 하나는 남는다",
+   "장면마다 기록 모양 표시: 날짜·시간·인용(1), 여러 작품+'write about how … changed'(2), 'yes / not yet'(3)",
+   "모양 → 도구: 날짜+사실 = anecdotal, 모음+성찰 = portfolio, 유무 = checklist",
+   "남는 선택지 점검: 수준(levels)을 매기는 장면이 없으므로 analytic rubric이 남음"
+  ],
+  "clues": "'11/3, 10:15' + 학생의 말과 행동 그대로 → 일화기록 · 'choose three pieces … write about how their lab skills have changed' → 선택 + 성찰 · 'yes or not yet' → 유무만 판단",
+  "tip": "ETS는 도구 이름을 숨기고 '기록 모양'만 보여 준다. 수준 묘사가 있으면 rubric, 두 칸이면 checklist.",
+  "match": {
+   "items": [
+    {
+     "k": "1",
+     "t": "During math centers, a Grade 2 teacher writes: '11/3, 10:15 – Ji-ho counted on from 8 using his fingers, said the numbers in Korean and then in English, and wrote 8 + 5 = 13.'"
+    },
+    {
+     "k": "2",
+     "t": "Over a semester, Grade 11 biology students keep drafts and final versions of their lab reports, choose three pieces that show progress, and write about how their lab skills have changed."
+    },
+    {
+     "k": "3",
+     "t": "In the first week of school, a kindergarten teacher marks 'yes' or 'not yet' for each child on three skills: writes first name, names ten letters, holds scissors correctly."
+    }
+   ],
+   "choices": [
+    {
+     "k": "a",
+     "t": "Portfolio"
+    },
+    {
+     "k": "b",
+     "t": "Checklist"
+    },
+    {
+     "k": "c",
+     "t": "Analytic rubric"
+    },
+    {
+     "k": "d",
+     "t": "Anecdotal notes"
+    }
+   ],
+   "answer": {
+    "1": "d",
+    "2": "a",
+    "3": "b"
+   },
+   "why": {
+    "1": "날짜·시간 + 본 것·들은 것만 짧게 기록 → anecdotal notes. 판단어 없이 사실만, 모국어 사용도 사실로 적음.",
+    "2": "시간에 걸친 작품 모음 + 학생이 고르고(select) + 성장을 돌아봄(reflect) → portfolio. 성찰이 핵심 단서.",
+    "3": "'yes / not yet' 두 칸으로 기술이 있는지만 표시 → checklist. 질의 수준은 판단하지 않음."
+   },
+   "whyUnused": "Analytic rubric은 기준마다 수준(예: 1–4)을 묘사해 항목별 점수를 준다. 세 장면 모두 '얼마나 잘했는지 수준'을 매기지 않으므로 쓰이지 않는다."
+  },
+  "options": []
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · III.A · III.B",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 장면 → BEST 채점 방식",
+  "stem": "A Grade 8 English teacher notices that students' argument essays have different weaknesses: some lack a clear claim, some use weak evidence, and some are hard to follow. She wants each student to see exactly which parts of the essay need work and to check a draft before submitting it. Which approach BEST meets her goals?",
+  "hint": "교사의 목적이 두 개예요: ① 어느 부분이 약한지 ② 제출 전에 스스로 점검.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 BEST + 교사 목적 두 개('which parts need work', 'check a draft before submitting')에 표시",
+   "'which parts' = 항목별 → analytic, 'check a draft' = 기준을 미리 공유한 자기평가",
+   "형제 도구 지우기: holistic(한 점수), checklist(유무)",
+   "순위 공개(D)는 존엄 훼손·피드백 없음 → 삭제, 두 목적을 모두 채우는 B"
+  ],
+  "clues": "'different weaknesses: claim, evidence, hard to follow' → 기준이 여러 개 · 'see exactly which parts' → 항목별 점수 · 'check a draft before submitting' → 사전 공유 + 자기평가",
+  "tip": "ETS 정답은 '도구 + 사용 방식'까지 갖춘 보기: 기준을 미리 공유하고 학생이 그 기준으로 스스로 점검.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Score each essay with a holistic rubric that gives one overall score from 1 to 6, and return the score with the essay.",
+    "ok": false,
+    "why": "형제 용어(holistic): 한 점수로는 claim·evidence·organization 중 어디가 약한지 보여 주지 못함."
+   },
+   {
+    "k": "B",
+    "t": "Share an analytic rubric with separate criteria for claim, evidence, organization, and conventions before students write, and have students use it to self-assess their drafts.",
+    "ok": true,
+    "why": "정답: 항목별 점수 → 약한 부분이 보임 + 미리 공유한 기준으로 초안 자기평가 → 두 목표를 모두 충족."
+   },
+   {
+    "k": "C",
+    "t": "Use a checklist that records whether each essay has a title, five paragraphs, and a concluding sentence.",
+    "ok": false,
+    "why": "형제 용어(checklist): 형식 요소의 유무만 확인, 주장·근거의 질은 판단 못함."
+   },
+   {
+    "k": "D",
+    "t": "Rank the essays from strongest to weakest and post the ranking so that students can see where they stand.",
+    "ok": false,
+    "why": "존엄 훼손 + 순위(남과 비교)는 무엇을 고쳐야 하는지 알려 주지 않음."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 18",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 같은 도구, 다른 목적",
+  "stem": "A Grade 5 teacher uses an analytic rubric to score students' first drafts of an informational report. She returns the scores with written comments so students can revise before the final due date. In this situation, the rubric is being used primarily for which purpose?",
+  "hint": "점수가 있느냐가 아니라 '언제, 왜' 쓰는지를 보세요.",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어 'primarily for which purpose' 표시",
+   "시점·목적 증거: 'first drafts', 'so students can revise before the final due date'",
+   "Day 18 기준: 도중 + 조정 = formative",
+   "점수 함정(A)과 시점 함정(B) 지우기 → C"
+  ],
+  "clues": "'first drafts' → 도중 · 'so students can revise' → 개선용",
+  "tip": "같은 루브릭도 쓰는 시점·목적에 따라 formative/summative가 바뀐다는 것을 ETS가 자주 찌른다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Summative assessment, because the drafts receive rubric scores",
+    "ok": false,
+    "why": "Day 18 함정: 점수가 있다고 summative가 아님. 끝에서 판정하는 게 아니라 고치기 위해 씀."
+   },
+   {
+    "k": "B",
+    "t": "Diagnostic assessment, because the rubric identifies weaknesses",
+    "ok": false,
+    "why": "형제 용어: diagnostic은 수업 '전' 강점·결손 파악. 초안은 학습 도중."
+   },
+   {
+    "k": "C",
+    "t": "Formative assessment, because the results are used during learning so students can improve before the final version",
+    "ok": true,
+    "why": "정답: 학습 도중 + 결과로 수정·개선 → formative. 목적과 시점이 기준."
+   },
+   {
+    "k": "D",
+    "t": "Norm-referenced assessment, because each student's score can be compared with classmates' scores",
+    "ok": false,
+    "why": "다른 가족 용어: 규준 비교가 목적이 아님. 루브릭은 기준(criteria)과 비교."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 16",
+  "level": "Easy",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 틀린(부분적으로 맞는) 답 다루기",
+  "stem": "In a Grade 7 science class, the teacher asks, 'Why does ice float on water?' A student answers, 'Because ice is lighter.' Which teacher response BEST supports the student's thinking?",
+  "hint": "Day 16: 틀려도 존중, 맞는 부분 찾고 더 물어보기(probe).",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 'BEST supports the student's thinking' 표시",
+   "학생 답 분석: 'lighter'는 반쯤 맞음(같은 크기일 때 더 가벼움 = 밀도)",
+   "오답 원형 지우기: 넘기기(A), 교사가 답함(B), 막연한 칭찬(C)",
+   "인정 + probe가 있는 D"
+  ],
+  "clues": "'Because ice is lighter' → 부분적으로 맞는 답 · 'supports the student's thinking' → probe",
+  "tip": "ETS는 '맞는 부분 인정 + 생각을 넓히는 질문'을 정답으로 고른다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "'Not quite. Does anyone else know the answer?'",
+    "ok": false,
+    "why": "부분적으로 맞는 생각을 버리고 다른 학생에게 넘김 → 비존중·탐구 기회 상실."
+   },
+   {
+    "k": "B",
+    "t": "'Ice is less dense than water, so it floats. Let's move on to the next question.'",
+    "ok": false,
+    "why": "교사 편의: 교사가 스스로 답하고 진도 → 학생 사고 없음."
+   },
+   {
+    "k": "C",
+    "t": "'Great answer!' and then moves to the next topic.",
+    "ok": false,
+    "why": "막연한 칭찬: 'lighter'의 불완전한 개념을 그대로 굳힘."
+   },
+   {
+    "k": "D",
+    "t": "'You're on to something. Lighter compared with what? What might we notice if we compared a cube of ice with a same-size cube of water?'",
+    "ok": true,
+    "why": "정답: 부분적으로 맞는 점을 인정 + probe 질문으로 밀도(같은 부피) 개념으로 이끎."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 7",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 수행 과제의 Bloom 수준",
+  "stem": "After reading a novel, a Grade 6 teacher plans a performance task that will be scored with a rubric. Which task requires students to work at the highest level of the revised Bloom's taxonomy?",
+  "hint": "개정판 꼭대기는 Create, 원판 꼭대기는 Evaluation이에요.",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어 'highest level of the revised' 표시 → 개정판 기준",
+   "각 보기 동사: write a new chapter(만들기), judge(평가), compare(이해), retell(기억)",
+   "원판 최상위(Evaluation) 함정 B 지우기",
+   "Create = A"
+  ],
+  "clues": "'revised Bloom's taxonomy' → top = Create · 'new chapter … new conflict' → 새 결과물",
+  "tip": "보기에 judge/evaluate와 create/design이 함께 있으면 'revised'인지 꼭 확인.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Write and illustrate a new chapter that continues the story with a believable new conflict.",
+    "ok": true,
+    "why": "정답: 새 결과물을 만들어 냄 → Create(개정 Bloom 최상위)."
+   },
+   {
+    "k": "B",
+    "t": "Judge whether the main character's final decision was wise, using evidence from the text.",
+    "ok": false,
+    "why": "Evaluate: 개정판에서는 두 번째로 높음. 원래 Bloom의 최상위(Evaluation)와 헷갈리게 하는 함정."
+   },
+   {
+    "k": "C",
+    "t": "Compare the main character with her older sister.",
+    "ok": false,
+    "why": "비교는 개정 Bloom에서 Understand(또는 분석 수준). 최상위가 아님."
+   },
+   {
+    "k": "D",
+    "t": "Retell the main events of the story in order.",
+    "ok": false,
+    "why": "줄거리 순서대로 다시 말하기 → 기억·이해 수준."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "회상 · III.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 채점 방식 정의",
+  "stem": "A scoring method that assigns one overall score based on a general judgment of the whole piece of work is called",
+  "hint": "Holistic ← whole: 홀로 하나!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "analytic scoring",
+    "ok": false,
+    "why": "형제 용어: 항목별로 따로 점수."
+   },
+   {
+    "k": "B",
+    "t": "holistic scoring",
+    "ok": true,
+    "why": "정답: 전체 인상 → 점수 하나."
+   },
+   {
+    "k": "C",
+    "t": "a checklist",
+    "ok": false,
+    "why": "유무만 표시, 종합 점수가 아님."
+   },
+   {
+    "k": "D",
+    "t": "an anecdotal record",
+    "ok": false,
+    "why": "점수가 아니라 날짜 붙은 관찰 기록."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "회상 · III.A",
+  "level": "Medium",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · 포트폴리오·수행평가·자기평가 진술 판별",
+  "stem": "Which statements about portfolios, performance assessment, and self-assessment are accurate? <em>Select ALL that apply.<\/em>",
+  "hint": "진술 하나씩 따로 O/X. 포트폴리오에서 '성찰'을 빼는 진술을 조심하세요.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "A portfolio is a purposeful collection of student work that shows growth over time.",
+    "ok": true,
+    "why": "맞음: 목적 있는 모음 + 성장 증거."
+   },
+   {
+    "k": "B",
+    "t": "Student reflection is an optional extra that most portfolios leave out.",
+    "ok": false,
+    "why": "틀림(REA 오류와 같은 함정): 성찰은 포트폴리오의 핵심."
+   },
+   {
+    "k": "C",
+    "t": "Performance assessments ask students to apply knowledge and skills by creating a product or carrying out a task.",
+    "ok": true,
+    "why": "맞음: 적용·고차원 사고를 수행으로 보여 줌."
+   },
+   {
+    "k": "D",
+    "t": "Performance assessments are designed mainly to measure memorized facts.",
+    "ok": false,
+    "why": "틀림: 암기 사실은 선택형이 더 효율적. 수행평가는 적용."
+   },
+   {
+    "k": "E",
+    "t": "Self-assessment works best when students use clear criteria that were shared in advance.",
+    "ok": true,
+    "why": "맞음: 기준이 있어야 자기평가가 정확하고 의미 있음."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "회상 · III.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 관찰 기록 도구",
+  "stem": "Brief, dated, objective written descriptions of specific student behaviors that a teacher observed are called",
+  "hint": "날·사·짧!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "running records",
+    "ok": false,
+    "why": "형제 용어: 읽기 중 정확도·오류를 기록하는 읽기 평가 도구."
+   },
+   {
+    "k": "B",
+    "t": "rating scales",
+    "ok": false,
+    "why": "형제 용어: 빈도·정도를 척도(예: 1–5)로 표시."
+   },
+   {
+    "k": "C",
+    "t": "anecdotal notes",
+    "ok": true,
+    "why": "정답: 날짜 + 짧게 + 객관적 사실 = 일화기록."
+   },
+   {
+    "k": "D",
+    "t": "checklists",
+    "ok": false,
+    "why": "유무 표시, 행동 묘사가 아님."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "루브릭(rubric)이란?",
+  "hint": "루브릭 = 기준 × 수준 표",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "'얼마나 잘'이면 rubric, '있다/없다'면 checklist",
+  "explain": "루브릭은 기준(criteria)마다 수준(levels)을 적은 채점표예요. 과제 전에 학생에게 미리 보여 줘요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "있다/없다만 표시하는 목록",
+    "ok": false,
+    "why": "체크리스트(checklist)예요."
+   },
+   {
+    "k": "B",
+    "t": "기준별 수준을 적은 채점표",
+    "ok": true,
+    "why": "맞아요. 기준 × 수준 표예요."
+   },
+   {
+    "k": "C",
+    "t": "날짜 붙은 관찰 기록",
+    "ok": false,
+    "why": "일화기록(anecdotal notes)이에요."
+   },
+   {
+    "k": "D",
+    "t": "작품 모음과 성찰문",
+    "ok": false,
+    "why": "포트폴리오(portfolio)예요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "형제 개념 구별",
+  "stem": "항목마다 따로 점수를 주는 채점 방식은?",
+  "hint": "analytic = 쪼개서(analyze) 채점",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "'어디가 약한지'가 보이면 analytic",
+  "explain": "analytic은 기준마다 따로 점수를 줘서 약한 곳을 알려 줘요. holistic은 전체에 하나라 빨라요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "총체적(holistic) 루브릭",
+    "ok": false,
+    "why": "전체에 점수 하나만 줘요."
+   },
+   {
+    "k": "B",
+    "t": "체크리스트(checklist)",
+    "ok": false,
+    "why": "있다/없다만 봐요."
+   },
+   {
+    "k": "C",
+    "t": "일화기록(anecdotal notes)",
+    "ok": false,
+    "why": "사실을 적는 기록이에요."
+   },
+   {
+    "k": "D",
+    "t": "분석적(analytic) 루브릭",
+    "ok": true,
+    "why": "맞아요. 항목별 점수예요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호어·함정",
+  "stem": "목표 동사가 'design / create'이면 알맞은 평가는?",
+  "hint": "목표 동사 = 평가 형식",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "design·create는 수행 과제",
+  "explain": "평가 형식은 목표 동사를 따라가요. 설계·창작은 직접 해 보이는 수행 과제와 루브릭으로 재요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "객관식 퀴즈",
+    "ok": false,
+    "why": "설계 능력을 재지 못해요."
+   },
+   {
+    "k": "B",
+    "t": "체크리스트만 사용",
+    "ok": false,
+    "why": "수준까지는 못 재요."
+   },
+   {
+    "k": "C",
+    "t": "수행 과제 + 루브릭",
+    "ok": true,
+    "why": "맞아요. 형식은 목표 동사를 따라가요."
+   },
+   {
+    "k": "D",
+    "t": "외운 내용 단답 시험",
+    "ok": false,
+    "why": "만들기를 재지 못해요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

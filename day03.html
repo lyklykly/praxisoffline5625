@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 3 — Bandura</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 3 · 2026-11-13 (금)</div>
+    <h1>Bandura &amp; Social Learning: Modeling, Vicarious Reinforcement, Self-Efficacy</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">보고 배우는 관찰 학습, 대리 강화, 자기효능감 4원천, 상호결정론 (vs Vygotsky vs 행동주의)</p>
+    <div class="chips">
+      <span class="chip strong">I. Students as Learners · 31%</span>
+      <span class="chip">I.A</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도: Bandura vs Vygotsky vs 행동주의</span>
+      <span class="chip">5362 연결: 교사 모델링·불안 낮추기</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p><mark>Bandura</mark>의 social learning(이후 social cognitive) theory = 다른 사람을 보고 배운다(<mark>observational learning</mark>, <mark>modeling</mark>): 주의 → 기억 → 재현 → 동기. 남이 받는 상·벌을 보고 행동이 바뀌는 <mark>vicarious reinforcement</mark>/<mark>punishment</mark>, 특정 과제를 해낼 수 있다는 믿음 <mark>self-efficacy</mark>(4원천: 성공 경험·대리 경험·사회적 설득·생리·정서 상태), 사람–행동–환경이 서로 영향을 주는 <mark>reciprocal determinism</mark>.</p>
+      <p>Study Companion I.A에 Bandura와 self-efficacy가 이름으로 나오고, II.A 'social learning (modeling, reciprocal determinism, vicarious learning)'으로 수업 계획에 다시 나온다. 시험은 '이 장면은 어떤 개념인가'와 '자기효능감을 가장 잘 키우는 교사 행동'으로 묻는다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en">Albert <mark>Bandura</mark> showed that people learn by watching others. This is <mark>observational learning</mark>, or <mark>modeling</mark>.</p><p class="ko">→ 보고 배운다 = 관찰 학습·모델링</p></div>
+      <div class="pair"><p class="en">In the Bobo doll studies, children who watched an adult hit a doll often copied the adult.</p><p class="ko">→ 보보 인형 실험: 본 대로 따라 함</p></div>
+      <div class="pair"><p class="en">Observational learning has four steps: <mark>attention</mark>, <mark>retention</mark>, <mark>reproduction</mark>, and <mark>motivation</mark>.</p><p class="ko">→ 주의 → 기억 → 재현 → 동기</p></div>
+      <div class="pair"><p class="en">When students see a classmate praised and then copy that behavior, that is <mark>vicarious reinforcement</mark>.</p><p class="ko">→ 남이 받는 상을 보고 나도 = 대리 강화 (남이 받는 벌을 보고 안 함 = 대리 벌)</p></div>
+      <div class="pair"><p class="en">Students can learn a behavior without doing it right away. They may show it later when they have a reason.</p><p class="ko">→ 학습 ≠ 수행: 배운 것을 나중에 보여 줄 수 있음</p></div>
+      <div class="pair"><p class="en"><mark>Self-efficacy</mark> is a student's belief that he or she can succeed at a specific task.</p><p class="ko">→ 자기효능감 = '이 과제, 나는 할 수 있어' (자존감과 다름)</p></div>
+      <div class="pair"><p class="en">Self-efficacy grows from <mark>mastery experiences</mark> (the strongest), <mark>vicarious experiences</mark>, <mark>social persuasion</mark>, and <mark>physiological and emotional states</mark>.</p><p class="ko">→ 성·구·응·긴: 직접 성공이 가장 강하다</p></div>
+      <div class="pair"><p class="en"><mark>Reciprocal determinism</mark> means the person, the behavior, and the environment all affect one another.</p><p class="ko">→ 사람–행동–환경 삼각형, 화살표가 서로 오감</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Modeling (think-aloud)</td><td>교사·또래가 시범을 보이고 생각 과정을 말로 보여 줌</td><td>3학년 글쓰기: 교사가 첫 문장을 고치며 생각을 소리 내어 말함</td><td>단계를 나눠 시범 → 학생이 따라 해 봄 → 피드백</td></tr>
+          <tr><td>주의 → 기억 → 재현 → 동기</td><td>관찰 학습이 일어나는 4과정</td><td>중1 체육: 배구 언더핸드 서브 배우기</td><td>핵심 동작에 주목시키고, 단계 이름을 외우게 하고, 연습 기회를 주고, 왜 필요한지(경기 참여) 연결</td></tr>
+          <tr><td>Vicarious reinforcement</td><td>남이 강화받는 것을 보고 그 행동이 늘어남</td><td>K: 'Mina put the blocks back in the bin!' 하자 다른 아이들도 정리</td><td>원하는 행동을 구체적으로 짚어 칭찬 (공개 망신 X)</td></tr>
+          <tr><td>Self-efficacy: mastery experience</td><td>직접 성공 경험이 가장 강한 원천</td><td>고1: '난 수학 머리가 없어'라는 학생</td><td>도달 가능한 과제부터 점점 어렵게, 성공을 사용한 전략과 연결해 피드백</td></tr>
+          <tr><td>Self-efficacy: vicarious experience</td><td>나와 비슷한 사람의 성공을 보면 '나도'</td><td>1학년 한국어 사용 EL: 같은 EL 친구가 sentence frame으로 발표하는 것을 봄</td><td>비슷한 또래를 모델로 세우고 같은 frame을 제공</td></tr>
+          <tr><td>Social persuasion / emotional state</td><td>믿을 만한 구체적 격려, 긴장 해석 바꾸기</td><td>5학년: 발표 전 손이 떨리는 학생</td><td>'네가 연습한 첫 문장부터 시작하자' + 심호흡 루틴 (막연한 '넌 천재야' X)</td></tr>
+          <tr><td>Reciprocal determinism</td><td>사람(믿음)–행동–환경이 서로 영향</td><td>중2: 읽기 자신감 낮음 → 책을 피함 → 연습 줄어 더 어려워짐</td><td>환경(수준 맞는 책·짝 읽기)과 행동(짧은 성공)을 바꿔 순환을 끊음</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Bandura는 1977년 social learning theory, 1986년 social cognitive theory로 이름을 넓혔다. 행동주의와 달리 '머릿속 과정'(주의·기억·기대·믿음)을 강조하고, 직접 강화 없이도 관찰만으로 배울 수 있다고 본다. Self-efficacy는 과제별 믿음이고, self-esteem은 자기 가치에 대한 전반적 느낌이다.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: Bandura vs Vygotsky vs Skinner</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Bandura (social learning)</th><th>Vygotsky (sociocultural, Day 1)</th><th>Skinner (operant, Day 4)</th></tr></thead>
+        <tbody>
+          <tr><td>어떻게 배우나</td><td>모델을 보고 따라 함 (관찰·모방)</td><td>더 잘 아는 사람(MKO)과 함께 하며, 말로 생각을 내면화</td><td>행동 뒤의 결과(강화·벌)로 행동이 늘고 줄음</td></tr>
+          <tr><td>사회의 역할</td><td>본보기(model)와 남이 받는 결과</td><td>상호작용 자체가 발달을 이끔 (ZPD)</td><td>결과를 주는 환경</td></tr>
+          <tr><td>강화의 역할</td><td>직접 강화 없어도 배움, 대리 강화가 수행에 영향</td><td>핵심 아님 (도움·대화가 핵심)</td><td>직접 강화가 핵심</td></tr>
+          <tr><td>머릿속 과정</td><td>주의·기억·기대·self-efficacy 강조</td><td>언어·private speech, 고등 정신 기능</td><td>관찰 가능한 행동만 다룸</td></tr>
+          <tr><td>시험 단서</td><td>'watched', 'saw a classmate praised', 'believes she can', 'model'</td><td>'with help', 'just beyond', 'gradually removes support'</td><td>'each time she…, she earns', 'behavior increased after reward'</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>성·구·응·긴: 말보다 직접 성공!</b><span>Self-efficacy 4원천: 성공 경험(mastery experiences) · 구경(vicarious experiences, 나와 비슷한 사람의 성공 보기) · 응원(social/verbal persuasion) · 긴장(physiological and emotional states). Bandura는 직접 성공 경험을 가장 강한 원천으로 봤다. 말로 하는 응원만으로는 효과가 약하다.</span></div>
+      <div class="mn"><b>관찰 학습 4단계: 주·기·재·동</b><span>주의(attention) → 기억(retention) → 재현(reproduction) → 동기(motivation). '보고, 담고, 해 보고, 하고 싶어야' 따라 한다. 순서가 바뀌면 오답.</span></div>
+      <div class="mn"><b>옆 친구 칭찬 → 나도! = 대리 강화</b><span>Vicarious reinforcement: 남이 상 받는 걸 보고 그 행동이 늘어남. 남이 벌 받는 걸 보고 그 행동이 줄면 vicarious punishment. 내가 직접 받으면 그냥 강화(Skinner).</span></div>
+      <div class="mn"><b>P–B–E 삼각형 = 상호결정론</b><span>Person(믿음·생각) · Behavior(행동) · Environment(환경) 세 꼭짓점이 양방향 화살표로 서로 영향을 준다. 한쪽만 원인이라고 하는 보기는 오답.</span></div>
+      <div class="mn"><b>보면 반두라, 도움이면 비고츠키, 결과면 스키너</b><span>남을 '보고' 배움 = Bandura. 잘하는 사람과 '함께, 도움받아' 한 칸 위 = Vygotsky (ZPD·scaffolding). 행동 '뒤 결과'로 늘고 줄음 = Skinner. Scaffolding을 social learning(Bandura)으로 채점한 구 교재 문항은 오류.</span></div>
+      <div class="mn"><b>효능감 ≠ 자존감</b><span>Self-efficacy = '이 과제(분수 나눗셈)를 나는 할 수 있다' (과제별). Self-esteem = '나는 가치 있는 사람이다' (전반적). 지문에 'specific task'가 보이면 efficacy.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>성·구·응·긴: 말보다 직접 성공!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (I.A, II.A)</td><td>I.A에 Bandura와 self-efficacy가 명시되고, II.A 수업 계획의 네 이론 중 social learning(modeling, reciprocal determinism, vicarious learning)이 나옴.</td><td><span class="verdict-chip ok">맞음</span></td><td>I에서는 개념 판별, II에서는 수업 계획에 적용하는 형태로 두 번 나온다.</td></tr>
+          <tr><td>CliffsTestPrep PLT 교재 오류 (§4.3)</td><td>Scaffolding을 'social learning theory'로 채점한 문항.</td><td><span class="verdict-chip no">교정</span></td><td>ZPD·scaffolding = Vygotsky(사회문화 이론). Social learning theory = Bandura(모델링, 대리 학습).</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'self-efficacy = self-esteem', '대리 강화도 positive reinforcement의 한 종류', '관찰 학습은 강화를 받아야만 일어난다'.</td><td><span class="verdict-chip no">교정</span></td><td>효능감은 과제별 믿음. 대리 강화는 남이 받는 결과를 '보고' 생김. 학습은 강화 없이도 일어나고, 강화·동기는 수행(보여 주기)에 영향.</td></tr>
+          <tr><td>꼭 볼 것</td><td>보보 인형 후속 연구(1965): 모델이 벌 받는 장면을 본 아이들은 덜 따라 했지만, 따라 하면 보상을 주겠다고 하자 똑같이 재현함 → 학습과 수행의 구별.</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>'배웠지만 보여 주지 않음' 장면 = learning vs performance, 동기 단계.</td></tr>
+          <tr><td>꼭 볼 것 · 5362 연결</td><td>교사 think-aloud·또래 모델, sentence frame으로 성공 경험 만들기, 불안 낮추기(Krashen affective filter와 같은 방향).</td><td><span class="verdict-chip add">보충</span></td><td>EL에게 '비슷한 또래 모델 + 작은 성공'이 self-efficacy와 참여를 함께 올린다.</td></tr>
+          <tr><td>ETS discussion question 관점</td><td>모델링과 self-efficacy를 수업 계획에 어떻게 넣을지 설명할 수 있어야 함.</td><td><span class="verdict-chip add">보충</span></td><td>정답 = 교사 시범 + 안내된 연습 + 성공 경험 계단 + 전략에 대한 구체적 피드백.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>after the teacher thanks one student for…, several classmates who saw it begin to do the same → vicarious reinforcement</li>
+      <li>the teacher solves a problem while explaining her thinking aloud, then students try one → modeling (cognitive modeling)</li>
+      <li>a student believes she can succeed at a specific kind of problem → self-efficacy</li>
+      <li>his low confidence leads him to avoid practice, which makes the work harder and lowers his confidence further → reciprocal determinism</li>
+      <li>students who had watched the demonstration performed it only after an incentive was offered → learning vs performance (motivation)</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>watched, observed, saw a classmate</td><td>관찰 학습 (Bandura)</td></tr>
+          <tr><td>demonstrates, models, thinks aloud</td><td>modeling</td></tr>
+          <tr><td>saw a peer praised / disciplined</td><td>vicarious reinforcement / punishment</td></tr>
+          <tr><td>believes he can, confidence for a task</td><td>self-efficacy (특정 과제)</td></tr>
+          <tr><td>a peer with a similar background</td><td>vicarious experience (비슷한 모델이 효과적)</td></tr>
+          <tr><td>nervous, anxious, hands shaking</td><td>physiological/emotional state</td></tr>
+          <tr><td>the student and the environment influence each other</td><td>reciprocal determinism</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>대리 강화를 positive reinforcement로 부르는 보기 (행동주의 형제 용어)</li>
+      <li>ZPD·scaffolding을 Bandura/social learning에 붙인 보기 (Cliffs 오류형, 다른 이론가)</li>
+      <li>self-efficacy ↔ self-esteem·self-concept 바꿔치기</li>
+      <li>'넌 똑똑해' 같은 말로만 격려하는 보기 (social persuasion만, mastery 없음)</li>
+      <li>나와 너무 다른 모델(유명인 영상)을 쓰는 보기 → 비슷한 또래 모델이 더 효과적</li>
+      <li>다른 학생 앞에서 망신 주기로 vicarious punishment를 노리는 처벌·존엄 침해 보기</li>
+      <li>'관찰 학습은 직접 강화가 있어야만 일어난다' 같은 절대어 보기</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 교사·비슷한 또래가 시범을 보이고, 학생이 도달 가능한 과제에서 직접 성공하게 하며, 성공을 노력·전략과 연결하는 구체적 피드백을 주고, 불안을 다루는 행동이다. 원하는 행동을 구체적으로 인정해 다른 학생도 보고 배우게 하되, 누구의 존엄도 해치지 않는다.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 'Bandura is associated with…', 'The Bobo doll experiment showed…' 회상 → ETS는 장면 3개를 vicarious reinforcement / scaffolding / positive reinforcement와 짝짓게 하거나, 학생 기록을 보여 주고 'self-efficacy를 MOST strongly 키우는 행동'을 고르게 한다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 확인: MOST strongly / BEST / Match 표시</li>
+      <li>장면의 동사 표시: 보았다(watched) / 도움받았다(with help) / 결과를 받았다(earned, lost)</li>
+      <li>이론가 가르기: 보고 배움 = Bandura, 도움받아 한 칸 = Vygotsky, 직접 결과 = Skinner</li>
+      <li>self-efficacy 문항이면 성·구·응·긴 중 어느 원천인지 → 직접 성공(mastery)이 가장 강함</li>
+      <li>처벌·망신·말뿐인 격려·외적 보상 보기 지우고 선택</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 2 핵심 다시 보기 (Bruner &amp; Dewey)</summary>
+      <ul>
+        <li>Bruner: discovery learning(스스로 규칙 찾기) + spiral curriculum(같은 주제를 학년마다 한 층 위에서 다시).</li>
+        <li>Bruner 3 양식: enactive(해 보기) → iconic(그림) → symbolic(말·기호) = 액션–아이콘–심벌, 나이로 고정된 단계 아님.</li>
+        <li>Scaffolding 용어는 Wood, Bruner &amp; Ross(1976)에서 나왔지만, 지문에 ZPD가 있으면 Vygotsky.</li>
+        <li>Dewey: learning by doing = 경험 + 성찰, 교실은 작은 민주 공동체.</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 2 · Day 1). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Bandura 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/14</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/16</span><span class="plus">월</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">11/20</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">11/27</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/13</span><span class="plus">일</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 2</span><span>발견 학습 · spiral curriculum · enactive → iconic → symbolic → Bruner / 경험 + 성찰 → Dewey → 액션–아이콘–심벌, 같은 자리 한 층 위!</span></div>
+      <div class="sp"><span class="when">Day 1</span><span>단계 vs 비계 → Piaget(4단계, 동화·조절) vs Vygotsky(ZPD, scaffolding, private speech) → 피아제는 단계(혼자 탐험), 비고츠키는 비계(함께 한 칸)!</span></div>
+      <div class="sp"><span class="when">Day 3 (오늘)</span><span>관찰 학습(주의 → 기억 → 재현 → 동기) · 대리 강화 · self-efficacy 4원천 · 상호결정론 → Bandura → 성·구·응·긴: 말보다 직접 성공!</span></div>
+      <div class="sp"><span class="when">이론가 가르기</span><span>보고 배우면 Bandura, 도움받아 한 칸 위면 Vygotsky, 내 행동 뒤 결과로 늘고 줄면 Skinner.</span></div>
+      <div class="sp"><span class="when">5362 연결</span><span>교사 think-aloud·비슷한 또래 모델·sentence frame으로 작은 성공 → EL의 self-efficacy와 참여 상승, 불안(affective filter)은 낮게.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>보고 배우는 것은 주의 기억 재현 동기 순서, 남이 받은 칭찬은 대리 강화, 자기효능감은 말보다 직접 성공</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 4 · Behaviorism</div>
+      <p>Thorndike 효과 법칙, Pavlov·Watson의 classical, Skinner의 operant: 강화는 행동 ↑, 벌은 행동 ↓, 점수 깎기 = 벌</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "짝짓기 · I.A",
+  "level": "Medium",
+  "type": "match",
+  "time": 72,
+  "src": "장면 3개 ↔ 개념 · Bandura vs Vygotsky vs Skinner",
+  "stem": "Match each classroom scene with the concept it BEST illustrates. One choice is not used.",
+  "hint": "각 장면에서 행동을 바꾼 것이 무엇인지 보세요: 남이 받는 칭찬을 '봤다', 잘하는 사람의 '도움', 내가 직접 받은 '결과'.",
+  "pattern": "REA·Cliffs 장면 3개↔개념 3개 → 짝짓기",
+  "steps": [
+   "질문어 표시: 'Match… One choice is not used' → 3개만 연결",
+   "장면 1: 칭찬 받은 사람(Leo) ≠ 행동이 바뀐 사람(친구들) → 대리 강화(b)",
+   "장면 2: 'cannot yet… alone' + 'fewer hints' → ZPD + 점점 제거 → c",
+   "장면 3: 자기 행동 → 자유 시간 추가 → 행동 증가 → 정적 강화(a)",
+   "남은 d(상호결정론)는 순환 장면이 없어 사용 안 함"
+  ],
+  "clues": "'Several classmates who heard this' · 'cannot yet… alone', 'fewer hints' · 'each time she completes… her completion rate rises'",
+  "tip": "ETS 짝짓기는 같은 '사회적' 장면을 Bandura와 Vygotsky로 가르고, '칭찬'이 나오는 장면을 직접 강화와 대리 강화로 가른다. 결과를 받은 사람과 행동이 바뀐 사람이 같은지 확인.",
+  "match": {
+   "items": [
+    {
+     "k": "1",
+     "t": "Grade 2: The teacher says, 'Thank you, Leo, for raising your hand and waiting.' Several classmates who heard this begin raising their hands instead of calling out."
+    },
+    {
+     "k": "2",
+     "t": "Grade 6: A student cannot yet solve two-step word problems alone. The teacher asks guiding questions and gives hints, then offers fewer hints as the student begins to succeed."
+    },
+    {
+     "k": "3",
+     "t": "Grade 9: A student receives five minutes of free time each time she completes her own independent math assignment, and her completion rate rises over the month."
+    }
+   ],
+   "choices": [
+    {
+     "k": "a",
+     "t": "Positive reinforcement (operant conditioning)"
+    },
+    {
+     "k": "b",
+     "t": "Vicarious reinforcement (social learning theory)"
+    },
+    {
+     "k": "c",
+     "t": "Scaffolding within the zone of proximal development"
+    },
+    {
+     "k": "d",
+     "t": "Reciprocal determinism"
+    }
+   ],
+   "answer": {
+    "1": "b",
+    "2": "c",
+    "3": "a"
+   },
+   "why": {
+    "1": "Leo가 칭찬받는 것을 '본(들은)' 친구들의 행동이 늘었다 = 대리 강화. 칭찬을 직접 받은 사람은 Leo뿐.",
+    "2": "혼자는 안 되지만 도움으로 되는 구간(ZPD) + 도움을 점점 줄임 = Vygotsky의 scaffolding. Bandura가 아님.",
+    "3": "학생 자신의 행동 뒤에 좋은 것(자유 시간)을 더해 행동이 늘었다 = 정적 강화 (Skinner)."
+   },
+   "whyUnused": "Reciprocal determinism은 사람(믿음)·행동·환경이 서로 영향을 주고받는 순환 장면이어야 한다. 세 장면 모두 한 방향의 원리(관찰, 도움, 결과)로 더 정확히 설명된다."
+  },
+  "options": []
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · I.A",
+  "level": "Medium–Hard",
+  "type": "single",
+  "time": 72,
+  "src": "학생 기록 지문 + MOST strongly · self-efficacy 원천",
+  "stem": "According to Bandura's theory, which teacher action would MOST strongly build Minh's self-efficacy for solving equations?",
+  "hint": "성·구·응·긴! 네 보기는 각각 어느 원천인가요? Bandura가 가장 강하다고 한 원천은 '말'일까요, '직접 성공'일까요?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "stimulus": "<p><b>Teacher's notes: Minh, Grade 10, Algebra I<\/b><\/p><ul><li>Says, 'I'm just not a math person,' before every quiz.<\/li><li>Failed several tests last year; often leaves equation problems blank when he feels stuck.<\/li><li>Works carefully and helps classmates during group projects in art class.<\/li><li>Upcoming unit: solving multi-step linear equations.<\/li><\/ul>",
+  "steps": [
+   "질문어 표시: 'MOST strongly', 'self-efficacy for solving equations' (특정 과제)",
+   "증거 표시: 'not a math person'(낮은 효능감), 실패 경험, 막히면 포기, 다른 영역에서는 성실",
+   "보기를 원천에 대응: A 응원(설득), B 구경(먼 모델), C 성공 경험, D 외적 보상(다른 이론)",
+   "가장 강한 원천 = mastery experience → C",
+   "D(행동주의)와 A·B(약한 원천) 지우고 C 확정"
+  ],
+  "clues": "'I'm just not a math person' · 'Failed several tests last year' · 'leaves equation problems blank when he feels stuck'",
+  "tip": "ETS는 self-efficacy 문항에 네 원천을 고루 깔고 'MOST'로 묻는다. 직접 성공 + 전략 피드백이 함께 있는 보기가 정답 모양.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Tell Minh often that he is smart and is certainly capable of doing algebra.",
+    "ok": false,
+    "why": "social persuasion만 사용 (형제 원천). 막연하고 실제 성공 근거가 없어 가장 약한 편."
+   },
+   {
+    "k": "B",
+    "t": "Show the class a video of a famous mathematician explaining how she solves equations.",
+    "ok": false,
+    "why": "vicarious experience이지만 Minh와 너무 다른 모델. 비슷한 또래 모델보다 효과가 약하고, 직접 성공보다 약함."
+   },
+   {
+    "k": "C",
+    "t": "Give Minh a sequence of equations that begins within his reach and gradually becomes harder, with feedback that links each success to the strategy he used.",
+    "ok": true,
+    "why": "mastery experience = 가장 강한 원천. 성공을 전략과 연결해 '내가 해냈다'는 근거를 쌓음."
+   },
+   {
+    "k": "D",
+    "t": "Award Minh bonus points for each worksheet he turns in, regardless of accuracy.",
+    "ok": false,
+    "why": "외적 보상 = 행동주의 가족. 제출 행동은 늘 수 있어도 '할 수 있다'는 믿음의 근거가 되지 않음."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 2",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · spiral curriculum vs 반복·모델링",
+  "stem": "A district science team wants its curriculum for the idea that matter is made of particles to reflect Bruner's spiral curriculum. Which plan BEST does this?",
+  "hint": "Day 2 '같은 자리 한 층 위!' 같은 주제로 돌아오면서 더 깊어지는 보기는?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'reflect Bruner's spiral curriculum', 'BEST'",
+   "기준: 같은 개념 + 여러 번 + 점점 복잡하게",
+   "지우기: A 한 번에 끝, C 같은 수준 반복, D Bandura 모델링",
+   "B 선택"
+  ],
+  "clues": "'spiral curriculum' · B의 grade 3 → 6 → 10, hands-on → models → theory",
+  "tip": "ETS는 spiral curriculum 옆에 '반복 연습'과 오늘 배운 이론가를 섞어 둔다. '다시 + 더 깊게' 두 조건을 모두 확인.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Teach the particle model once, in full detail, in grade 9 so that it never has to be taught again.",
+    "ok": false,
+    "why": "한 번에 끝내기 = 나선의 반대."
+   },
+   {
+    "k": "B",
+    "t": "Introduce the idea in grade 3 with hands-on states of matter, revisit it in grade 6 with particle models, and return in grade 10 with the kinetic molecular theory.",
+    "ok": true,
+    "why": "같은 핵심 개념을 학년마다 한 층 깊게 다시 = spiral curriculum."
+   },
+   {
+    "k": "C",
+    "t": "Use the same grade 6 worksheet on particles every year so that students get more practice.",
+    "ok": false,
+    "why": "같은 수준 반복 = 제자리걸음 (나선과 형제처럼 보이는 함정)."
+   },
+   {
+    "k": "D",
+    "t": "Have younger students watch older students perform experiments and then imitate them exactly.",
+    "ok": false,
+    "why": "관찰·모방 = 오늘 Bandura의 modeling (다른 이론가). 교육과정 구조가 아님."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 1",
+  "level": "Easy–Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → 이론가 · ZPD vs social learning",
+  "stem": "A fourth-grade teacher sits with a student who cannot yet summarize a nonfiction article alone. She asks guiding questions such as 'What is this paragraph mostly about?' and gives fewer prompts as the student succeeds, until he summarizes a new article on his own. The teacher's approach MOST directly applies the ideas of",
+  "hint": "Day 1 '비고츠키의 비 = 비계의 비'. 혼자 안 됨 → 도움 → 도움 줄이기, 이 세 단서가 모두 있나요?",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "증거 표시: 'cannot yet… alone', 'guiding questions', 'fewer prompts… on his own'",
+   "세 단서 = ZPD + scaffolding (점점 제거)",
+   "다른 이론가 지우기: Bandura(보고 배움), Piaget(혼자·단계), Skinner(강화)",
+   "A 선택"
+  ],
+  "clues": "'cannot yet summarize… alone' · 'gives fewer prompts as the student succeeds'",
+  "tip": "구 교재가 scaffolding을 social learning으로 채점한 적이 있어도, ETS 5625에서는 ZPD·scaffolding = Vygotsky.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Lev Vygotsky",
+    "ok": true,
+    "why": "혼자는 아직 안 됨 + 도움 + 점점 제거 = ZPD·scaffolding."
+   },
+   {
+    "k": "B",
+    "t": "Albert Bandura",
+    "ok": false,
+    "why": "오늘의 함정: 사회적 장면이라 social learning으로 끌림 (Cliffs 오류형). 학생이 모델을 '보고' 배우는 장면이 아님."
+   },
+   {
+    "k": "C",
+    "t": "Jean Piaget",
+    "ok": false,
+    "why": "혼자 탐구·발달 단계가 핵심. 어른의 안내·점진적 제거가 아님."
+   },
+   {
+    "k": "D",
+    "t": "B. F. Skinner",
+    "ok": false,
+    "why": "행동 뒤 강화로 행동을 늘림. 질문으로 생각을 이끄는 장면이 아님."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 2",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · Dewey 성찰 vs Bandura·행동주의",
+  "stem": "An eighth-grade class has just finished a mock town council meeting in which students debated a proposal for a new skate park. The teacher wants to apply John Dewey's ideas about learning. What should the teacher do NEXT?",
+  "hint": "Day 2 'Do-ey + 되돌아보기'. 해 본 다음에 꼭 필요한 단계는?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'apply John Dewey's ideas', 'NEXT'",
+   "증거 표시: 실제 같은 경험(모의 의회)은 끝남 → 다음은 성찰",
+   "다른 이론 지우기: A Bandura 모델링, C 행동주의 보상, B 성찰 없는 시험",
+   "D 선택"
+  ],
+  "clues": "'has just finished a mock town council meeting' · 'apply John Dewey's ideas'",
+  "tip": "ETS의 Dewey 정답 = 'reflect + connect to real community'. 오늘 배운 Bandura 모델링이 그럴듯한 오답으로 들어온다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Show a video of a real council meeting so that students can imitate how council members speak.",
+    "ok": false,
+    "why": "모델을 보고 따라 하기 = Bandura의 modeling (다른 이론가). 학생 자신의 경험을 성찰하지 않음."
+   },
+   {
+    "k": "B",
+    "t": "Give a vocabulary quiz on government terms and move on to the next unit.",
+    "ok": false,
+    "why": "경험을 성찰 없이 회상 시험으로 끝냄 = 확장 포기."
+   },
+   {
+    "k": "C",
+    "t": "Award bonus points to the group whose proposal won the vote.",
+    "ok": false,
+    "why": "외적 보상 = 행동주의. 배움을 정리하는 단계가 아님."
+   },
+   {
+    "k": "D",
+    "t": "Lead a debrief in which students reflect on their decisions, compare the simulation with how their local council works, and plan how to share their ideas with the community.",
+    "ok": true,
+    "why": "경험 + 성찰 + 실제 공동체로 연결 = Dewey."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "출구 티켓 · I.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 관찰 학습 4단계 순서",
+  "stem": "In Bandura's model of observational learning, which process comes immediately after attention?",
+  "hint": "주·기·재·동: 주의 다음은?",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Reproduction",
+    "ok": false,
+    "why": "세 번째 단계."
+   },
+   {
+    "k": "B",
+    "t": "Retention",
+    "ok": true,
+    "why": "주의 → 기억(retention) → 재현 → 동기."
+   },
+   {
+    "k": "C",
+    "t": "Motivation",
+    "ok": false,
+    "why": "마지막 단계."
+   },
+   {
+    "k": "D",
+    "t": "Direct reinforcement",
+    "ok": false,
+    "why": "4단계에 없음. 직접 강화는 Skinner 쪽 개념."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "출구 티켓 · I.A",
+  "level": "Easy",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · self-efficacy 원천",
+  "stem": "Which of the following are sources of self-efficacy in Bandura's theory? <em>Select ALL that apply.<\/em>",
+  "hint": "성·구·응·긴! 스티커와 동화(assimilation)는 어느 이론 가족일까요?",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Mastery experiences",
+    "ok": true,
+    "why": "성 = 직접 성공, 가장 강한 원천."
+   },
+   {
+    "k": "B",
+    "t": "Vicarious experiences",
+    "ok": true,
+    "why": "구 = 비슷한 사람의 성공을 봄."
+   },
+   {
+    "k": "C",
+    "t": "Tangible rewards such as stickers and prizes",
+    "ok": false,
+    "why": "외적 보상 = 행동주의. 4원천에 없음."
+   },
+   {
+    "k": "D",
+    "t": "Physiological and emotional states",
+    "ok": true,
+    "why": "긴 = 긴장·기분을 어떻게 해석하는지."
+   },
+   {
+    "k": "E",
+    "t": "Assimilation of new information into an existing schema",
+    "ok": false,
+    "why": "Piaget 용어 (다른 이론가)."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "출구 티켓 · I.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · reciprocal determinism",
+  "stem": "Bandura's concept of reciprocal determinism states that",
+  "hint": "P–B–E 삼각형: 화살표가 한쪽으로만 가나요, 서로 오가나요?",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "behavior is shaped only by the consequences that follow it",
+    "ok": false,
+    "why": "결과만 = Skinner식 설명, 'only'라는 극단어."
+   },
+   {
+    "k": "B",
+    "t": "cognitive development must come before learning",
+    "ok": false,
+    "why": "Piaget의 준비도 관점."
+   },
+   {
+    "k": "C",
+    "t": "a learner's ability is fixed and cannot be changed by the environment",
+    "ok": false,
+    "why": "고정 관점. 환경과 서로 영향을 준다는 개념과 반대."
+   },
+   {
+    "k": "D",
+    "t": "personal factors, behavior, and the environment influence one another",
+    "ok": true,
+    "why": "P–B–E 삼각형 양방향."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "반두라(Bandura)의 관찰 학습이란?",
+  "hint": "보기만 해도 배운다",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "'반드시', '오직' 같은 절대어 보기는 오답",
+  "explain": "관찰 학습(observational learning)은 모델을 보고 배우는 거예요. 주의→기억→재현→동기 순서이고, 배운 것을 나중에 보여 줄 수도 있어요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "직접 보상 없이 보고 배움",
+    "ok": true,
+    "why": "맞아요. 모델을 보고 배워요."
+   },
+   {
+    "k": "B",
+    "t": "직접 상·벌을 받아야 배움",
+    "ok": false,
+    "why": "그건 스키너식 학습이에요."
+   },
+   {
+    "k": "C",
+    "t": "본 건 반드시 바로 따라 함",
+    "ok": false,
+    "why": "나중에 보일 수도 있어요."
+   },
+   {
+    "k": "D",
+    "t": "도움이 줄어야만 배움",
+    "ok": false,
+    "why": "그건 비고츠키의 비계예요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "헷갈리는 쌍 구별",
+  "stem": "칭찬받는 친구를 보고 나도 따라 했다. 이것은?",
+  "hint": "받은 사람 vs 지켜본 사람",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "지켜본 사람이면 대리, 직접이면 강화",
+  "explain": "남이 보상받는 걸 보고 내 행동이 늘면 대리 강화(vicarious reinforcement)예요. 직접 칭찬받은 친구는 정적 강화예요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "정적 강화",
+    "ok": false,
+    "why": "내가 직접 받은 게 아니에요."
+   },
+   {
+    "k": "B",
+    "t": "부적 강화",
+    "ok": false,
+    "why": "뺏은 것이 없어요."
+   },
+   {
+    "k": "C",
+    "t": "대리 강화(vicarious)",
+    "ok": true,
+    "why": "맞아요. 남이 받는 걸 보고 배워요."
+   },
+   {
+    "k": "D",
+    "t": "소거",
+    "ok": false,
+    "why": "강화를 끊은 게 아니에요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호어·함정",
+  "stem": "'believes she can succeed at this task'는?",
+  "hint": "특정 과제 + 할 수 있다 = 효능감",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "특정 과제를 믿으면 효능감, 전체는 자존감",
+  "explain": "자기효능감(self-efficacy)은 이 과제를 해낼 수 있다는 믿음이에요. 성공 경험·대리 경험·사회적 설득·신체·정서 상태에서 와요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "자존감(self-esteem)",
+    "ok": false,
+    "why": "전반적인 자기 가치예요."
+   },
+   {
+    "k": "B",
+    "t": "자기효능감(self-efficacy)",
+    "ok": true,
+    "why": "맞아요. 이 과제를 해낼 수 있다는 믿음."
+   },
+   {
+    "k": "C",
+    "t": "대리 경험",
+    "ok": false,
+    "why": "남이 성공하는 걸 보는 거예요."
+   },
+   {
+    "k": "D",
+    "t": "상호 결정론",
+    "ok": false,
+    "why": "개인·행동·환경이 서로 영향을 줘요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 6 — Maslow &amp; motivation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 6 · 2026-11-15 (일)</div>
+    <h1>Maslow &amp; Motivation: Needs, Self-Determination, Attribution</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">욕구 위계, 내적·외적 동기, 자기결정성(자율·유능·관계), 귀인, 인지 부조화, 스스로 동기 키우기</p>
+    <div class="chips">
+      <span class="chip strong">I. Students as Learners · 31%</span>
+      <span class="chip">I.C</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도: Maslow·SDT·attribution</span>
+      <span class="chip">5362 연결: affective filter·소속감</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p><mark>Maslow</mark> = 배고픔·안전 같은 결핍 욕구(deficiency needs)가 먼저 채워져야 배움이 열린다. <mark>Intrinsic</mark>(안에서: 재미·의미) vs <mark>extrinsic</mark>(밖에서: 보상·점수). <mark>Self-determination</mark> = <mark>autonomy</mark>·<mark>competence</mark>·<mark>relatedness</mark>가 내적 동기를 키운다. <mark>Attribution</mark>(Weiner) = 성공·실패의 원인을 무엇으로 보나, 노력·전략(내적·불안정·통제 가능) 귀인이 가장 건강하다. <mark>Cognitive dissonance</mark>(Festinger) = 믿음과 행동이 부딪칠 때의 불편함이 변화를 부른다.</p>
+      <p>Study Companion I.C 'Student motivation and the learning environment': Maslow, self-determination, attribution, intrinsic/extrinsic, cognitive dissonance, 그리고 self-motivation을 키우는 방법(meaningful tasks, frequent positive feedback, student voice, de-emphasizing grades). 시험은 이론 이름보다 '이 학생의 동기를 키우는 BEST 행동'으로 묻는다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en"><mark>Maslow</mark> said people have needs in order: physiological, safety, belonging, esteem, and <mark>self-actualization</mark>.</p><p class="ko">→ 배고픔 → 안전 → 소속 → 존중 → 자아실현</p></div>
+      <div class="pair"><p class="en">A hungry, tired, or scared student finds it hard to learn. The lower <mark>deficiency needs</mark> come first.</p><p class="ko">→ 기본 욕구가 막히면 공부도 막힌다</p></div>
+      <div class="pair"><p class="en"><mark>Intrinsic motivation</mark> means you do something because it is interesting or meaningful. <mark>Extrinsic motivation</mark> means you do it for a reward, a grade, or to avoid trouble.</p><p class="ko">→ 안에서 나오는 동기 vs 밖에서 오는 보상</p></div>
+      <div class="pair"><p class="en"><mark>Self-determination theory</mark> says students want <mark>autonomy</mark> (choice), <mark>competence</mark> (I can do it), and <mark>relatedness</mark> (I belong).</p><p class="ko">→ 자율·유능·관계 = 내적 동기의 세 기둥</p></div>
+      <div class="pair"><p class="en"><mark>Attribution theory</mark> looks at how students explain their success or failure: inside or outside, stable or changeable, controllable or not.</p><p class="ko">→ 원인을 어디에 두나: 위치·안정성·통제 가능성</p></div>
+      <div class="pair"><p class="en">'I didn't use a good strategy' is better than 'I'm not smart.' <mark>Effort and strategy</mark> can change.</p><p class="ko">→ 노력·전략 귀인 = 바꿀 수 있어서 다시 도전</p></div>
+      <div class="pair"><p class="en"><mark>Cognitive dissonance</mark> is the uneasy feeling when what you believe and what you do (or see) do not match.</p><p class="ko">→ 믿음과 행동의 불협화음 → 바꾸고 싶어짐</p></div>
+      <div class="pair"><p class="en">Teachers build self-motivation with <mark>meaningful tasks</mark>, frequent positive feedback, <mark>student voice</mark>, and less focus on grades.</p><p class="ko">→ 의미 있는 과제·자주 칭찬 피드백·학생 목소리·성적 강조 줄이기</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Maslow: physiological</td><td>배고픔·잠·건강 같은 몸의 욕구</td><td>PreK 아이가 아침을 거르고 와서 오전 내내 울고 집중 못 함</td><td>학교 간호사·상담교사와 협력해 아침 급식·간식 연결, 가정과 소통</td></tr>
+          <tr><td>Maslow: safety / belonging</td><td>안전하다·받아들여진다는 느낌</td><td>1학년 한국어 사용 신규 입국생이 쉬는 시간에 혼자 있고 말을 거의 안 함</td><td>짝 도우미(buddy), 그림 일정표, 이름 바르게 부르기, L1 사용 허용으로 안전·소속감부터</td></tr>
+          <tr><td>Intrinsic vs extrinsic</td><td>안에서 나오는 동기 vs 보상·점수</td><td>4학년 독서 기록마다 사탕을 주자 책을 고르지 않고 얇은 책만 빨리 읽음</td><td>보상 의존 줄이고 학생이 고른 책·친구와 책 이야기로 독서 자체의 즐거움 키우기</td></tr>
+          <tr><td>Autonomy</td><td>선택권·자기 결정</td><td>고1 영어 수업, 에세이 주제를 모두 교사가 정해 줌</td><td>기준(루브릭)은 같게 두고 주제·형식 중 선택권 주기</td></tr>
+          <tr><td>Competence</td><td>할 수 있다는 느낌 (적정 도전 + 피드백)</td><td>5학년 수학, 너무 어려운 과제에 계속 실패해 포기</td><td>작은 단계로 나눈 과제 + 구체적이고 자주 주는 긍정적 피드백</td></tr>
+          <tr><td>Attribution</td><td>성공·실패의 원인 설명</td><td>중2 학생 'I'm just bad at math.'</td><td>능력 탓을 전략·노력 탓으로 바꾸게: 무엇을 어떻게 공부했는지 함께 보고 새 전략 하나 정하기</td></tr>
+          <tr><td>Cognitive dissonance</td><td>믿음 ↔ 행동·증거의 충돌로 생기는 불편함</td><td>고2 학생이 '나는 글을 못 써'라고 믿는데 자기 글이 학급 우수작으로 뽑힘</td><td>구체적 증거(루브릭 점수·잘한 부분)를 보여 주고 새 자기 인식으로 정리하도록 대화</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Maslow의 결핍 욕구(deficiency needs) = 아래 네 단계(생리·안전·소속·존중), 성장 욕구(growth need) = 자아실현. 위계는 엄격한 계단이 아니라 '대체로 아래가 먼저'라는 뜻. 외적 보상이 늘 나쁜 것은 아니지만, 이미 좋아하는 활동에 기대된 물질 보상을 주면 내적 동기가 떨어질 수 있다(overjustification effect).</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: Weiner 귀인 — 능력 vs 노력·전략 vs 과제 난이도 vs 운</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>귀인 (학생의 말)</th><th>위치 (locus)</th><th>안정성 · 통제 가능성</th><th>시험 단서</th></tr></thead>
+        <tbody>
+          <tr><td>Ability: 'I'm not a math person.'</td><td>internal (내 안)</td><td>stable · uncontrollable</td><td>그대로 두면 포기·무력감. 바꿔야 할 귀인</td></tr>
+          <tr><td>Effort: 'I didn't study enough.'</td><td>internal</td><td>unstable · controllable</td><td>다음에 바꿀 수 있음 → 건강한 귀인</td></tr>
+          <tr><td>Strategy: 'Rereading didn't work; I'll practice problems.'</td><td>internal</td><td>unstable · controllable</td><td>가장 좋은 정답 모양: 구체적 전략 + 다음 계획</td></tr>
+          <tr><td>Task difficulty: 'The test was too hard.'</td><td>external (밖)</td><td>stable · uncontrollable</td><td>자기 보호용 변명, 학습 행동은 그대로</td></tr>
+          <tr><td>Luck: 'I just got lucky.'</td><td>external</td><td>unstable · uncontrollable</td><td>'불안정하니까 좋다'는 함정. 통제 불가라서 노력과 연결 안 됨</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>매슬로 계단 = 배·안·소·존·자</b><span><b>배</b>고픔(physiological) → <b>안</b>전(safety) → <b>소</b>속(belonging) → <b>존</b>중(esteem) → <b>자</b>아실현(self-actualization). '배가 안 고파야 소속도 존중도 자아실현도!'</span></div>
+      <div class="mn"><b>SDT = 자·유·관 (자유로운 관계)</b><span><b>자</b>율(autonomy, 선택권) · <b>유</b>능(competence, 할 수 있다) · <b>관</b>계(relatedness, 소속). 셋 다 채우면 '자유로운 관계' 속에서 내적 동기가 자란다. Deci &amp; Ryan.</span></div>
+      <div class="mn"><b>In은 안, Ex는 밖</b><span><b>In</b>trinsic = 마음 <b>안</b>에서 (재미·의미·호기심). <b>Ex</b>trinsic = <b>밖</b>(exit)에서 오는 사탕·점수·벌 피하기.</span></div>
+      <div class="mn"><b>건강한 귀인 = 내·변·통</b><span>노력·전략 = <b>내</b>적(내 안) · <b>변</b>함(unstable, 바뀔 수 있음) · <b>통</b>제 가능(controllable). 능력 = 내·고(stable)·불통, 운 = 외·변·불통, 과제 난이도 = 외·고·불통.</span></div>
+      <div class="mn"><b>Dissonance = 불협화음</b><span>dissonance는 음악의 '불협화음'. 믿음 음과 행동 음이 안 맞으면 귀가 불편 → 한쪽을 조율(바꾸기). Festinger(페스팅어) = '페스티벌 무대의 불협화음'. Piaget의 disequilibrium(스키마 흔들림)과 형제 개념이니 이론가로 가른다.</span></div>
+      <div class="mn"><b>스스로 동기 4종 = 의·피·목·점↓</b><span><b>의</b>미 있는 과제(meaningful tasks) · <b>피</b>드백 자주·긍정적으로(frequent positive feedback) · <b>목</b>소리(student voice in decisions) · <b>점</b>수 강조 ↓(de-emphasize grades).</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>배·안·소·존·자 / 선택권·유능감·관계 = 내적 동기!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (I.C)</td><td>Maslow, self-determination, attribution, intrinsic/extrinsic motivation, cognitive dissonance와 self-motivation 키우기(meaningful tasks, frequent positive feedback, student voice, de-emphasizing grades)가 명시됨.</td><td><span class="verdict-chip ok">맞음</span></td><td>이론 이름 회상보다 '동기를 키우는 BEST 교사 행동'으로 나온다.</td></tr>
+          <tr><td>구 PLT 교재 경향 (§3.1 REA 혼동 쌍)</td><td>intrinsic/extrinsic, SDT 세 욕구 중 하나 빼기·바꾸기, mastery/performance goal이 형제 오답으로 반복됨.</td><td><span class="verdict-chip add">보충</span></td><td>SDT 보기에 self-actualization·reinforcement가 끼면 다른 이론가(Maslow·Skinner).</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'Maslow 위계는 아래 욕구가 100% 채워져야 다음 단계로 간다.'</td><td><span class="verdict-chip no">교정</span></td><td>대체로 아래 욕구가 먼저라는 뜻이지 엄격한 계단이 아님. 시험은 '배고픔·안전이 학습을 막는다'는 방향으로 출제.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'외적 보상은 언제나 나쁘다' 또는 반대로 '보상이 가장 좋은 동기 전략이다'.</td><td><span class="verdict-chip no">교정</span></td><td>외적 보상은 시작 단계·지루한 과제에 쓸 수 있으나, 5625 정답은 보통 내적 동기(의미·선택·유능감·관계) 쪽.</td></tr>
+          <tr><td>꼭 볼 것 · 5362 연결</td><td>Krashen affective filter: 불안·낮은 자신감·낮은 동기는 언어 습득을 막음. EL의 안전·소속 욕구와 같은 방향.</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>EL에게 BEST = 안전한 분위기, 소속감, L1 존중, 성공 경험.</td></tr>
+          <tr><td>ETS discussion question 관점</td><td>학생의 행동·말에서 동기 문제를 진단하고, 내적 동기를 키우는 구체적 전략을 제시할 수 있어야 함.</td><td><span class="verdict-chip add">보충</span></td><td>정답 = 증거(학생의 말) → 원인(욕구·귀인) → 구체적 전략(선택권·피드백·의미 과제).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>comes to school hungry / is worried about safety at home → Maslow 결핍 욕구 (생리·안전)</li>
+      <li>students choose which question to investigate and how to present it → autonomy + student voice</li>
+      <li>tasks that are challenging but achievable, with specific feedback → competence</li>
+      <li>'I'm just not a ___ person' → 능력 귀인 (internal, stable, uncontrollable)</li>
+      <li>feels uneasy because her actions do not match what she says she values → cognitive dissonance</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>intrinsic, for its own sake, curiosity, interest</td><td>내적 동기 → 의미·선택·유능감 전략이 정답</td></tr>
+          <tr><td>prize, sticker, points, grade counts for</td><td>외적 동기 → 대개 오답 쪽 (특히 이미 흥미 있는 활동에)</td></tr>
+          <tr><td>choice, voice, decide, co-create</td><td>autonomy / student voice</td></tr>
+          <tr><td>belong, connected, classmates, community</td><td>relatedness / belonging</td></tr>
+          <tr><td>explains failure as, blames, because I'm</td><td>attribution → 노력·전략 귀인으로 바꾸는 행동</td></tr>
+          <tr><td>hungry, tired, unsafe, shelter, bullied</td><td>Maslow 기본 욕구 먼저 + 학교 인력·가정 협력</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>SDT 세 욕구 중 하나를 self-actualization(Maslow)이나 reinforcement(Skinner)로 바꿔치기</li>
+      <li>운(luck)은 unstable이니 좋다는 함정: 통제 불가라서 노력으로 이어지지 않음</li>
+      <li>능력 칭찬('You're so smart')을 정답처럼 포장 (능력 귀인 강화)</li>
+      <li>스티커·상품·점수 공개 순위 같은 외적 보상·사회적 비교 (교사 편의)</li>
+      <li>기본 욕구 문제(배고픔·안전)에 숙제 보상이나 감점으로 대응 (처벌·욕구 무시)</li>
+      <li>Cognitive dissonance ↔ Piaget disequilibrium 이론가 혼동</li>
+      <li>'성적이 얼마나 중요한지 강조' = 성적 강조 ↑ (de-emphasize grades와 반대)</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 학생의 말·행동에 근거해 원인을 짚고(욕구 결핍? 능력 귀인?), 선택권·적정 도전·구체적 긍정 피드백·소속감·의미 있는 과제로 내적 동기를 키우며, 기본 욕구 문제는 학교 인력·가정과 협력해 먼저 해결하는 행동이다.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 'Maslow's highest need is…', 'Intrinsic motivation is defined as…' 같은 정의 회상 → ETS는 학생의 한 마디('I'm just bad at science'), 교사의 반성 메모, 보상 계획을 지문으로 주고 '내적 동기를 BEST로 키우는 전략 2개', '어느 학생의 귀인이 가장 생산적인가'로 바꿔 묻는다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 확인: BEST / FIRST / Select TWO / 'according to (이론가)' 표시</li>
+      <li>증거 표시: 학생의 말(귀인), 몸·안전 상태(Maslow), 보상·점수 언급(외적 동기)</li>
+      <li>진단: 욕구 결핍인가 → 동기 유형인가 → 귀인 문제인가</li>
+      <li>오답 원형 지우기: 외적 보상·순위 공개·감점·능력 칭찬·다른 이론가</li>
+      <li>선택권·유능감·관계·의미 과제·구체적 피드백이 들어간 보기 선택</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 5 핵심 다시 보기 (Erikson &amp; Kohlberg)</summary>
+      <ul>
+        <li>Erikson 8단계: 신·자·주·근·정 → 친·생·통, 초등(6–12) = Industry vs. Inferiority, 청소년(12–18) = Identity vs. Role Confusion.</li>
+        <li>초딩은 잘해(industry)! 청소년은 누구(identity)? 나이로 단계를 찾는다.</li>
+        <li>Kohlberg = 행동이 아니라 도덕 '추론(이유)': preconventional(벌 피하기·내 이득) → conventional(남의 인정·법과 질서) → postconventional(사회 계약·보편 원리).</li>
+        <li>나 → 우리 → 원칙! 같은 행동도 이유 문장으로 수준을 가른다.</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 5 · Day 3 · Day 1). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Maslow &amp; motivation 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/16</span><span class="plus">월</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/18</span><span class="plus">수</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">11/22</span><span class="plus">일</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">11/29</span><span class="plus">일</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/15</span><span class="plus">화</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 5</span><span>Erikson &amp; Kohlberg → 초등 = Industry vs. Inferiority, 청소년 = Identity vs. Role Confusion / Kohlberg 추론 3수준 → 초딩은 잘해(industry)! 청소년은 누구(identity)? / 나 → 우리 → 원칙!</span></div>
+      <div class="sp"><span class="when">Day 3</span><span>Bandura → modeling(attention → retention → reproduction → motivation), vicarious reinforcement, self-efficacy 4 sources → 성·구·응·긴: 말보다 직접 성공!</span></div>
+      <div class="sp"><span class="when">Day 1</span><span>Piaget(4단계, assimilation / accommodation / equilibration) vs Vygotsky(ZPD, MKO, scaffolding) → 피아제는 단계(혼자 탐험), 비고츠키는 비계(함께 한 칸)!</span></div>
+      <div class="sp"><span class="when">오늘 Day 6</span><span>Maslow &amp; motivation → physiological → safety → belonging → esteem → self-actualization, SDT(autonomy·competence·relatedness), attribution(노력·전략), cognitive dissonance → 배·안·소·존·자 / 선택권·유능감·관계 = 내적 동기!</span></div>
+      <div class="sp"><span class="when">5362 연결</span><span>Affective filter: 불안이 높으면 언어 습득이 막힌다 → EL에게는 안전·소속감·성공 경험이 먼저.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>배고프고 무서우면 배움이 막히고, 자율·유능·관계가 채워지면 내적 동기가 자라며, 실패는 능력이 아니라 전략 탓으로 바꿔 준다</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 7 · Bloom &amp; metacognition</div>
+      <p>개정 Bloom(기·이·적·분·평·창) vs 원판 Bloom, 메타인지, 스키마, 전이, 자기조절</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "Select TWO · I.C",
+  "level": "Medium",
+  "type": "two",
+  "time": 72,
+  "src": "교사 반성 메모 + 전략 2개 고르기 · 자기결정성",
+  "stem": "Based on self-determination theory, which TWO strategies would BEST build the students' intrinsic motivation during the next unit? <em>Select TWO.<\/em>",
+  "hint": "메모에서 '40 percent of their grade', 'they shrug', 'isn't for people like me'에 표시하세요. 자·유·관(자율·유능·관계) 중 무엇이 부족한가요?",
+  "pattern": "OG Identify TWO형 → Select TWO",
+  "stimulus": "<p><b>Teacher reflection, Grade 8 science (Ms. Ortega)<\/b><\/p><blockquote>My students complete the worksheets I assign, but mostly because the unit test counts for 40 percent of their grade. When I ask what they want to learn about, they shrug. Several have told me science 'isn't for people like me.' I want them to keep working because they care about the questions, not only because of the grade.<\/blockquote>",
+  "steps": [
+   "질문어 표시: 'self-determination theory', 'intrinsic', 'Select TWO'",
+   "증거 표시: 점수 때문에 함(외적 동기), 배우고 싶은 것 없음(자율 부족), 'not for people like me'(유능감 부족)",
+   "보기마다 SDT 욕구와 연결: B = autonomy, D = competence",
+   "외적 보상(A), 공개 순위(C), 성적 강조(E) 지우기",
+   "B, D 선택"
+  ],
+  "clues": "'mostly because the unit test counts for 40 percent' · 'they shrug' · 'science isn't for people like me'",
+  "tip": "ETS의 동기 문항 오답은 거의 늘 '보상·순위·점수 강조'다. 정답은 선택권 + 적정 도전 + 구체적 피드백.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Give a raffle ticket for each completed worksheet, with a prize drawing every Friday.",
+    "ok": false,
+    "why": "외적 보상. 지금도 점수 때문에 하는 학생들에게 보상만 하나 더 얹음."
+   },
+   {
+    "k": "B",
+    "t": "Let each lab team choose a local water-quality question to investigate and decide how to present its findings.",
+    "ok": true,
+    "why": "autonomy + student voice + 의미 있는 실제 과제 → 'what they want to learn'에 직접 답함."
+   },
+   {
+    "k": "C",
+    "t": "Post a chart ranking every student's quiz scores so students can see where they stand.",
+    "ok": false,
+    "why": "공개 순위 = 사회적 비교·성적 강조. 'not for people like me' 학생의 유능감을 더 떨어뜨림."
+   },
+   {
+    "k": "D",
+    "t": "Break the investigation into achievable steps and give each team frequent, specific feedback on what it is doing well and what to try next.",
+    "ok": true,
+    "why": "competence: 적정 도전 + 자주 주는 구체적·긍정적 피드백 → '나도 할 수 있다'."
+   },
+   {
+    "k": "E",
+    "t": "Remind students at the start of each class how much the unit test counts toward their final grade.",
+    "ok": false,
+    "why": "성적 강조 ↑ (de-emphasize grades의 반대), 현상 유지. 메모의 문제를 오히려 키움."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · I.C",
+  "level": "Medium–Hard",
+  "type": "single",
+  "time": 72,
+  "src": "짧은 지문 + 학생의 말 → 귀인 판정",
+  "stem": "According to Weiner's attribution theory, which student's explanation is MOST likely to lead to continued effort and improvement?",
+  "hint": "세 가지 차원(안/밖, 고정/변함, 통제 가능/불가)을 한 학생씩 적어 보세요. 세 칸 모두 '내가 바꿀 수 있다'인 사람은?",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "stimulus": "<p><b>Grade 10 chemistry: students' comments after a unit test<\/b><\/p><ul><li><b>Ana:<\/b> 'I'm just not a chemistry person. I never will be.'<\/li><li><b>Ben:<\/b> 'That test was way too hard. Nobody could have passed it.'<\/li><li><b>Dana:<\/b> 'I only reread my notes, and that didn't work. Next time I'll practice problems and check my answers.'<\/li><li><b>Chris:<\/b> 'I passed only because I got lucky on my guesses.'<\/li><\/ul>",
+  "steps": [
+   "질문어 표시: 'Weiner', 'MOST likely to lead to continued effort'",
+   "학생별 귀인 분류: Ana = 능력, Ben = 과제 난이도, Dana = 전략, Chris = 운",
+   "차원 판정: 능력(내·고·불통), 과제(외·고·불통), 전략(내·변·통), 운(외·변·불통)",
+   "한 차원만 맞는 형제 함정(A internal만, D unstable만) 지우기",
+   "세 차원 모두 '바꿀 수 있음'인 C 선택"
+  ],
+  "clues": "'I'm just not a chemistry person' · 'Next time I'll practice problems' · 'got lucky'",
+  "tip": "ETS는 보기 이유 문장에 '맞는 차원 하나'를 넣어 유혹한다. 세 차원을 모두 확인할 것.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Ana's, because ability is an internal cause that she takes responsibility for",
+    "ok": false,
+    "why": "형제 함정: internal은 맞지만 ability는 stable·uncontrollable → 포기로 이어짐."
+   },
+   {
+    "k": "B",
+    "t": "Ben's, because blaming the test protects his self-esteem",
+    "ok": false,
+    "why": "과제 난이도 = external·stable·uncontrollable. 자기 보호일 뿐 학습 행동을 바꾸지 않음."
+   },
+   {
+    "k": "C",
+    "t": "Dana's, because a study strategy is internal, unstable, and controllable, so she can change it",
+    "ok": true,
+    "why": "전략 귀인 = 내·변·통. 바꿀 수 있는 원인 + 다음 계획까지 있음."
+   },
+   {
+    "k": "D",
+    "t": "Chris's, because luck is unstable, so his result can change next time",
+    "ok": false,
+    "why": "unstable만 보고 고르는 함정. 운은 external·uncontrollable이라 노력과 연결 안 됨."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 5",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · Erikson 학령기 단계",
+  "stem": "A third grader who has fallen behind in reading tells his teacher, 'Everyone else is good at stuff. I'm not good at anything.' According to Erikson, which teacher action BEST supports the developmental task this student is facing?",
+  "hint": "Day 5 '초딩은 잘해(industry)!' 3학년이 '나는 잘하는 게 없어'라고 할 때 필요한 건?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "나이 표시: third grader = 6–12세 단계",
+   "단계 확인: Industry vs. Inferiority ('I'm not good at anything' = inferiority 신호)",
+   "다른 나이 단계(B 청소년, C 유아) 지우기, 비교(D) 지우기",
+   "성공 경험 + 성취 인정 A 선택"
+  ],
+  "clues": "'third grader' · 'I'm not good at anything'",
+  "tip": "Erikson 문항은 학년(나이)이 먼저다. 그다음 학생의 말이 위기의 어느 쪽인지 본다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Give him reading tasks he can complete with effort, broken into steps, and point out each real accomplishment.",
+    "ok": true,
+    "why": "6–12세 Industry vs. Inferiority: 해낼 수 있는 과제 + 실제 성취 인정 → 근면성 (오늘의 competence와도 연결)."
+   },
+   {
+    "k": "B",
+    "t": "Encourage him to explore possible future roles and identities in a personal journal.",
+    "ok": false,
+    "why": "Identity vs. Role Confusion = 청소년(12–18) 단계. 나이 틀림."
+   },
+   {
+    "k": "C",
+    "t": "Have him plan and lead pretend-play activities to overcome guilt about trying new things.",
+    "ok": false,
+    "why": "Initiative vs. Guilt = 3–6세 단계. 나이 틀림."
+   },
+   {
+    "k": "D",
+    "t": "Show him how his reading level compares with a classmate's so he sees how much he must improve.",
+    "ok": false,
+    "why": "사회적 비교 → 열등감(inferiority) 강화, 존엄 훼손."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 3",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · self-efficacy 4원천",
+  "stem": "A tenth grader is anxious about giving a speech to her class and says she always 'freezes.' Which plan draws on the source of self-efficacy that Bandura considered MOST powerful?",
+  "hint": "Day 3 '성·구·응·긴: 말보다 직접 성공!' 네 보기가 모두 원천이에요. 가장 강한 것은?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'MOST powerful' → 네 원천 중 1위",
+   "보기 분류: A 구경(vicarious), B 응원(persuasion), C 긴장(physiological), D 성공(mastery)",
+   "Bandura: mastery experience가 가장 강함",
+   "D 선택"
+  ],
+  "clues": "'MOST powerful' · 'partner, then a small group, then the class'",
+  "tip": "보기가 모두 '맞는 원천'일 때 ETS는 순위를 묻는다. 직접 성공 경험이 1위.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Show her a video of a classmate giving a successful speech.",
+    "ok": false,
+    "why": "vicarious experience(구경). 원천이지만 가장 강하지 않음."
+   },
+   {
+    "k": "B",
+    "t": "Tell her, 'I know you can do it. You're a great speaker.'",
+    "ok": false,
+    "why": "social persuasion(응원). 효과가 가장 약한 편."
+   },
+   {
+    "k": "C",
+    "t": "Teach her a breathing routine to calm her racing heart before she speaks.",
+    "ok": false,
+    "why": "physiological/emotional state(긴장). 원천이지만 가장 강하지 않음."
+   },
+   {
+    "k": "D",
+    "t": "Have her give short practiced talks to a partner, then a small group, then the class, noting each success.",
+    "ok": true,
+    "why": "mastery experience(직접 성공) = Bandura가 본 가장 강력한 원천."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 1",
+  "level": "Easy–Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면→용어 · Piaget 스키마 변화",
+  "stem": "A fourth grader believes that heavy objects always sink. After she watches a large log float and a small pebble sink, she is puzzled. She then changes her rule to 'It depends on what the object is made of, not only on how heavy it is.' In Piaget's terms, changing her rule is an example of",
+  "hint": "Day 1: 맞으면 끼워 넣기(assimilation), 안 맞으면 고치기(accommodation). 이 학생은 규칙을 '바꿨'나요?",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어 표시: 'In Piaget's terms'",
+   "증거 표시: 기존 규칙 → 반례(통나무·조약돌) → puzzled → 규칙 수정",
+   "규칙 수정 = 스키마 변경 = accommodation",
+   "다른 개념(C)·다른 이론가(D)·형제 용어(A) 지우고 B 선택"
+  ],
+  "clues": "'she is puzzled' · 'changes her rule'",
+  "tip": "오늘의 cognitive dissonance(Festinger, 믿음·행동)와 Piaget의 disequilibrium(스키마)은 형제 개념. 지문이 'Piaget'라고 하면 스키마 용어로 답한다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "assimilation",
+    "ok": false,
+    "why": "새 정보를 기존 스키마에 그대로 끼워 넣기. 여기선 규칙(스키마) 자체를 바꿈."
+   },
+   {
+    "k": "B",
+    "t": "accommodation",
+    "ok": true,
+    "why": "기존 스키마가 안 맞아 스키마를 고침 = accommodation (puzzled = disequilibrium 뒤)."
+   },
+   {
+    "k": "C",
+    "t": "conservation",
+    "ok": false,
+    "why": "모양이 바뀌어도 양은 같다는 이해. 장면과 무관."
+   },
+   {
+    "k": "D",
+    "t": "private speech",
+    "ok": false,
+    "why": "Vygotsky의 혼잣말 (다른 이론가)."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "출구 티켓 · I.C",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · Maslow 단계",
+  "stem": "A student who is afraid of being hurt on the way to school has trouble concentrating in class. In Maslow's hierarchy, which level of need is MOST directly unmet?",
+  "hint": "배·안·소·존·자 중 '다칠까 봐 무섭다'는 어느 칸?",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Physiological",
+    "ok": false,
+    "why": "배고픔·잠 같은 몸의 욕구. 지문은 다칠까 봐 두려움."
+   },
+   {
+    "k": "B",
+    "t": "Safety",
+    "ok": true,
+    "why": "다칠까 봐 두려움 = 안전 욕구."
+   },
+   {
+    "k": "C",
+    "t": "Esteem",
+    "ok": false,
+    "why": "인정·자존감 욕구. 더 위 단계."
+   },
+   {
+    "k": "D",
+    "t": "Self-actualization",
+    "ok": false,
+    "why": "가장 위의 성장 욕구."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "출구 티켓 · I.C",
+  "level": "Easy",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · SDT 세 욕구",
+  "stem": "Which of the following are basic psychological needs in self-determination theory? <em>Select ALL that apply.<\/em>",
+  "hint": "자·유·관! 다른 이론가의 단어를 지우세요.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Autonomy",
+    "ok": true,
+    "why": "자율 = SDT 욕구."
+   },
+   {
+    "k": "B",
+    "t": "Competence",
+    "ok": true,
+    "why": "유능 = SDT 욕구."
+   },
+   {
+    "k": "C",
+    "t": "Self-actualization",
+    "ok": false,
+    "why": "Maslow의 최상위 욕구 (다른 이론가)."
+   },
+   {
+    "k": "D",
+    "t": "Relatedness",
+    "ok": true,
+    "why": "관계 = SDT 욕구."
+   },
+   {
+    "k": "E",
+    "t": "Reinforcement",
+    "ok": false,
+    "why": "Skinner 행동주의 용어 (다른 이론 가족)."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "출구 티켓 · I.C",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · cognitive dissonance",
+  "stem": "A student who believes she is 'bad at writing' wins a school writing contest and feels uneasy because the result conflicts with her belief about herself. This uneasy feeling is BEST described as",
+  "hint": "믿음 음과 결과 음이 안 맞는 '불협화음'!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "cognitive dissonance",
+    "ok": true,
+    "why": "믿음과 결과(증거)의 충돌로 생기는 불편함 = Festinger의 cognitive dissonance."
+   },
+   {
+    "k": "B",
+    "t": "extrinsic motivation",
+    "ok": false,
+    "why": "보상·점수 때문에 하는 동기. 불편한 느낌이 아님."
+   },
+   {
+    "k": "C",
+    "t": "an external locus of control",
+    "ok": false,
+    "why": "결과의 원인을 밖에 두는 것. 충돌의 불편함과 다름."
+   },
+   {
+    "k": "D",
+    "t": "vicarious reinforcement",
+    "ok": false,
+    "why": "남이 보상받는 것을 보고 배움 (Bandura)."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "와이너(Weiner)의 귀인 중 가장 건강한 것은?",
+  "hint": "내 노력은 바꿀 수 있다",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "능력·운 탓으로 돌리는 보기는 오답",
+  "explain": "와이너는 원인을 위치·안정성·통제 가능성으로 나눠요. 노력·전략은 내적·불안정·통제 가능이라 다시 도전하게 하는 귀인이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "운",
+    "ok": false,
+    "why": "외적·불안정·통제 불가예요."
+   },
+   {
+    "k": "B",
+    "t": "능력",
+    "ok": false,
+    "why": "내적·안정·통제 불가예요."
+   },
+   {
+    "k": "C",
+    "t": "노력·전략",
+    "ok": true,
+    "why": "맞아요. 내가 바꿀 수 있어요."
+   },
+   {
+    "k": "D",
+    "t": "과제 난이도",
+    "ok": false,
+    "why": "외적·안정·통제 불가예요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "헷갈리는 쌍 구별",
+  "stem": "책을 좋아하는 학생의 내적 동기를 키우려면?",
+  "hint": "선택·재미 = 안, 스티커·점수 = 밖",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "스티커·점수·순위 보기는 외적 동기",
+  "explain": "내적 동기는 흥미·의미·선택에서, 외적 동기는 보상·점수에서 와요. 자기결정 이론: 자율성·유능감·관계성이 내적 동기를 키워요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "한 권당 스티커 주기",
+    "ok": false,
+    "why": "보상이 이유가 되어 버려요."
+   },
+   {
+    "k": "B",
+    "t": "독서량 순위표 붙이기",
+    "ok": false,
+    "why": "순위는 외적 동기예요."
+   },
+   {
+    "k": "C",
+    "t": "독서 점수 강조하기",
+    "ok": false,
+    "why": "점수도 외적 동기예요."
+   },
+   {
+    "k": "D",
+    "t": "읽을 책을 직접 고르게 하기",
+    "ok": true,
+    "why": "맞아요. 선택권이 내적 동기를 키워요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호어·함정",
+  "stem": "'comes to school hungry'가 나오면?",
+  "hint": "배고픔·안전 = 맨 아래 욕구",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "기본 욕구 먼저, 그다음 학습",
+  "explain": "배고픔·불안은 매슬로(Maslow)의 기본 욕구(생리·안전)예요. 이게 먼저 채워져야 소속·존중·자아실현 같은 위 단계로 갈 수 있어요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "매슬로: 기본 욕구 먼저",
+    "ok": true,
+    "why": "맞아요. 생리·안전이 맨 아래예요."
+   },
+   {
+    "k": "B",
+    "t": "자율성(autonomy)",
+    "ok": false,
+    "why": "선택·목소리 신호예요."
+   },
+   {
+    "k": "C",
+    "t": "관계성(relatedness)",
+    "ok": false,
+    "why": "소속·연결 신호예요."
+   },
+   {
+    "k": "D",
+    "t": "외적 동기",
+    "ok": false,
+    "why": "스티커·상품 신호예요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

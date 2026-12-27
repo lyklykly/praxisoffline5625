@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 17 — Communication</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 17 · 2026-11-26 (목)</div>
+    <h1>Communication: Verbal, Nonverbal, Culture &amp; Gender, Active Listening</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">말과 몸짓, 문화·성별에 따른 소통 차이, 적극적 경청, 안전한 토론 분위기</p>
+    <div class="chips">
+      <span class="chip strong">II. Instructional Process · 30%</span>
+      <span class="chip">II.C</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">5362 연결: 문화와 눈맞춤</span>
+      <span class="chip">★ 고빈도</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p>소통 = <mark>verbal</mark>(말·단어) + <mark>nonverbal</mark>(표정·몸짓·눈맞춤·거리). 어조·강세·억양(paralanguage)은 책에 따라 verbal 또는 nonverbal로 묶이니 지문 표현대로 판단. 문화·성별에 따라 규범이 다를 수 있으니 <b>고정관념 대신 학생·가족에게 확인</b>하고, <mark>active listening</mark>(주의 집중 → 되말하기 → 질문 → 지지)으로 듣는다.</p>
+      <p>Study Companion II.C: verbal and nonverbal communication, effects of culture and gender on communication, communication tools, active listening, safe discussion environment — 관찰 기록·대화문 장면으로 출제</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en"><mark>Verbal</mark> communication is our spoken words. <mark>Tone, stress, and inflection</mark> are voice qualities (paralanguage) and are often grouped with nonverbal cues.</p><p class="ko">→ 말 = 단어. 어조·강세·억양은 목소리 특성(paralanguage), 책마다 nonverbal로 묶기도 함</p></div>
+      <div class="pair"><p class="en"><mark>Nonverbal</mark> communication is body language: facial expression, gestures, eye contact, and personal space.</p><p class="ko">→ 몸으로 하는 말 = 표정·몸짓·눈맞춤·거리</p></div>
+      <div class="pair"><p class="en">Make sure your words and your body send the <mark>same message</mark>.</p><p class="ko">→ 말과 몸짓이 일치해야 학생이 믿는다</p></div>
+      <div class="pair"><p class="en"><mark>Culture</mark> can shape how people use eye contact, silence, and personal space.</p><p class="ko">→ 눈맞춤·침묵·거리의 의미는 문화마다 다를 수 있음</p></div>
+      <div class="pair"><p class="en">Do not <mark>stereotype</mark>. Each student is different, so ask the student or the family.</p><p class="ko">→ '그 문화는 다 그래' X → 개인에게 확인</p></div>
+      <div class="pair"><p class="en"><mark>Active listening</mark> means you pay attention, restate, ask questions, and give supportive feedback.</p><p class="ko">→ 적극적 경청 = 집중·되말하기·질문·지지</p></div>
+      <div class="pair"><p class="en">A <mark>safe discussion</mark> climate lets students share different opinions and take risks.</p><p class="ko">→ 다른 의견도 안전하게 말할 수 있는 분위기</p></div>
+      <div class="pair"><p class="en"><mark>Communication tools</mark>, like pictures, audio, and digital tools, make ideas clear for everyone.</p><p class="ko">→ 시각·청각·디지털 도구로 전달력 높이기</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Proximity (nonverbal)</td><td>가까이 다가가기</td><td>중학교: 설명 중 두 학생이 잡담</td><td>수업을 멈추지 않고 그 자리로 이동 + 눈짓으로 조용히 신호</td></tr>
+          <tr><td>Eye contact &amp; culture</td><td>눈맞춤의 의미는 문화·개인에 따라 다를 수 있음</td><td>Grade 1 한국어 사용 EL이 교정받을 때 고개를 숙임</td><td>무례로 단정 X → 관찰 + 학생·가족과 대화, 교실 기대는 따뜻하게 명확히 안내</td></tr>
+          <tr><td>Silence</td><td>침묵 = 생각 중일 수도 있음</td><td>고등: 학생이 답하기 전에 오래 멈춤</td><td>재촉하지 않고 기다림, 필요하면 짝과 먼저 말하게 함</td></tr>
+          <tr><td>Gender &amp; participation</td><td>참여 패턴은 개인차가 큼; 교사 자신의 지명 습관 점검</td><td>Grade 8 수학: 교사가 한쪽 성별 학생을 더 자주 지명한 것을 발견</td><td>지명 기록 + 이름 막대로 고르게 지명</td></tr>
+          <tr><td>Active listening</td><td>되말하기·질문·공감</td><td>Grade 4: 모둠에서 소외되어 속상한 학생</td><td>눈높이 맞추고 'You feel left out because…' 되말하기 → 질문 → 함께 해결</td></tr>
+          <tr><td>Tone / inflection</td><td>같은 말도 어조로 의미가 바뀜</td><td>K: 교사가 지친 목소리로 'Nice job.'</td><td>말·표정·어조 일치, 구체적이고 따뜻한 피드백</td></tr>
+          <tr><td>Communication tools</td><td>시각·청각·디지털 자료</td><td>Grade 2 EL 가정에 보내는 안내문</td><td>그림·짧은 문장·가정 언어 번역본, 필요하면 통역</td></tr>
+          <tr><td>Reflective listening (반영적 경청)</td><td>학생 말의 내용과 감정을 되비춰 말해 주기 (restatement + 감정 이름 붙이기)</td><td>6학년: 'I'm scared I'll mess up my presentation.'</td><td>'You're worried about the presentation.' 감정을 먼저 되말하고, 해결책은 그다음에</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">성별은 '능력 차이'가 아니라 '소통 규범·참여 기회를 공정하게'의 관점으로만 다룸. 문화 정보는 출발 가설일 뿐, 결론은 그 학생·가족에게 확인한 뒤.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: verbal vs nonverbal vs active listening</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Verbal</th><th>Nonverbal</th><th>Active listening</th></tr></thead>
+        <tbody>
+          <tr><td>무엇</td><td>단어 + 어조·강세·억양</td><td>표정·몸짓·눈맞춤·거리·자세</td><td>듣는 사람의 기술: 집중·되말하기·질문·지지</td></tr>
+          <tr><td>교실 예</td><td>간단한 문장으로 지시 반복</td><td>proximity, 손가락으로 지시문 짚기, 끄덕임</td><td>'So you are worried that…' + 'Tell me more.'</td></tr>
+          <tr><td>문화 영향</td><td>직설/간접 표현, 침묵의 의미</td><td>눈맞춤·거리·몸짓의 의미</td><td>되말하기로 오해를 확인</td></tr>
+          <tr><td>흔한 함정</td><td>말과 어조 불일치 (비꼬는 칭찬)</td><td>눈맞춤 회피 = 무례로 단정</td><td>바로 충고·해결책부터 제시</td></tr>
+          <tr><td>시험 단서</td><td>explains, tone, wording</td><td>without speaking, moves toward, gestures</td><td>paraphrases, reflects feelings, asks clarifying questions</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>끄·되·물·지</b><span>끄덕이며 집중(attend) → 되말하기(restate) → 물어보기(ask) → 지지하기(supportive feedback) = active listening.</span></div>
+      <div class="mn"><b>눈맞춤은 만국 공통어가 아니다</b><span>어떤 학생에게는 어른 앞에서 시선을 낮추는 것이 예의일 수 있음. '수상하다(수)' 말고 '확인한다(확)'!</span></div>
+      <div class="mn"><b>말·몸 일치</b><span>입은 'Great!', 얼굴은 찡그림 → 학생은 얼굴을 믿는다. 말과 몸이 같은 메시지를 보내게.</span></div>
+      <div class="mn"><b>개·가·확</b><span>고정관념 대신: 개인 차이 인정 → 가족(과 학생)에게 묻기 → 확인한 뒤 조정.</span></div>
+      <div class="mn"><b>안전한 토론 = 존·다·모</b><span>존중 규칙(함께 만들기), 다른 의견 환영, 모험(risk taking) 응원 → 웃음·조롱은 즉시 규칙으로 다룸.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>끄덕이고 되말하고 물어보기!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (II.C)</td><td>Verbal and nonverbal communication; effects of culture and gender on communication; communication tools; active listening; safe and collaborative discussion environment</td><td><span class="verdict-chip ok">맞음</span></td><td>용어 정의보다 '관찰 기록·대화문 → 교사의 해석이나 다음 행동' 형태로 대비</td></tr>
+          <tr><td>구 PLT 교재 (§4.1 교정)</td><td>성별 능력 차이 통계를 다룬 문항</td><td><span class="verdict-chip no">교정</span></td><td>5625 범위 밖. 성별은 소통 규범·참여 기회의 공정성 관점으로만</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'눈맞춤 회피 = 무례·거짓말', '○○ 문화권 학생은 모두 ~한다'</td><td><span class="verdict-chip no">교정</span></td><td>문화 일반화는 출발 가설일 뿐. 학생·가족에게 확인</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'active listening = 조용히 들어 주기'</td><td><span class="verdict-chip no">교정</span></td><td>되말하기·명료화 질문·지지 피드백까지 포함되는 능동적 기술</td></tr>
+          <tr><td>꼭 볼 것 (REA 빈출)</td><td>proximity·비언어 신호로 조용히 행동 바로잡기 (Day 10 학급 경영과 연결)</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>수업 흐름을 깨지 않고, 공개 지적 없이 → 존엄 보호</td></tr>
+          <tr><td>ETS 토론 질문 각도 (대비용)</td><td>문화적으로 다양한 교실에서 비언어 신호를 어떻게 해석하고 조정할지 설명하기</td><td><span class="verdict-chip add">보충</span></td><td>답: 단정 보류 → 관찰 + 대화로 확인 → 기대를 명확히 가르치되 학생 문화 존중</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>nods, leans forward, and says 'So you felt…' → active listening</li>
+      <li>moves toward the students' desks without stopping the lesson → proximity (nonverbal)</li>
+      <li>a newly arrived student looks down when the teacher speaks to her → 문화적 눈맞춤 규범 가능성 (단정 금지)</li>
+      <li>the teacher's words were positive, but her arms were crossed and her voice was flat → verbal–nonverbal 불일치</li>
+      <li>discussion norms created with the class → safe discussion climate</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>newly arrived / culturally diverse</td><td>문화 규범 차이 가능성 → 확인하는 보기</td></tr>
+          <tr><td>interpretation / assumes / concludes</td><td>교사의 성급한 해석이 함정인지 확인</td></tr>
+          <tr><td>paraphrase / reflects / clarifies</td><td>active listening</td></tr>
+          <tr><td>without interrupting the lesson / nonverbal cue</td><td>proximity, 눈짓, 몸짓</td></tr>
+          <tr><td>reluctant to share / laughed at</td><td>안전한 토론 분위기 회복</td></tr>
+          <tr><td>family / home language</td><td>두 방향 소통 + 통역·번역</td></tr>
+          <tr><td>calls on boys/girls more often</td><td>고른 지명 (참여 공정성)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>눈맞춤을 안 하니 무례 → 훈육·벌 (결핍 관점·문화 오해)</li>
+      <li>'그 문화권 학생은 다 그렇다'며 확인 없이 일괄 조치 (고정관념)</li>
+      <li>경청 = 바로 충고·해결책 제시 (active listening 형제 오답)</li>
+      <li>침묵 = 이해 못 함으로 단정하고 다른 학생에게 넘김</li>
+      <li>공개적으로 지적해 바로잡기 (존엄 X)</li>
+      <li>가정에서도 영어만 쓰라고 권함 (L1 결핍 관점)</li>
+      <li>상담교사에게 바로 넘기고 끝 (책임 전가·성급한 의뢰)</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답 모양: 학생 행동을 '문화·개인 차이일 수 있음'으로 열어 두고 관찰 + 학생·가족과 직접 대화(필요하면 통역)로 확인 → 교실 기대는 명확히 가르치되 존엄 보호. Active listening은 되말하기 + 질문 + 공감. 토론은 함께 만든 규칙 + 다양한 의견 존중.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재 'Proximity is an example of…', 'Which is active listening?' 회상 → ETS는 관찰 기록·대화문을 주고 '교사의 해석을 확인하는 BEST 방법', '교사가 쓴 기법', 'BEST 다음 행동'을 묻는다. 문화 문항은 고정관념 보기와 '확인하는' 보기를 나란히 둔다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 + 대상 확인 (학생 한 명? 가족? 학급 전체?)</li>
+      <li>지문 속 행동을 해석하기 전에 '문화·개인 차이 가능성'과 교사의 성급한 판단 표시</li>
+      <li>오답 원형 지우기: 고정관념·처벌·공개 지적·충고만 하기·성급한 의뢰</li>
+      <li>남은 보기 중 '확인 + 존중 + 명확한 기대'가 함께 있는 것 고르기</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 16 핵심 다시 보기 (Questioning)</summary>
+      <ul>
+        <li>Wait time 약 3–5초: 질문 후 + 학생 답 후 두 번.</li>
+        <li>Prompt = 단서, probe = 이유·근거 묻기, restate = 되말하기.</li>
+        <li>오답 → 맞는 부분 인정 + 같은 학생에게 다시 기회 (존엄).</li>
+        <li>고차원 = 분석·평가·창조; 고른 참여 = 이름 막대, think-pair-share.</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 16 · Day 14 · Day 10). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Communication 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/27</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/29</span><span class="plus">일</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">12/3</span><span class="plus">목</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/10</span><span class="plus">목</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/26</span><span class="plus">토</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 16</span><span>발문 → wait time 약 3–5초, prompt / probe / restate → 질문하고 3초 쉬기, 틀려도 존중!</span></div>
+      <div class="sp"><span class="when">Day 14</span><span>모둠 → cooperative(역할·상호의존·개인 책무성) vs collaborative → 역할이 정해지면 cooperative, 같이 알아서 collaborative</span></div>
+      <div class="sp"><span class="when">Day 10</span><span>학급 경영 → proximity·비언어 신호·사적인 교정 → 가르치고·연습하고·일관되게, 예방이 먼저!</span></div>
+      <div class="sp"><span class="when">Day 17 (오늘)</span><span>소통 → verbal / nonverbal, 문화·성별, active listening → 끄덕이고 되말하고 물어보기!</span></div>
+      <div class="sp"><span class="when">5362 연결</span><span>문화와 눈맞춤 → 눈맞춤·침묵·거리 규범은 다를 수 있음 → 단정 말고 학생·가족과 확인 (culturally responsive)</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>말과 몸이 같은 메시지를 보내게 하고, 문화 차이는 단정하지 말고 확인하며, 끄덕이고 되말하고 물어본다</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 18 · Assessment I: formal vs informal; formative, summative, diagnostic</div>
+      <p>평가를 '언제·왜'(시점·목적)로 분류하고, 목표에 맞는 평가 형식 고르기</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "적용 · II.C",
+  "level": "Hard",
+  "type": "single",
+  "time": 72,
+  "src": "문서 지문형 · 해석이 맞는지 확인하는 BEST 방법",
+  "stem": "Which action would BEST help Ms. Kaye determine whether her interpretation of Amira's behavior is accurate?",
+  "hint": "질문은 '해석이 맞는지 확인(determine)'이에요. 행동을 고치는 보기가 아니라 증거를 모으는 보기를 찾으세요. Daniel 이야기는 이 질문과 무관한 정보예요.",
+  "pattern": "OG 행동 원인 가설 + 확인 → BEST 증거 수집형",
+  "stimulus": "<p><b>Mentor teacher's observation note — Grade 6 social studies<\/b><\/p><ul><li>Ms. Kaye (student teacher) led a whole-class discussion on school uniforms. She nodded and paraphrased students' points: 'So you think uniforms reduce pressure about clothes.'<\/li><li>When Daniel shared an unpopular opinion, two classmates laughed. Ms. Kaye did not respond and called on the next student.<\/li><li>Amira, who joined the class last month after moving from another country, looked down each time Ms. Kaye spoke to her and answered in a quiet voice.<\/li><\/ul><p><b>Ms. Kaye's reflection:<\/b> 'Amira seems disrespectful and uninterested in our discussions.'<\/p>",
+  "steps": [
+   "질문어 표시: BEST + determine whether her interpretation… is accurate → 증거 수집형",
+   "증거 표시: joined last month, moving from another country / looked down / quiet voice / 'disrespectful and uninterested'",
+   "A는 이미 결론을 내림, C는 통제, D는 성급한 의뢰 → 지우기",
+   "학생·가족에게 묻고 다른 상황도 관찰하는 B 선택"
+  ],
+  "clues": "joined the class last month after moving from another country · looked down each time Ms. Kaye spoke to her · 'seems disrespectful and uninterested' = 확인되지 않은 해석",
+  "tip": "ETS의 'determine whether' 문항 정답 = 목적 있는 증거 수집(대화·관찰·가족 협력). 결론부터 내리는 보기는 오답.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Telling Amira privately that looking down is rude in this classroom and that she must make eye contact when spoken to",
+    "ok": false,
+    "why": "해석을 확인하지 않고 '무례'로 단정 → 결핍 관점·문화 오해."
+   },
+   {
+    "k": "B",
+    "t": "Talking with Amira and her family, with an interpreter if needed, about communication expectations at home and how Amira feels in class, and observing her participation in partner work",
+    "ok": true,
+    "why": "학생·가족과 직접 대화 + 다른 상황(짝 활동) 관찰 = 목적 있는 증거 수집으로 해석을 확인."
+   },
+   {
+    "k": "C",
+    "t": "Moving Amira's seat to the front row so that Ms. Kaye can monitor her attention more closely",
+    "ok": false,
+    "why": "통제 위주. 원인 확인이 아님."
+   },
+   {
+    "k": "D",
+    "t": "Referring Amira to the school counselor for an evaluation of her motivation",
+    "ok": false,
+    "why": "증거 없이 성급한 의뢰·책임 전가."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · II.C",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → BEST 교사 반응 · active listening",
+  "stem": "After class, a Grade 11 chemistry student tells Mr. Hale, 'I studied all week and I still failed the quiz. I'm just bad at chemistry.' Which response BEST demonstrates active listening?",
+  "hint": "active listening = 되말하기 + 질문 + 지지. 충고는 그 다음이에요.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: BEST demonstrates active listening",
+   "증거: 학생의 감정(실망) + 'I'm just bad at chemistry' (능력 귀인)",
+   "A 축소, B 충고 먼저, D 비언어 불일치 → 지우기",
+   "감정을 되말하고 질문하는 C"
+  ],
+  "clues": "'I studied all week' · 'I'm just bad at chemistry'",
+  "tip": "ETS는 '좋은 조언'을 active listening 오답으로 자주 쓴다. 묻는 것이 경청인지 해결인지 먼저 확인.",
+  "options": [
+   {
+    "k": "A",
+    "t": "'Don't worry about it. Everyone fails a quiz sometimes, so let's just move on.'",
+    "ok": false,
+    "why": "감정을 축소하고 대화를 닫음."
+   },
+   {
+    "k": "B",
+    "t": "'You should make flash cards and come to tutoring next time.'",
+    "ok": false,
+    "why": "형제 오답: 듣기 전에 충고·해결책부터 제시."
+   },
+   {
+    "k": "C",
+    "t": "'It sounds like you're frustrated because you worked hard and the score didn't show it. Which parts of the quiz felt hardest?'",
+    "ok": true,
+    "why": "감정·내용을 되말하고(restate) 명료화 질문 → active listening. 다음 단계로 전략(노력·방법) 귀인으로 이어 갈 수 있음."
+   },
+   {
+    "k": "D",
+    "t": "'I understand,' said while Mr. Hale continues grading other papers",
+    "ok": false,
+    "why": "말과 비언어(시선·자세) 불일치 → 듣고 있지 않다는 메시지."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 16",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → 개선점 · wait time",
+  "stem": "A Grade 4 teacher asks, 'Why do you think the character lied?' When no hands go up after about one second, she answers the question herself and continues the lesson. Which change would MOST increase student participation?",
+  "hint": "Day 16 함정: 교사가 자기 질문에 직접 답하기 = wait time 부족.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어: MOST increase participation",
+   "증거: about one second / answers the question herself",
+   "B 편의, C 수준 낮추기, D 압박 → 지우기",
+   "생각 시간 + 짝 대화 A"
+  ],
+  "clues": "after about one second · answers the question herself",
+  "tip": "'teacher answers own question'은 REA·ETS의 대표 오답 행동. 정답은 기다림 + 참여 구조.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Waiting about 3 to 5 seconds and letting students talk with a partner before anyone answers",
+    "ok": true,
+    "why": "wait time + think-pair-share → 생각 시간과 안전한 연습 기회 → 참여 증가."
+   },
+   {
+    "k": "B",
+    "t": "Calling on the student who usually knows the answer to keep the lesson moving",
+    "ok": false,
+    "why": "교사 편의·진도 우선. 소수만 참여."
+   },
+   {
+    "k": "C",
+    "t": "Asking more yes/no questions so that more students can answer quickly",
+    "ok": false,
+    "why": "형제 함정: 질문 수준을 낮춤(lower-order). 참여는 늘어도 사고가 얕아짐."
+   },
+   {
+    "k": "D",
+    "t": "Giving a quiz grade for each answer students share aloud",
+    "ok": false,
+    "why": "점수 압박(외적 통제) → 위축될 수 있음."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 14",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "모둠 실패 → 계획 수정",
+  "stem": "During a Grade 9 small-group discussion, one student does most of the talking in each group while the others stay silent. Which planning change would BEST help all students contribute in future discussions?",
+  "hint": "Day 14: 역할이 정해지면 cooperative. 모둠 실패 = 역할·시간·지시·모니터링 부족.",
+  "pattern": "OG Identify TWO형 → Select TWO",
+  "steps": [
+   "질문어: BEST planning change + all students contribute",
+   "증거: one student does most of the talking / others silent → 구조·책무성 부족",
+   "A 자율(형제), B 교체, C 집단 점수만 → 지우기",
+   "역할 + 순서 + 개인 기여 D"
+  ],
+  "clues": "one student does most of the talking · the others stay silent",
+  "tip": "OG 모둠 실패 문항의 정답은 '활동을 버리지 않고 구조를 더함'.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Letting each group decide on its own how to share the talking, since students should direct their own work",
+    "ok": false,
+    "why": "형제 용어: collaborative(느슨한 자율). 문제는 구조 부족."
+   },
+   {
+    "k": "B",
+    "t": "Replacing the small-group discussion with a teacher lecture on the topic",
+    "ok": false,
+    "why": "활동을 통째로 교체 (개선이 아님)."
+   },
+   {
+    "k": "C",
+    "t": "Grading only the final summary that each group turns in",
+    "ok": false,
+    "why": "개인 책무성이 없음 → 한 사람 독점이 계속됨."
+   },
+   {
+    "k": "D",
+    "t": "Assigning rotating roles such as facilitator, recorder, and reporter, with a turn-taking structure that requires each member to contribute",
+    "ok": true,
+    "why": "cooperative 구조: 역할 + 상호의존 + 개인 책무성 → 모두 참여."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 10",
+  "level": "Easy",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → BEST 행동 · 비언어 학급 경영",
+  "stem": "During independent work in a Grade 7 classroom, Mr. Lund notices a student drawing on the desk instead of working on the assignment. Which response is MOST appropriate?",
+  "hint": "Day 10: 사적으로, 조용히, 일관되게. 오늘(Day 17) 비언어 소통과 연결돼요.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어: MOST appropriate",
+   "증거: independent work, 한 학생의 경미한 이탈",
+   "공개 지적(A)·처벌(D)·무시(C) 지우기",
+   "다가가서 눈짓·짚기 B"
+  ],
+  "clues": "during independent work · one student",
+  "tip": "ETS 학급 경영 정답 = 가장 덜 방해되는 사적 개입부터 (proximity, nonverbal cue).",
+  "options": [
+   {
+    "k": "A",
+    "t": "Stopping the class to describe the behavior so that everyone learns the rule",
+    "ok": false,
+    "why": "공개 지적 → 존엄 X, 수업 흐름도 깨짐."
+   },
+   {
+    "k": "B",
+    "t": "Walking to the student's desk, making brief eye contact, and tapping the assignment",
+    "ok": true,
+    "why": "proximity + 비언어 신호 → 조용하고 사적인 교정, 수업 흐름 유지."
+   },
+   {
+    "k": "C",
+    "t": "Ignoring the behavior so that it will go away through extinction",
+    "ok": false,
+    "why": "형제 개념(Day 4) 오용: 기물 훼손·과제 이탈은 무시로 해결할 행동이 아님."
+   },
+   {
+    "k": "D",
+    "t": "Writing the student's name on the board and taking away recess",
+    "ok": false,
+    "why": "공개 처벌 → 존엄 X, 예방 대신 반응."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "출구 · II.C",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "용어 회상",
+  "stem": "Which teacher behavior is an example of nonverbal communication?",
+  "hint": "말을 하지 않고 하는 행동을 고르세요.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Standing near a student's desk to redirect the student's attention",
+    "ok": true,
+    "why": "proximity = 비언어 소통."
+   },
+   {
+    "k": "B",
+    "t": "Explaining directions again in simpler sentences",
+    "ok": false,
+    "why": "말로 하는 소통(verbal)."
+   },
+   {
+    "k": "C",
+    "t": "Restating a student's idea to the class",
+    "ok": false,
+    "why": "verbal + active listening 기법."
+   },
+   {
+    "k": "D",
+    "t": "Asking an open-ended question",
+    "ok": false,
+    "why": "발문 = verbal."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "출구 · II.C",
+  "level": "Easy",
+  "type": "all",
+  "time": 30,
+  "src": "active listening 구성 요소",
+  "stem": "Which of the following are part of active listening? <em>Select ALL that apply.<\/em>",
+  "hint": "끄·되·물·지에 해당하는지 하나씩 보세요.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Paraphrasing what the speaker said",
+    "ok": true,
+    "why": "되말하기 = 핵심 요소."
+   },
+   {
+    "k": "B",
+    "t": "Asking clarifying questions",
+    "ok": true,
+    "why": "명료화 질문 = 핵심 요소."
+   },
+   {
+    "k": "C",
+    "t": "Interrupting to offer a solution as quickly as possible",
+    "ok": false,
+    "why": "말 끊고 충고 → 경청이 아님."
+   },
+   {
+    "k": "D",
+    "t": "Giving supportive, nonjudgmental feedback",
+    "ok": true,
+    "why": "지지·비판단 피드백 = 핵심 요소."
+   },
+   {
+    "k": "E",
+    "t": "Checking a phone while the speaker is talking",
+    "ok": false,
+    "why": "주의 집중 X (비언어로 무관심 전달)."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "출구 · II.C",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "문화와 소통",
+  "stem": "A teacher notices that a new student rarely makes eye contact with adults. According to culturally responsive practice, what should the teacher do FIRST?",
+  "hint": "FIRST = 결론보다 확인이 먼저.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Treat the behavior as disrespect and apply the classroom consequence",
+    "ok": false,
+    "why": "단정 + 처벌 → 문화 오해."
+   },
+   {
+    "k": "B",
+    "t": "Assume that all students from the student's home culture avoid eye contact",
+    "ok": false,
+    "why": "고정관념 (개인 차이 무시)."
+   },
+   {
+    "k": "C",
+    "t": "Learn more by talking with the student and family before drawing conclusions",
+    "ok": true,
+    "why": "확인 먼저 = culturally responsive."
+   },
+   {
+    "k": "D",
+    "t": "Have the student practice making eye contact in front of the class each day",
+    "ok": false,
+    "why": "공개 연습 강요 → 존엄 X."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "'발표가 너무 떨려요'에 반영적 경청 반응은?",
+  "hint": "느낌을 이름 붙여 되말하기",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "'restates the student's feelings' → 반영적 경청",
+  "explain": "반영적 경청(reflective listening)은 학생 말의 내용과 감정을 되비춰 말해 주는 거예요. 판단·충고보다 먼저 해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "긴장하지 마, 괜찮아",
+    "ok": false,
+    "why": "감정을 덮어 버려요."
+   },
+   {
+    "k": "B",
+    "t": "떨려서 걱정되는구나",
+    "ok": true,
+    "why": "맞아요. 감정을 되비춰 줘요."
+   },
+   {
+    "k": "C",
+    "t": "다들 잘하니까 너도 해",
+    "ok": false,
+    "why": "비교는 공감이 아니에요."
+   },
+   {
+    "k": "D",
+    "t": "다음엔 더 연습하자",
+    "ok": false,
+    "why": "바로 충고하면 경청이 아니에요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "형제 개념 구별",
+  "stem": "행동의 뜻이 헷갈릴 때 교사가 할 일은?",
+  "hint": "단정 말고 물어보기",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "'모두 똑같다' 보기는 오답",
+  "explain": "눈맞춤, 침묵, 거리의 뜻은 문화마다 달라요. 단정하지 말고 학생과 가족에게 확인해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "그 문화는 다 같다고 보기",
+    "ok": false,
+    "why": "고정관념(stereotyping)이에요."
+   },
+   {
+    "k": "B",
+    "t": "바로 다른 학생에게 넘기기",
+    "ok": false,
+    "why": "침묵은 생각 중일 수 있어요."
+   },
+   {
+    "k": "C",
+    "t": "침묵은 모르는 것으로 판단",
+    "ok": false,
+    "why": "단정하면 오해가 생겨요."
+   },
+   {
+    "k": "D",
+    "t": "학생·가족에게 직접 확인",
+    "ok": true,
+    "why": "맞아요. 확인 → 조정이에요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호·함정 분석",
+  "stem": "'two classmates laughed'가 나오면 정답은?",
+  "hint": "규칙 상기 + 용기 인정",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "laughed at → 분위기 회복이 정답",
+  "explain": "안전한 토론 분위기는 다른 의견을 말해도 괜찮은 분위기예요. 함께 만든 규칙을 떠올리고 용기를 인정해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "못 본 척 넘어가기",
+    "ok": false,
+    "why": "조롱을 방치하면 안 돼요."
+   },
+   {
+    "k": "B",
+    "t": "반 앞에서 크게 꾸짖기",
+    "ok": false,
+    "why": "존엄을 해쳐요."
+   },
+   {
+    "k": "C",
+    "t": "규칙 상기 + 용기 인정",
+    "ok": true,
+    "why": "맞아요. 안전한 분위기를 되살려요."
+   },
+   {
+    "k": "D",
+    "t": "다른 주제로 바꾸기",
+    "ok": false,
+    "why": "의견을 피하게 만들어요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

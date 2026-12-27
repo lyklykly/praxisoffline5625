@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 8 — Diverse learners</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 8 · 2026-11-17 (화)</div>
+    <h1>Diverse Learners: Culture, SES, Prior Knowledge, Language, ELs, and Gifted Students</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">차이는 결손이 아니다 · BICS/CALP · Krashen · 영재의 깊게 vs 빠르게</p>
+    <div class="chips">
+      <span class="chip strong">I. Students as Learners · 31%</span>
+      <span class="chip">I.B</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도</span>
+      <span class="chip">5362 연결: BICS/CALP · Krashen · L1</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p>학생의 문화·SES·선행지식·언어 차이는 <mark>결손이 아니라 자원</mark>(funds of knowledge). EL은 <mark>BICS</mark>(쉬는 시간 말, 약 2년)보다 <mark>CALP</mark>(교실 학업 언어, 5–7년)가 훨씬 오래 걸리고, 영재는 <mark>enrichment</mark>(깊게)·<mark>acceleration</mark>(빠르게)·<mark>compacting</mark>(압축)으로 지원한다.</p>
+      <p>Study Companion I.B 'factors affecting learning'과 'how English language acquisition affects ELs', 'gifted learners'. 시험은 '유창하게 말하니 지원 끝?', '영재에게 문제 더 주기?' 같은 함정 장면으로 묻는다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en">Students bring different cultures, languages, and home experiences. A <mark>difference</mark> is not a <mark>deficit</mark>.</p><p class="ko">→ 다름 ≠ 모자람</p></div>
+      <div class="pair"><p class="en"><mark>Funds of knowledge</mark> are the skills and knowledge students learn at home and in their community.</p><p class="ko">→ 지식 통장 = 가정·지역에서 쌓은 지식과 기술</p></div>
+      <div class="pair"><p class="en"><mark>BICS</mark> is everyday talk. It often takes about 2 years (1-3 years).</p><p class="ko">→ BICS = 쉬는 시간 대화, 약 2년</p></div>
+      <div class="pair"><p class="en"><mark>CALP</mark> is school language for reading and writing about content. It often takes 5-7 years.</p><p class="ko">→ CALP = 교실 학업 언어, 5–7년</p></div>
+      <div class="pair"><p class="en">Krashen says learners need <mark>comprehensible input</mark> a little above their level (<mark>i+1</mark>) and a low <mark>affective filter</mark>.</p><p class="ko">→ 조금 위 수준의 이해 가능한 입력 + 불안이 낮아야 습득</p></div>
+      <div class="pair"><p class="en">A student's <mark>first language (L1)</mark> is a resource, not a problem.</p><p class="ko">→ L1은 자원</p></div>
+      <div class="pair"><p class="en">Gifted students need <mark>enrichment</mark> (deeper) or <mark>acceleration</mark> (faster), not more of the same work.</p><p class="ko">→ 영재 = 깊게 또는 빠르게, 같은 문제 더 주기 X</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Funds of knowledge</td><td>가정·지역 사회의 지식과 기술 (Moll 등)</td><td>3학년 학생 가족이 시장에서 가게 운영</td><td>가족 인터뷰로 알게 된 가게 계산 경험을 수학 단원에 연결</td></tr>
+          <tr><td>BICS vs CALP</td><td>생활 대화(약 2년) vs 학업 언어(5–7년)</td><td>중2 EL이 점심시간엔 유창하지만 과학 교과서 요약을 못 함</td><td>학업 어휘 사전 지도, 문장 틀, 그래픽 오거나이저로 CALP 지원 (지원 중단 X)</td></tr>
+          <tr><td>Krashen i+1 / affective filter</td><td>조금 위 수준 입력 + 낮은 불안</td><td>1학년 한국어 사용 EL 신규 입국생이 말하지 않고 듣기만 함 (silent period)</td><td>그림·몸짓이 있는 이야기 들려주기, 말하기 강요 없이 손짓·그림 응답 허용</td></tr>
+          <tr><td>L1 as resource</td><td>모국어로 생각·이해한 것이 L2 학습을 도움</td><td>고1 EL이 한국어로 먼저 개요를 짜고 영어로 씀</td><td>같은 언어 짝 토론, 이중 언어 사전·cognate 활용 허용</td></tr>
+          <tr><td>SES &amp; prior knowledge</td><td>경제 형편·경험 차이 → 배경지식 차이</td><td>PreK 아이가 바닷가에 가 본 적이 없음</td><td>사진·영상·실물로 배경지식을 먼저 쌓고 기대 수준은 그대로 유지</td></tr>
+          <tr><td>Enrichment</td><td>같은 학년 내용을 더 깊고 넓게</td><td>4학년 영재가 분수 단원을 이미 앎</td><td>분수로 요리 레시피 확장 프로젝트 같은 심화 과제</td></tr>
+          <tr><td>Acceleration / compacting</td><td>더 빠르게·윗 학년으로 / 이미 아는 내용 압축</td><td>중1 영재가 사전평가 95%</td><td>숙달 부분을 빼 주고(compacting) 남은 시간에 심화 또는 진도 가속</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">5362와 직결: BICS/CALP(Cummins), Krashen 5가설, 5단계 SLA, L1 활용은 5362에서도 그대로 나온다.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: BICS vs CALP · i+1 vs ZPD · enrichment vs acceleration vs compacting</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>A</th><th>B</th><th>시험 단서</th></tr></thead>
+        <tbody>
+          <tr><td>언어 숙달</td><td>BICS: 생활 대화, 약 2년(1–3년)</td><td>CALP: 학업 언어, 5–7년</td><td>'fluent on the playground but struggles with the textbook' → CALP 지원</td></tr>
+          <tr><td>계단 비유</td><td>i+1 (Krashen): 듣는 계단 = 조금 위 수준의 '입력'</td><td>ZPD (Vygotsky): 손잡는 계단 = 도움 받아 할 수 있는 '과제'</td><td>input/comprehensible → i+1, with help of MKO → ZPD</td></tr>
+          <tr><td>영재 지원 1</td><td>Enrichment: 깊게·넓게 (같은 학년)</td><td>Acceleration: 빠르게·윗 학년 (월반, 과목 가속)</td><td>deeper/broader → enrich, faster/higher grade → accel</td></tr>
+          <tr><td>영재 지원 2</td><td>Compacting: 이미 아는 것을 사전평가로 빼 주기</td><td>More of the same: 같은 수준 문제 더 주기</td><td>more problems = 오답 원형</td></tr>
+          <tr><td>관점</td><td>Difference (funds of knowledge)</td><td>Deficit (가정·언어가 문제라는 시각)</td><td>학생 문화를 '자원'으로 쓰는 보기가 정답</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>BICS = Break-time Chat, CALP = Class Academic Language</b><span>BICS = 쉬는 시간 수다(Break-time Chat), 약 2년. CALP = 교실 학업 언어(Class Academic Language), 5–7년. 운동장에서 유창해도 교과서 언어는 아직!</span></div>
+      <div class="mn"><b>Krashen = MANIA</b><span>Monitor(문법 감시자) · Acquisition-learning(습득 vs 학습) · Natural order(정해진 습득 순서) · Input(i+1 이해 가능한 입력) · Affective filter(불안·동기 필터). 크라센 마니아!</span></div>
+      <div class="mn"><b>Silent Eagles Soar Into Air</b><span>Silent/Preproduction → Early production → Speech emergence → Intermediate fluency → Advanced fluency. 말 없는 독수리가 하늘로 날아오른다 (5단계 순서).</span></div>
+      <div class="mn"><b>i+1 = 듣는 계단, ZPD = 손잡는 계단</b><span>Krashen i+1: 지금 수준보다 한 계단 위의 '들을거리'(입력). Vygotsky ZPD: 어른·친구가 '손잡아 주면' 오를 수 있는 과제 계단.</span></div>
+      <div class="mn"><b>액셀 · rich · 압축</b><span>Acceleration = 액셀 밟기(속도·학년 올림). Enrichment = rich, 내용을 풍성·깊게. Compacting = 압축, 이미 아는 건 접어 두고 시간 확보.</span></div>
+      <div class="mn"><b>Funds of knowledge = 지식 통장</b><span>학생마다 집과 동네에서 쌓아 온 지식 통장이 있다. 교사는 통장을 '0원'으로 보지 말고 꺼내 쓰게 한다 (difference ≠ deficit).</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>BICS=쉬는 시간 2년, CALP=교실 5–7년 / 깊게=enrich, 빠르게=accel</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (I.B)</td><td>문화, SES, 선행지식, 동기, 자신감, 인지 발달, 성숙, 언어가 학습에 미치는 영향 / 영재 / 영어 습득이 EL에게 미치는 영향이 명시됨.</td><td><span class="verdict-chip ok">맞음</span></td><td>요인 이름보다 '그 요인을 수업에서 어떻게 살리나'를 묻는다.</td></tr>
+          <tr><td>REA PLT 교재 경향 (§3.1)</td><td>방언·L1을 '비표준·결손'으로 보는 보기를 오답으로, '방언 = 문화' 보기를 정답으로 채점.</td><td><span class="verdict-chip ok">맞음</span></td><td>언어·문화 결손 관점 보기는 거의 항상 오답.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'BICS를 갖추면 EL 지원을 끝내도 된다', '영재에게는 문제를 더 많이 주면 된다'.</td><td><span class="verdict-chip no">교정</span></td><td>CALP는 5–7년. 영재는 양이 아니라 깊이·속도.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>BICS 기간을 '6개월'처럼 짧게 단정하거나 i+1과 ZPD를 같은 개념으로 처리.</td><td><span class="verdict-chip no">교정</span></td><td>BICS 약 1–3년(대략 2년). i+1 = 입력 수준, ZPD = 도움 받는 과제 수준.</td></tr>
+          <tr><td>꼭 볼 것 · 5362 연결</td><td>Cummins BICS/CALP, Krashen 5가설, SLA 5단계, L1 활용(translanguaging·cognates)은 5362 핵심.</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>5625에서는 '교사 행동'으로, 5362에서는 '이론 이름'까지 묻는 편.</td></tr>
+          <tr><td>ETS discussion question 관점</td><td>학생의 문화·언어 배경을 수업 계획에 반영하는 방법을 설명할 수 있어야 함.</td><td><span class="verdict-chip add">보충</span></td><td>정답 모양 = 학년 수준 내용 유지 + 비계 추가 + 가정과 협력.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>speaks fluently with friends but struggles with textbook reading → BICS 있음, CALP 부족</li>
+      <li>has not yet spoken in class but follows routines by watching → silent / preproduction 단계 (정상)</li>
+      <li>material slightly beyond current level, made understandable with visuals → comprehensible input i+1</li>
+      <li>learns about family occupations and practices to plan lessons → funds of knowledge</li>
+      <li>skips content already mastered on a pretest → curriculum compacting</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>fluent socially / on the playground</td><td>BICS → CALP 지원 계속</td></tr>
+          <tr><td>anxious, embarrassed, afraid to speak</td><td>affective filter 낮추기</td></tr>
+          <tr><td>first language / home language</td><td>L1 = 자원으로 활용</td></tr>
+          <tr><td>already mastered / pretest</td><td>compacting</td></tr>
+          <tr><td>deeper, broader, more complex</td><td>enrichment</td></tr>
+          <tr><td>faster pace, higher grade level</td><td>acceleration</td></tr>
+          <tr><td>low-income, different background</td><td>기대 유지 + 배경지식 쌓기 (결손 관점 X)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>BICS 유창함 = 지원 종료 (BICS/CALP 혼동)</li>
+      <li>EL에게 학년보다 낮은 '다른 주제' 자료 → 내용 기준을 낮춤</li>
+      <li>언어 차이를 바로 학습장애 의뢰로 연결 (내일 Day 9와 연결)</li>
+      <li>영재에게 같은 수준 문제 더 주기 / 반 친구 가르치기만 시키기 (교사 편의)</li>
+      <li>가정에서 영어만 쓰라고 권하기 (L1 결손 관점)</li>
+      <li>i+1 ↔ ZPD, enrichment ↔ acceleration 형제 용어 맞바꾸기</li>
+      <li>silent period 학생에게 말하기를 강요 (affective filter 상승)</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 학년 수준의 내용과 기대를 지키면서 비계(시각 자료, 문장 틀, L1 짝 토론, 사전 어휘)를 더하고, 학생의 가정 지식과 언어를 자원으로 쓰는 행동이다. 영재는 사전평가 후 깊이·속도를 조정한다.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 'BICS takes how many years?' 회상 → ETS는 '점심시간엔 유창한 학생이 교과서를 어려워한다. 교사가 가장 먼저 할 일은?' 같은 장면형으로 바꾼다. 영재 회상도 '사전평가 95% 학생에게 BEST 대응'으로 묻는다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 확인: BEST / appropriate / Select ALL 표시</li>
+      <li>학생 정보에 표시: 입국 시기, 생활 언어 vs 학업 언어, L1 능력, 사전평가 점수</li>
+      <li>결손 관점·기준 낮추기·교사 편의 보기 먼저 지우기</li>
+      <li>형제 용어 가르기: BICS/CALP, i+1/ZPD, enrich/accel/compact</li>
+      <li>학년 수준 유지 + 비계 + 자원 활용 보기 선택</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 7 핵심 다시 보기 (Bloom &amp; metacognition)</summary>
+      <ul>
+        <li>개정 Bloom: 기·이·적·분·평·창, 꼭대기 = Create (원판 꼭대기 = Evaluation).</li>
+        <li>개정판에서 comparing·inferring·summarizing = Understand.</li>
+        <li>Metacognition = 머릿속 감독님, 계획·점검·평가.</li>
+        <li>Schema: 동화(맞으면 넣기) vs 조절(서랍 새로 짜기) / transfer: positive·negative, near·far.</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 7 · Day 5 · Day 1). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Diverse learners 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/18</span><span class="plus">수</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/20</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">11/24</span><span class="plus">화</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/1</span><span class="plus">화</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/17</span><span class="plus">목</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 7</span><span>Bloom·메타인지 → Revised top = Create (original top = Evaluation), plan-monitor-evaluate → 기·이·적·분·평·창 / 머릿속 감독님, 계·점·평!</span></div>
+      <div class="sp"><span class="when">Day 5</span><span>Erikson → industry vs inferiority (6–12), identity vs role confusion (12–18) → 초딩은 잘해(industry)! 청소년은 누구(identity)?</span></div>
+      <div class="sp"><span class="when">Day 1</span><span>Vygotsky → ZPD, MKO, scaffolding (손잡는 계단) vs Krashen i+1 (듣는 계단) → 피아제는 단계, 비고츠키는 비계!</span></div>
+      <div class="sp"><span class="when">Day 8 (오늘)</span><span>Diverse learners → difference ≠ deficit (funds of knowledge), BICS ~2년 vs CALP 5–7년, enrichment vs acceleration vs compacting → BICS=쉬는 시간 2년, CALP=교실 5–7년 / 깊게=enrich, 빠르게=accel</span></div>
+      <div class="sp"><span class="when">5362 연결</span><span>Cummins BICS/CALP, Krashen MANIA, SLA 5단계(Silent Eagles Soar Into Air), L1 = 자원 → 5362에서도 그대로 출제.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>운동장 영어가 유창해도 교과서 영어는 5–7년, 영재는 더 많이가 아니라 더 깊게 또는 더 빠르게</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 9 · IDEA, 504, ADA</div>
+      <p>특수교육법 3총사(IDEA·504·ADA), accommodation vs modification, 언어 차이는 장애가 아니다</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "여러 개 고르기 · I.B",
+  "level": "Medium–Hard",
+  "type": "all",
+  "time": 72,
+  "src": "문서 지문 + 진술별 판정 · 여러 개 고르기",
+  "stem": "Which of the following actions in the teacher's draft plan are appropriate for Min-jun? <em>Select ALL that apply.<\/em>",
+  "hint": "Min-jun은 '쉬는 시간 말(BICS)'은 되지만 '교실 학업 언어(CALP)'는 아직이에요. 한국어로는 학년 수준으로 읽어요. 이 두 정보를 기준으로 진술을 하나씩 판단하세요.",
+  "pattern": "REA 로마숫자형 → 여러 개 고르기",
+  "stimulus": "<p><b>Student profile (Grade 6 science)<\/b><\/p><ul><li>Min-jun moved from Korea 8 months ago; Korean is his home language.<\/li><li>He chats easily with classmates at lunch and in PE.<\/li><li>On lab reports he writes short phrases; he scored low on the unit reading quiz.<\/li><li>His parents report that he read science books in Korean at or above grade level.<\/li><\/ul><p><b>Teacher's draft plan for the next lab<\/b><\/p>",
+  "steps": [
+   "질문어 표시: 'Select ALL' → 진술마다 따로 참/거짓",
+   "증거 표시: 8개월, 점심시간 유창, 글쓰기·읽기 퀴즈 약함, L1 독서 학년 수준",
+   "진단: BICS O, CALP 발달 중, L1 문해력 = 자원 (장애 신호 없음)",
+   "각 진술: 비계+L1(A) O / 지원 종료(B) X / 기준 낮춤(C) X / 장애 의뢰(D) X / 문장 틀(E) O"
+  ],
+  "clues": "'chats easily… at lunch' = BICS · 'short phrases on lab reports' = CALP 부족 · 'read science books in Korean at or above grade level' = L1 문해력 강점",
+  "tip": "ETS 여러 개 고르기에는 '그럴듯한 배려'(C: 좌절하지 않게)가 꼭 섞인다. 기준을 낮추는 배려는 오답.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Pre-teach key academic vocabulary with visuals and let Min-jun discuss the lab question with a Korean-speaking partner before writing in English.",
+    "ok": true,
+    "why": "CALP 지원(사전 어휘·시각 자료) + L1을 자원으로 활용. 학년 수준 과제 유지."
+   },
+   {
+    "k": "B",
+    "t": "End his language support, since he converses fluently with classmates.",
+    "ok": false,
+    "why": "BICS 유창함 ≠ CALP. 학업 언어는 5–7년 걸림 (BICS/CALP 형제 함정)."
+   },
+   {
+    "k": "C",
+    "t": "Give him a lower-grade science book on a different topic so he will not feel frustrated.",
+    "ok": false,
+    "why": "내용 기준을 낮추고 주제까지 바꿈. 같은 학년 내용 + 비계가 원칙."
+   },
+   {
+    "k": "D",
+    "t": "Refer him for a learning disability evaluation because his writing lags far behind his speaking.",
+    "ok": false,
+    "why": "L1 문해력이 학년 수준 → 언어 차이일 뿐 장애 증거 없음. 결손 관점."
+   },
+   {
+    "k": "E",
+    "t": "Provide sentence frames for the lab report (e.g., 'I observed ___ because ___.') while keeping the same grade-level lab task.",
+    "ok": true,
+    "why": "기준은 그대로, 표현 방법에 비계 = CALP 지원."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · I.B",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 영재 지원 형제 용어",
+  "stem": "A third grader scores 95 percent on the pretest for the upcoming multiplication unit. Which response BEST reflects curriculum compacting?",
+  "hint": "Compacting = 압축. '이미 아는 것을 빼 주고 생긴 시간을 어떻게 쓰나'가 들어 있어야 해요.",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어 표시: 'BEST reflects curriculum compacting'",
+   "증거: pretest 95% = 이미 숙달",
+   "오답 원형 지우기: 더 많이(A), 교사 편의(D)",
+   "형제 용어 가르기: 학년 이동(B) = acceleration vs 압축 + 시간 재배치(C) = compacting"
+  ],
+  "clues": "'pretest' + '95 percent' · 'curriculum compacting'",
+  "tip": "ETS는 정답 외에 '맞는 영재 전략이지만 질문한 용어는 아닌' 보기를 하나 넣는다. 질문한 용어에 정확히 맞는 것을 고를 것.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Assign her twice as many multiplication practice problems as her classmates.",
+    "ok": false,
+    "why": "같은 수준 더 주기(more of the same) = 오답 원형."
+   },
+   {
+    "k": "B",
+    "t": "Move her to a fourth-grade class for math for the rest of the year.",
+    "ok": false,
+    "why": "과목 가속(acceleration). 영재 지원이지만 compacting이 아님 (형제 용어)."
+   },
+   {
+    "k": "C",
+    "t": "Excuse her from the skills she has mastered, record what she already knows, and use the freed time for an in-depth project on multiplication patterns.",
+    "ok": true,
+    "why": "사전평가 → 숙달 부분 압축 → 남은 시간에 심화 = compacting."
+   },
+   {
+    "k": "D",
+    "t": "Have her tutor classmates who are struggling during every math lesson.",
+    "ok": false,
+    "why": "교사 편의. 영재 학생 자신의 학습이 늘지 않음."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 7",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · Bloom 버전 함정",
+  "stem": "A tenth-grade English teacher writes the objective 'Students will summarize the motivations of two characters.' A colleague says this objective already reaches the top level of the revised Bloom's taxonomy. Which response is MOST accurate?",
+  "hint": "Day 7 '비교·추론은 이해 반', '개정판 꼭대기는 창작'을 떠올리세요.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'revised' + 'top level'",
+   "목표 동사 'compare' → 개정판 Understand",
+   "버전 섞기(C), 극단(D), 오분류(A) 지우기",
+   "Understand 지적 + Create 예시를 함께 제시한 B 선택"
+  ],
+  "clues": "'compare' · 'top level of the revised'",
+  "tip": "ETS는 'compare'를 Analyze로 착각시키는 문항을 좋아한다. 개정판 분류표 기준으로 판단.",
+  "options": [
+   {
+    "k": "A",
+    "t": "The colleague is right, because summarizing is the Create level.",
+    "ok": false,
+    "why": "요약은 Create가 아님."
+   },
+   {
+    "k": "B",
+    "t": "Summarizing is listed under Understand in the revised taxonomy; to reach the top level, Create, students could write a new scene in which the two characters meet.",
+    "ok": true,
+    "why": "개정판 summarizing = Understand, 꼭대기 = Create(새 장면 쓰기)."
+   },
+   {
+    "k": "C",
+    "t": "Summarizing is Evaluation, which is the top level in both versions.",
+    "ok": false,
+    "why": "Evaluation은 원판 꼭대기일 뿐, 개정판 꼭대기는 Create. 버전 섞기 함정."
+   },
+   {
+    "k": "D",
+    "t": "Bloom's taxonomy does not apply to literature objectives.",
+    "ok": false,
+    "why": "모든 교과 목표에 적용됨. 극단 진술."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 5",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · Erikson 단계 + EL 정체성",
+  "stem": "A thirteen-year-old English learner tells her teacher, 'At home I'm not Korean enough, and at school I'm not American enough.' According to Erikson, which choice BEST names her developmental task and an appropriate teacher response?",
+  "hint": "단계(나이)와 교사 행동 두 가지를 모두 맞혀야 해요. Day 5 '청소년은 누구(identity)?'.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "증거 표시: 13세, '나는 누구인가' 고민",
+   "단계 판정: 12–18세 = identity vs role confusion → A, B 지우기",
+   "남은 C, D의 행동 비교: L1 포기(결손 관점) vs 두 문화 탐색(자원 관점)",
+   "D 선택"
+  ],
+  "clues": "'thirteen-year-old' · 'not Korean enough… not American enough' = 정체성 혼란",
+  "tip": "ETS는 '단계는 맞고 행동은 틀린' 보기로 반쪽 정답을 만든다. 두 부분을 모두 확인.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Industry vs. inferiority; give her extra worksheets she can complete successfully.",
+    "ok": false,
+    "why": "6–12세 단계. 13세 정체성 고민과 맞지 않음 (잘못된 단계)."
+   },
+   {
+    "k": "B",
+    "t": "Initiative vs. guilt; let her choose among play centers.",
+    "ok": false,
+    "why": "3–6세 단계. 나이와 행동 모두 맞지 않음."
+   },
+   {
+    "k": "C",
+    "t": "Identity vs. role confusion; advise her to speak only English at home so she fits in faster.",
+    "ok": false,
+    "why": "단계는 맞지만 행동이 L1·가정 문화를 지우는 결손 관점."
+   },
+   {
+    "k": "D",
+    "t": "Identity vs. role confusion; invite her to explore both cultures in a personal narrative project and connect her with a club where bilingual students share experiences.",
+    "ok": true,
+    "why": "12–18세 정체성 단계 + 두 문화를 모두 존중하며 정체성 탐색 지원."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 1",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면→이론 적용형 · ZPD vs i+1",
+  "stem": "A fifth grader cannot solve two-step word problems alone. The teacher pairs him with a classmate who talks him through the first step, and over the week the classmate gradually stops helping as he succeeds on his own. Which concept BEST explains this approach?",
+  "hint": "'친구가 손잡아 주다가 점점 손을 놓는다' = 어떤 계단일까요?",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "증거 표시: 'cannot… alone', 'classmate talks him through', 'gradually stops helping'",
+   "혼자 X + 도움 O = ZPD, 도움을 거둠 = 비계",
+   "형제 계단 i+1 지우기 (언어 입력이 아님)",
+   "다른 이론가(Bandura, Piaget) 지우고 A 선택"
+  ],
+  "clues": "'cannot… alone' · 'classmate who talks him through' · 'gradually stops helping'",
+  "tip": "ETS는 ZPD를 Bandura(사회 학습)나 Krashen(i+1)으로 바꿔 놓는다. '도움 받아 과제 수행'이면 Vygotsky.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Vygotsky's zone of proximal development, with a more knowledgeable other providing scaffolding",
+    "ok": true,
+    "why": "혼자는 못 하지만 도움 받으면 하는 과제 + MKO + 지원을 점차 거둠 = ZPD·비계 (손잡는 계단)."
+   },
+   {
+    "k": "B",
+    "t": "Krashen's input hypothesis (i+1)",
+    "ok": false,
+    "why": "i+1은 이해 가능한 언어 '입력' 수준. 여기는 과제 수행을 함께 하는 장면 (듣는 계단 vs 손잡는 계단)."
+   },
+   {
+    "k": "C",
+    "t": "Bandura's vicarious reinforcement",
+    "ok": false,
+    "why": "남이 보상받는 것을 보고 배우는 것. 장면에 보상 관찰이 없음 (다른 이론가)."
+   },
+   {
+    "k": "D",
+    "t": "Piaget's equilibration",
+    "ok": false,
+    "why": "혼자 불균형을 해소하는 내적 과정. 친구의 단계적 도움이 핵심인 장면과 다름."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "출구 티켓 · I.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · CALP 기간",
+  "stem": "According to Cummins, cognitive academic language proficiency (CALP) typically takes about how long to develop?",
+  "hint": "CALP = Class Academic Language, 교실은 오래 걸린다!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "About 6 months",
+    "ok": false,
+    "why": "너무 짧음. BICS조차 보통 1–3년."
+   },
+   {
+    "k": "B",
+    "t": "About 5 to 7 years",
+    "ok": true,
+    "why": "CALP = 교실 학업 언어, 5–7년."
+   },
+   {
+    "k": "C",
+    "t": "About 1 to 3 years",
+    "ok": false,
+    "why": "BICS의 기간 (형제 용어)."
+   },
+   {
+    "k": "D",
+    "t": "About 10 to 12 years",
+    "ok": false,
+    "why": "과장된 기간."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "출구 티켓 · I.B",
+  "level": "Easy",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · difference vs deficit 진술 판정",
+  "stem": "Which statements reflect a funds-of-knowledge (difference, not deficit) view of students? <em>Select ALL that apply.<\/em>",
+  "hint": "학생 배경을 '통장'으로 보는 진술이 정답, '빚'으로 보는 진술이 오답.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Teachers learn about skills and knowledge practiced in students' homes and use them in lessons.",
+    "ok": true,
+    "why": "지식 통장 꺼내 쓰기 = funds of knowledge."
+   },
+   {
+    "k": "B",
+    "t": "Students from low-income homes should receive simpler tasks because they lack background knowledge.",
+    "ok": false,
+    "why": "기대를 낮추는 결손 관점."
+   },
+   {
+    "k": "C",
+    "t": "A student's first language is a resource that can support learning English.",
+    "ok": true,
+    "why": "L1 = 자원."
+   },
+   {
+    "k": "D",
+    "t": "A student's home dialect should be corrected as bad English whenever it is used.",
+    "ok": false,
+    "why": "방언 = 문화. '나쁜 영어' 낙인은 결손 관점."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "출구 티켓 · I.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · Krashen 가설",
+  "stem": "Which of Krashen's hypotheses states that anxiety and low self-confidence can block comprehensible input from being acquired?",
+  "hint": "MANIA의 마지막 A = Affective filter (감정 필터).",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "The monitor hypothesis",
+    "ok": false,
+    "why": "배운 문법 규칙으로 말을 점검하는 가설."
+   },
+   {
+    "k": "B",
+    "t": "The natural order hypothesis",
+    "ok": false,
+    "why": "문법 형태가 예측 가능한 순서로 습득된다는 가설."
+   },
+   {
+    "k": "C",
+    "t": "The input hypothesis",
+    "ok": false,
+    "why": "i+1 입력이 필요하다는 가설. 불안 필터와는 다름."
+   },
+   {
+    "k": "D",
+    "t": "The affective filter hypothesis",
+    "ok": true,
+    "why": "불안·낮은 자신감·낮은 동기 = 필터가 높아져 입력이 막힘."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "놀이터에선 유창하지만 교과서는 힘든 EL. 부족한 것은?",
+  "hint": "CALP = 교실 학업 영어",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "'유창함 = 지원 종료'는 오답",
+  "explain": "BICS는 쉬는 시간 대화, CALP는 교과서 언어예요. CALP가 훨씬 오래 걸려서 지원을 계속해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "BICS(일상 영어)",
+    "ok": false,
+    "why": "이미 충분해요. 놀이터에서 유창해요."
+   },
+   {
+    "k": "B",
+    "t": "특수교육 필요(장애)",
+    "ok": false,
+    "why": "영어 학습 중인 건 장애가 아니에요."
+   },
+   {
+    "k": "C",
+    "t": "CALP(학업 영어)",
+    "ok": true,
+    "why": "맞아요. 교과서 언어는 더 오래 걸려요."
+   },
+   {
+    "k": "D",
+    "t": "학습 의욕",
+    "ok": false,
+    "why": "의욕 문제로 단정하면 안 돼요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "헷갈리는 쌍 구별",
+  "stem": "영재 학생의 enrichment와 acceleration은?",
+  "hint": "깊게=enrich, 빠르게=accel",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "'같은 문제 더 주기'는 항상 오답",
+  "explain": "enrichment는 깊고 넓게, acceleration은 더 빠르게·높은 학년으로 나가요. 이미 아는 것은 압축(compacting)해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "enrich=빠르게, accel=깊게",
+    "ok": false,
+    "why": "두 뜻이 바뀌었어요."
+   },
+   {
+    "k": "B",
+    "t": "둘 다 같은 문제 더 풀기",
+    "ok": false,
+    "why": "같은 것 더 주기는 오답이에요."
+   },
+   {
+    "k": "C",
+    "t": "둘 다 쉬운 자료로 바꾸기",
+    "ok": false,
+    "why": "쉽게 낮추는 게 아니에요."
+   },
+   {
+    "k": "D",
+    "t": "enrich=깊게, accel=빠르게",
+    "ok": true,
+    "why": "맞아요. 깊게 vs 빠르게!"
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 출제 성향",
+  "stem": "'말은 아직 없지만 지시는 따라 해요'는 어느 단계?",
+  "hint": "말 없음 = 침묵기, 강요 NO",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "'recently arrived, silent' = 침묵기",
+  "explain": "언어 습득 5단계의 첫 단계가 preproduction이에요. 말이 없어도 이해 중이니 말하기를 강요하지 마세요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "침묵기(preproduction)",
+    "ok": true,
+    "why": "맞아요. 이해는 하지만 아직 말 전이에요."
+   },
+   {
+    "k": "B",
+    "t": "말 트임(speech emergence)",
+    "ok": false,
+    "why": "짧은 문장을 말하기 시작해요."
+   },
+   {
+    "k": "C",
+    "t": "중급(intermediate)",
+    "ok": false,
+    "why": "이미 꽤 말할 수 있는 단계예요."
+   },
+   {
+    "k": "D",
+    "t": "고급(advanced)",
+    "ok": false,
+    "why": "학년 수준에 가까운 단계예요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

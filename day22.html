@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 22 — PD &amp; reflection</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 22 · 2026-12-01 (화)</div>
+    <h1>Professional Development, Reflective Practice, and Using Research</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">성찰 도구 5형제, action research, 그리고 '지속·협력·현장' PD</p>
+    <div class="chips">
+      <span class="chip strong">IV. Professional Development, Leadership, and Community · 19%</span>
+      <span class="chip">IV.A</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">교정: 단발 워크숍 ≠ 최고의 PD</span>
+      <span class="chip">함정: 자기 방어형 성찰</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p>전문성 개발(professional development) = 교사가 성찰(reflection)·동료 협력·연구 활용으로 계속 성장하는 것. 최고의 PD는 지속적·협력적·현장 기반(ongoing, collaborative, job-embedded).</p>
+      <p>Study Companion IV.A: PD 자원 목록(PLC, mentor, workshop, conference, graduate course, literature, study group) + 성찰 도구 + 연구 해석. 주로 '수업을 개선하려면 BEST 행동'과 '이 활동이 어떤 성찰 도구인가' 장면형으로 나옴.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en">Good teachers keep learning all through their careers. This is <mark>professional development</mark> (PD).</p><p class="ko">→ 교사도 계속 배운다 = PD</p></div>
+      <div class="pair"><p class="en"><mark>Reflective practice</mark> means looking back at a lesson and asking: What happened? Why? What will I change?</p><p class="ko">→ 성찰 = 무슨 일 → 왜 → 다음엔?</p></div>
+      <div class="pair"><p class="en">Reflection tools include a <mark>journal</mark>, a <mark>critical incident analysis</mark>, a <mark>portfolio</mark>, <mark>peer observation</mark>, and <mark>critical friends</mark>.</p><p class="ko">→ 성찰 도구 5형제: 일지·사건 분석·포트폴리오·동료 관찰·비판적 친구</p></div>
+      <div class="pair"><p class="en">In <mark>action research</mark>, a teacher asks a question about her own class, collects data, tries a change, and checks the results.</p><p class="ko">→ action research = 내 교실 질문 → 자료 → 변화 → 결과 확인</p></div>
+      <div class="pair"><p class="en">The best PD is <mark>ongoing</mark>, <mark>collaborative</mark>, and <mark>job-embedded</mark>. A one-day workshop alone rarely changes teaching.</p><p class="ko">→ 지속·협력·현장 기반이 정답, 단발 워크숍은 약함</p></div>
+      <div class="pair"><p class="en">Reflection is a mirror, not a shield. Do not use it to <mark>blame students</mark> or to protect yourself.</p><p class="ko">→ 성찰은 거울이지 방패가 아니다 (자기 방어 X)</p></div>
+      <div class="pair"><p class="en">When you read research, check the <mark>sample</mark>, the <mark>context</mark>, and whether <mark>several studies</mark> agree.</p><p class="ko">→ 연구 읽기: 누구에게·어디서·여러 연구가 같은 결과?</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Reflective journal</td><td>수업 후 관찰·생각을 날짜별로 꾸준히 기록</td><td>K-2: 받아쓰기 시간마다 1학년 반이 산만함</td><td>기록에서 패턴(시간대·지시 방식)을 찾아 다음 수업 계획 하나를 바꿈</td></tr>
+          <tr><td>Critical incident analysis</td><td>의미 있는 사건 하나를 '무슨 일 → 왜 → 다음엔'으로 깊이 분석</td><td>고등: 토론 중 두 학생의 말다툼</td><td>원인(토론 규칙·구조)을 분석해 다음 토론 구조를 수정 (학생 탓으로 끝내지 않음)</td></tr>
+          <tr><td>Peer observation / critical friends</td><td>동료가 합의한 초점으로 관찰하고 정직하게 피드백</td><td>중학교: 질문 후 대기시간이 짧은 것 같은 고민</td><td>동료에게 대기시간 초점 관찰을 부탁하고 함께 디브리프</td></tr>
+          <tr><td>Teaching portfolio</td><td>수업 자료·학생 작품·성찰문을 모은 성장 기록</td><td>3-5학년: 1년 차 교사의 연말 평가 준비</td><td>각 증거에 성찰문을 붙여 성장을 보여 줌 (민원 대비용 X)</td></tr>
+          <tr><td>Action research</td><td>내 교실 질문 → 자료 수집 → 변화 시도 → 결과 확인 → 성찰 (반복)</td><td>2학년: 한국어를 쓰는 EL들의 과학 어휘가 약함</td><td>그림 어휘카드 도입 전·후 어휘 점수를 비교하고 다음 단계 결정</td></tr>
+          <tr><td>PLC / mentoring</td><td>PLC = 동료가 함께 학생 자료를 보며 지속 학습 / mentor = 경력 교사가 신규 교사를 이끎</td><td>중학교 수학팀: 매주 학생 풀이를 함께 분석</td><td>지속·협력·현장 기반 PD를 선택하고 다음 회의에서 결과 공유</td></tr>
+          <tr><td>Using research</td><td>표본·맥락·반복 연구를 확인한 뒤 적용</td><td>PreK: 블로그에서 본 '두뇌 기반' 활동</td><td>여러 연구와 내 학생 특성을 비교, 작게 시도하고 자료로 확인</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">ETS는 성찰을 '내 수업에서 원인을 찾고 바꾸는 것'으로 본다. 학생·가정 탓, 기록을 방패로 쓰기, '연수 받으면 된다' 같은 먼 해결책은 대개 오답. 그 밖의 PD 형태(IV.A 목록): 전문 학회·협회(professional associations, 예: TESOL, NCTE, NCTM), 학술지, 대학원 과정, 인턴십(internship), 독립 연구(independent research), 스터디 그룹, 멘토.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: critical incident analysis vs action research vs peer coaching·mentoring</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Critical incident analysis</th><th>Action research</th><th>Peer coaching / Mentoring</th></tr></thead>
+        <tbody>
+          <tr><td>범위</td><td>사건 하나 (한 장면)</td><td>질문 하나를 일정 기간 체계적으로</td><td>동료 관계 속 지속적 지원</td></tr>
+          <tr><td>자료</td><td>사건 기술 + 원인 분석</td><td>사전·사후 자료 (점수, 관찰, 작품)</td><td>관찰 기록 + 대화·피드백</td></tr>
+          <tr><td>누가</td><td>주로 교사 혼자 (동료와 나눌 수 있음)</td><td>교사 자신이 연구자</td><td>동료끼리(peer coaching) / 경력 교사 → 신규 교사(mentoring)</td></tr>
+          <tr><td>시험 단서</td><td>'a lesson that went wrong', 'analyze why it happened'</td><td>'wonders whether', 'collects data before and after'</td><td>'colleague observes and gives feedback' / 'experienced teacher guides'</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>성찰 도구 5형제: 일·사·포·동·친</b><span>일지(journal) · 사건 분석(critical incident analysis) · 포트폴리오(portfolio) · 동료 관찰(peer observation) · 비판적 친구(critical friends). '일사포동친' → '일사(一四) 포동포동 친구'로 외우기.</span></div>
+      <div class="mn"><b>Action research = 묻·모·바·확·돌</b><span>묻고(질문) → 모으고(자료) → 바꾸고(변화 시도) → 확인하고(결과) → 돌아보기(성찰). 내 교실이 곧 실험실.</span></div>
+      <div class="mn"><b>좋은 PD = 꾸·같·현</b><span>꾸준히(ongoing) · 같이(collaborative) · 현장에서(job-embedded). 단발 워크숍은 불꽃놀이(한 번 반짝), PLC는 난로(계속 따뜻).</span></div>
+      <div class="mn"><b>성찰은 거울, 방패가 아니다</b><span>'학생들이 원래 관심이 없다', '민원 대비로 기록해 두자' = 방패(자기 방어) → 오답. '내 지시·구조에서 원인 찾기' = 거울 → 정답.</span></div>
+      <div class="mn"><b>연구 읽기 3질문: 누·어·몇</b><span>누구에게(sample) 했나? 어디서(context) 했나? 몇 개의 연구가 같은 결과(multiple studies)? 연구 하나로 학교 전체를 바꾸면 함정.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>데이터로 내 수업 고치기 = action research, 성찰은 거울이지 방패가 아니다!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (IV.A)</td><td>PD 자원(전문 문헌, 협회, 워크숍, 학회, 학습공동체, 대학원 과정, 독립 연구, 멘토, 스터디 그룹), 연구 해석·적용, 성찰 도구(일지, 자기·동료 평가, 사건 분석, 포트폴리오, 동료 관찰, critical friends)가 개요에 있음.</td><td><span class="verdict-chip ok">맞음</span></td><td>용어 정의보다 '어떤 도구가 이 목적에 맞나'를 장면으로 묻는다.</td></tr>
+          <tr><td>구 PLT 교재 오류 (§4.2 REA)</td><td>전문성 개발 1순위를 단발 워크숍으로 채점한 문항이 있음.</td><td><span class="verdict-chip no">교정</span></td><td>5625 성향: 지속적·협력적·현장 기반 (PLC, peer coaching, action research)이 최선.</td></tr>
+          <tr><td>구 PLT 교재 오류 (§4.2 REA)</td><td>교사 포트폴리오에서 성찰은 빠진다고 채점한 문항이 있음.</td><td><span class="verdict-chip no">교정</span></td><td>성찰은 포트폴리오의 핵심. 주목적은 성장 기록이지 민원 대비가 아님.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>action research = 출판된 연구 논문 읽기, critical incident = 나쁜 사건만 분석한다는 식의 좁은 정의.</td><td><span class="verdict-chip no">교정</span></td><td>action research는 교사가 자기 교실 자료로 하는 연구. critical incident는 의미 있는 사건이면 긍정적 사건도 가능.</td></tr>
+          <tr><td>꼭 볼 것: REA가 노린 혼동 쌍 (§3.1)</td><td>critical incident analysis vs action research, peer coaching vs team teaching vs mentoring.</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>사건 하나 = CIA, 기간·자료 비교 = action research, 동료끼리 = peer coaching, 경력자 → 신규 = mentoring.</td></tr>
+          <tr><td>ETS 토론 질문 관점 (IV.A)</td><td>Study Companion은 각 영역에 토론 질문을 두어 '어떻게 적용하는가'를 생각하게 함 (문구는 인용하지 않음).</td><td><span class="verdict-chip add">보충</span></td><td>스스로 물어보기: 내 수업 문제 하나를 action research로 어떻게 확인할까? 어떤 성찰 도구가 가장 맞을까?</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>wonders whether a strategy works; records data before and after → action research</li>
+      <li>describes one lesson that went wrong and examines why → critical incident analysis</li>
+      <li>a colleague visits with an agreed focus and they debrief → peer observation / critical friends</li>
+      <li>teachers meet weekly to examine student work together → PLC (지속·협력·현장 기반 PD)</li>
+      <li>a collection of lesson plans, student work, and written reflections → teaching portfolio (성찰이 핵심)</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>improve his/her practice</td><td>원인을 교사 자신의 수업에서 찾는 행동이 정답</td></tr>
+          <tr><td>MOST likely to change classroom practice</td><td>지속적·협력적·현장 기반 PD</td></tr>
+          <tr><td>determine whether the strategy is effective</td><td>자료 수집 + 비교 (action research)</td></tr>
+          <tr><td>reflect / reflective practice</td><td>무슨 일 → 왜 → 다음엔 (거울)</td></tr>
+          <tr><td>apply research findings</td><td>표본·맥락·반복 연구 확인 후 작게 적용</td></tr>
+          <tr><td>professional growth</td><td>포트폴리오·성찰·목표 설정</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>자기 방어형 성찰: 학생·가정 탓, '민원 대비 기록'</li>
+      <li>단발 워크숍·먼 해결책 ('다음 여름 학회에 간다')</li>
+      <li>연구 하나만 보고 전 학년에 의무화 (일반화 과잉)</li>
+      <li>형제 도구 바꿔치기: journal / critical incident analysis / action research / portfolio</li>
+      <li>자료 없이 전문가 의견만으로 결정 ('멘토가 된다고 하면 된다')</li>
+      <li>활동 통째 교체 ('어려우니 쉬운 학습지로')</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 지문 속 구체적 증거(누가, 언제, 어떤 결과)에 연결되고, 교사 자신의 수업 요소(지시 시점, 구조, 질문)에서 원인을 찾으며, 동료와 협력하고, 자료로 효과를 확인하는 모양.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 'Which is an example of action research?' 같은 회상형 → 5625에서는 '교사가 이미 사전 자료를 모았다. NEXT step은?' 또는 '이 교사의 성찰을 가장 잘 돕는 TWO 행동은?' 같은 장면·다음 단계형으로 바뀜.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 표시: BEST / NEXT / MOST likely, 몇 개 고르는지</li>
+      <li>지문 증거 표시: 교사가 이미 한 것(사전 자료? 사건 기록?)과 교사의 말투(학생 탓인지)</li>
+      <li>보기마다: 교사 자신의 수업에서 원인을 찾는가? 자료로 확인하는가? 협력하는가?</li>
+      <li>오답 원형 지우기: 자기 방어 / 단발·먼 해결책 / 연구 하나로 일반화 / 활동 교체 / 형제 도구</li>
+      <li>남은 것 중 지속적·협력적·현장 기반인 보기 선택</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 21 핵심 다시 보기 (Score terms)</summary>
+      <ul>
+        <li>Validity = 재야 할 것을 재는가, reliability = 결과가 일관적인가.</li>
+        <li>Percentile rank 80 = 규준 집단의 약 80%와 같거나 높음 (80% 정답 아님).</li>
+        <li>Grade-equivalent 6.3 ≠ 6학년 내용 준비 완료. 가정에는 강점·의미·다음 단계를 쉬운 말로.</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 21 · Day 19 · Day 14). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>PD &amp; reflection 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">12/2</span><span class="plus">수</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">12/4</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">12/8</span><span class="plus">화</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/15</span><span class="plus">화</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/31</span><span class="plus">목</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 21</span><span>점수 용어 → percentile rank vs percent correct → 퍼센타일 80 = 80%보다 잘함(80% 맞힘 아님)</span></div>
+      <div class="sp"><span class="when">Day 19</span><span>평가 도구 → holistic vs analytic rubric → 한 점수 holistic, 항목별 analytic</span></div>
+      <div class="sp"><span class="when">Day 14</span><span>모둠 구조 → Jigsaw (home group → expert group → teach back) → 역할이 정해지면 cooperative</span></div>
+      <div class="sp"><span class="when">Day 22 (오늘)</span><span>PD·성찰 → action research, ongoing·collaborative·job-embedded PD → 데이터로 내 수업 고치기 = action research</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>성찰 도구 5형제(일·사·포·동·친)와 action research 순서(묻·모·바·확·돌)를 소리 내어 말해 보기</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 23 · Collaboration &amp; families</div>
+      <p>IEP 팀 구성원, 학교 지원 인력, 협력의 요소, 가정·지역사회와 파트너 되기 (아이는 통역사가 아니다)</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "적용 · IV.A",
+  "level": "Medium",
+  "type": "two",
+  "time": 72,
+  "src": "문서 지문형 · Select TWO (성찰 도구 고르기)",
+  "stem": "Mr. Hale wants to use reflective practice to improve how he teaches lab write-ups in fourth period. Which TWO actions would BEST support this goal? <em>Select TWO.<\/em>",
+  "hint": "같은 지시인데 4교시만 실패했다. 교사가 '언제' 설명했는지에 밑줄을 긋고, 원인을 교사 쪽에서 찾는 보기 두 개를 고르자.",
+  "pattern": "OG Identify TWO형 → Select TWO",
+  "stimulus": "<p><b>Teacher reflection log: Mr. Hale, Grade 7 science (October 14)<\/b><\/p><blockquote>Fourth period failed the lab write-up again: 18 of 26 students left the Analysis section blank or wrote one sentence. My other classes did fine with the same directions. Honestly, I think this group just doesn't care about science. I explained the write-up at the end of the period while students were cleaning up.<\/blockquote>",
+  "steps": [
+   "질문어 표시: 'reflective practice', 'BEST', 'Select TWO' → 성찰 도구 2개",
+   "증거 표시: 다른 반은 괜찮음, 4교시만 실패, 정리 시간에 설명함 → 원인은 지시 시점일 가능성",
+   "교사의 말 'this group just doesn't care' = 학생 탓 → 이 방향 보기(B)는 함정",
+   "오답 원형 지우기: B 자기 방어, D 먼 해결책, E 활동 교체",
+   "남은 A(사건 분석)와 C(초점 있는 동료 관찰) 선택"
+  ],
+  "clues": "'My other classes did fine with the same directions' · 'explained the write-up at the end of the period while students were cleaning up' · 'I think this group just doesn't care' = 자기 방어 신호",
+  "tip": "ETS는 교사의 학생 탓 발언을 지문에 넣고, 그 생각을 따르는 보기를 함정으로 둔다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Write a critical incident analysis of the lab: describe what happened, examine possible causes such as when and how the directions were given, and plan one change to try.",
+    "ok": true,
+    "why": "정답: 사건 하나를 '무슨 일 → 왜 → 다음엔'으로 분석. 지문 증거(정리 시간에 설명)를 원인으로 검토함."
+   },
+   {
+    "k": "B",
+    "t": "Keep a detailed record of fourth-period students' lack of effort so he can show the principal that the problem lies with the class.",
+    "ok": false,
+    "why": "자기 방어형 성찰: 기록을 방패로 쓰고 학생 탓으로 돌림."
+   },
+   {
+    "k": "C",
+    "t": "Invite a trusted colleague to observe his next fourth-period lab with a focus on how he gives directions for the write-up, and then debrief together.",
+    "ok": true,
+    "why": "정답: 초점이 있는 동료 관찰(peer observation / critical friend) + 디브리프 = 협력적·현장 기반 성찰."
+   },
+   {
+    "k": "D",
+    "t": "Register for a one-day summer conference on new science standards.",
+    "ok": false,
+    "why": "먼 해결책·단발 PD: 지금 4교시 문제(지시 시점)와 연결되지 않음."
+   },
+   {
+    "k": "E",
+    "t": "Replace the lab write-up with a textbook worksheet that fourth-period students can finish more easily.",
+    "ok": false,
+    "why": "활동 통째 교체 + 학생 과소평가: 개선이 아니라 기대를 낮춤."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · IV.A",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → NEXT 단계 (action research)",
+  "stem": "Ms. Ortiz, a second-grade teacher, wonders whether five minutes of daily partner reading will improve her students' reading fluency. She has already recorded each student's baseline words-correct-per-minute. Which step should she take NEXT to carry out action research in her classroom?",
+  "hint": "그녀는 이미 '사전 자료'를 모았다. action research 순서에서 그다음 칸은?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'NEXT', 'action research'",
+   "증거 표시: 질문(wonders whether)과 사전 자료(baseline)는 이미 있음",
+   "순서 떠올리기: 묻·모·바·확·돌 → 다음은 '바꾸고 + 계속 모으기'",
+   "오답 원형 지우기: B 형제 도구, C 일반화 과잉, D 의견으로 자료 대체",
+   "A 선택"
+  ],
+  "clues": "'wonders whether' = 연구 질문 · 'already recorded ... baseline' = 사전 자료 완료 · 'NEXT'",
+  "tip": "ETS는 'already'로 이미 끝난 단계를 알려 주고 그다음 단계를 묻는다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Use partner reading daily for several weeks while continuing to collect fluency data, then compare the results with the baseline and reflect on what to change.",
+    "ok": true,
+    "why": "정답: 질문 → 사전 자료(완료) → 변화 시도 + 자료 수집 → 비교 → 성찰. action research의 다음 단계."
+   },
+   {
+    "k": "B",
+    "t": "Write a journal entry describing how she felt during today's reading block.",
+    "ok": false,
+    "why": "형제 도구(reflective journal): 성찰이지만 질문에 대한 자료 비교가 아님."
+   },
+   {
+    "k": "C",
+    "t": "Find one published study on partner reading and, if it shows gains, ask the principal to require partner reading in every grade.",
+    "ok": false,
+    "why": "연구 하나로 학교 전체 일반화 + 자기 교실 자료 확인을 건너뜀."
+   },
+   {
+    "k": "D",
+    "t": "Ask her mentor to tell her whether partner reading works so that she does not need to collect more data.",
+    "ok": false,
+    "why": "형제 PD(mentoring) + 증거 수집 포기: 의견으로 자료를 대신함."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 21",
+  "level": "Easy",
+  "type": "single",
+  "time": 72,
+  "src": "점수 보고서 → 가정에 설명하기",
+  "stem": "During a conference, the parent of a fifth grader looks at a score report showing that her son's reading percentile rank is 72. She asks, 'So he got 72 percent of the questions right?' Which response by the teacher is MOST accurate?",
+  "hint": "백분위는 '몇 % 맞혔나'가 아니라 '몇 %의 친구들과 같거나 앞섰나'.",
+  "pattern": "REA 점수표 → 자료형",
+  "steps": [
+   "질문어 표시: 'MOST accurate', 부모의 오해를 바로잡는 문장",
+   "증거 표시: 'percentile rank is 72'",
+   "오답 원형 지우기: A percent correct 혼동, B GE 혼동, D 등수 혼동",
+   "C 선택"
+  ],
+  "clues": "'percentile rank' · 'So he got 72 percent ... right?' = 바로잡을 오해",
+  "tip": "ETS는 가족에게 점수를 설명하는 장면으로 percentile 개념을 묻는다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Yes. A percentile rank of 72 means he answered 72 percent of the items correctly.",
+    "ok": false,
+    "why": "대표 함정: percentile rank ≠ percent correct."
+   },
+   {
+    "k": "B",
+    "t": "It means he is reading at the level of a typical student in grade 7, month 2.",
+    "ok": false,
+    "why": "grade-equivalent와 혼동한 보기."
+   },
+   {
+    "k": "C",
+    "t": "It means he scored as well as or better than about 72 percent of the students in the comparison (norm) group.",
+    "ok": true,
+    "why": "정답: 백분위는 규준 집단과의 비교 위치."
+   },
+   {
+    "k": "D",
+    "t": "It means he ranked 72nd among all students who took the test.",
+    "ok": false,
+    "why": "백분위를 등수로 오해함."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 19",
+  "level": "Easy",
+  "type": "single",
+  "time": 72,
+  "src": "목적 → 채점 방식 고르기",
+  "stem": "A ninth-grade English teacher wants students to see separate scores for thesis, use of evidence, organization, and conventions on their argument essays so that they know exactly what to revise. Which scoring tool BEST fits this purpose?",
+  "hint": "'separate scores for ...' 네 가지 = 항목별.",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어 표시: 'BEST fits this purpose'",
+   "증거 표시: 'separate scores', 'know exactly what to revise'",
+   "오답 원형 지우기: A 형제 용어(holistic), C·D 다른 도구",
+   "B 선택"
+  ],
+  "clues": "'separate scores for thesis, use of evidence, organization, and conventions'",
+  "tip": "목적(구체적 수정 피드백)에 맞는 도구를 고르게 하는 것이 ETS 성향.",
+  "options": [
+   {
+    "k": "A",
+    "t": "A holistic rubric that gives one overall score",
+    "ok": false,
+    "why": "형제 용어: holistic은 전체 인상 한 점수라 항목별 수정 방향을 못 줌."
+   },
+   {
+    "k": "B",
+    "t": "An analytic rubric with a separate score for each criterion",
+    "ok": true,
+    "why": "정답: 항목별 점수 = analytic."
+   },
+   {
+    "k": "C",
+    "t": "A yes/no checklist showing whether each paragraph is present",
+    "ok": false,
+    "why": "checklist는 있다/없다만 확인, 질의 수준을 못 보여 줌."
+   },
+   {
+    "k": "D",
+    "t": "Anecdotal notes written while students draft",
+    "ok": false,
+    "why": "관찰 기록일 뿐 기준별 점수가 아님."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 14",
+  "level": "Easy",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → 협동학습 구조",
+  "stem": "At a faculty PD session, teachers sit in home groups of four. Each member reads a different article on feedback, meets with members of other groups who read the same article to discuss it, and then returns to the home group to teach that article. Which cooperative learning structure is the facilitator using?",
+  "hint": "home → expert → teach back. 교사 연수에서도 같은 구조!",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어 표시: 'Which structure'",
+   "증거 표시: 'different article', 'meets with ... same article', 'returns ... to teach'",
+   "오답 원형 지우기: A 오류 교재 함정, B·C 다른 구조",
+   "D 선택"
+  ],
+  "clues": "'home groups' · 'meets with members of other groups who read the same article' · 'returns to the home group to teach'",
+  "tip": "ETS는 협동학습 구조를 교사 PD 장면에 숨겨 묻기도 한다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Numbered Heads Together",
+    "ok": false,
+    "why": "구 교재 오류 함정: NHT는 번호 → 질문 → 모둠 합의 → 번호 호명."
+   },
+   {
+    "k": "B",
+    "t": "Think-pair-share",
+    "ok": false,
+    "why": "혼자 생각 → 짝 → 전체 공유 구조, 전문가 모둠 없음."
+   },
+   {
+    "k": "C",
+    "t": "Student Teams–Achievement Divisions (STAD)",
+    "ok": false,
+    "why": "STAD는 모둠 학습 후 개인 퀴즈 향상 점수로 팀 인정."
+   },
+   {
+    "k": "D",
+    "t": "Jigsaw",
+    "ok": true,
+    "why": "정답: home group → expert group → 돌아와 가르치기 = Jigsaw."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "Exit · IV.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "정의 회상",
+  "stem": "Which description BEST defines critical incident analysis as a reflective practice tool?",
+  "hint": "'incident' = 사건 하나.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "A systematic study in which a teacher collects data in his or her own classroom over time to answer a question about practice",
+    "ok": false,
+    "why": "action research의 정의 (형제 용어)."
+   },
+   {
+    "k": "B",
+    "t": "A close look at one significant classroom event to describe what happened, examine why it happened, and decide what to do differently",
+    "ok": true,
+    "why": "정답: 사건 하나 → 무슨 일 → 왜 → 다음엔."
+   },
+   {
+    "k": "C",
+    "t": "An ongoing relationship in which an experienced teacher guides a newer teacher",
+    "ok": false,
+    "why": "mentoring의 정의."
+   },
+   {
+    "k": "D",
+    "t": "A collection of selected work samples and reflections that documents a teacher's professional growth",
+    "ok": false,
+    "why": "teaching portfolio의 정의."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "Exit · IV.A",
+  "level": "Easy",
+  "type": "all",
+  "time": 30,
+  "src": "특징 회상 · 여러 개 고르기",
+  "stem": "Which statements describe features of professional development that is most likely to improve teaching practice? <em>Select ALL that apply.<\/em>",
+  "hint": "꾸·같·현!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "It continues over time, with follow-up and chances to practice.",
+    "ok": true,
+    "why": "정답: ongoing (꾸준히)."
+   },
+   {
+    "k": "B",
+    "t": "It is collaborative, such as teachers examining student work together in a professional learning community.",
+    "ok": true,
+    "why": "정답: collaborative (같이)."
+   },
+   {
+    "k": "C",
+    "t": "It is a single after-school workshop with no follow-up.",
+    "ok": false,
+    "why": "단발 워크숍: 실천 변화가 적음."
+   },
+   {
+    "k": "D",
+    "t": "It is connected to the teacher's own classroom, students, and curriculum.",
+    "ok": true,
+    "why": "정답: job-embedded (현장에서)."
+   },
+   {
+    "k": "E",
+    "t": "It is chosen mainly because it fulfills required hours quickly.",
+    "ok": false,
+    "why": "교사 편의 동기: 성장과 무관."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "Exit · IV.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "연구 해석 회상",
+  "stem": "Before applying the findings of an education research study to her own classroom, which question is MOST important for a teacher to ask?",
+  "hint": "누구에게·어디서·몇 개의 연구?",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Is the author of the study well known?",
+    "ok": false,
+    "why": "유명세는 증거의 질이 아님."
+   },
+   {
+    "k": "B",
+    "t": "Do the findings agree with what I already believe?",
+    "ok": false,
+    "why": "확증 편향: 내 생각과 맞는지가 기준이 아님."
+   },
+   {
+    "k": "C",
+    "t": "Were the students and setting in the study similar to mine, and have other studies found similar results?",
+    "ok": true,
+    "why": "정답: 표본·맥락·반복 연구 (누·어·몇)."
+   },
+   {
+    "k": "D",
+    "t": "Was the study shared widely on a popular teaching blog?",
+    "ok": false,
+    "why": "인기 ≠ 연구의 질."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "액션 리서치(action research)란?",
+  "hint": "내 교실 + 자료 + 개선",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "'전·후 자료 비교'가 핵심",
+  "explain": "교사가 자기 교실의 질문을 정하고 자료를 모아 변화를 시도한 뒤 결과를 확인하고 성찰해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "유명 논문을 읽고 그대로 적용",
+    "ok": false,
+    "why": "연구 해석 방법이 아니에요."
+   },
+   {
+    "k": "B",
+    "t": "하루 워크숍 듣고 수업 바꾸기",
+    "ok": false,
+    "why": "자료 확인이 없어요."
+   },
+   {
+    "k": "C",
+    "t": "내 교실 자료로 수업 개선하기",
+    "ok": true,
+    "why": "맞아요. 묻고·모으고·바꾸고·확인."
+   },
+   {
+    "k": "D",
+    "t": "사건 하나를 깊이 분석하기",
+    "ok": false,
+    "why": "그건 사건 분석이에요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "형제 개념 구별",
+  "stem": "동료가 와서 수업을 보고 피드백하는 방법은?",
+  "hint": "동료가 보면 = peer observation",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "'누가·무엇을'로 구별",
+  "explain": "혼자 쓰면 일지, 사건 하나면 사건 분석, 전·후 자료면 액션 리서치, 동료가 보면 동료 관찰이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "동료 관찰(peer observation)",
+    "ok": true,
+    "why": "맞아요. 동료가 보고 이야기해요."
+   },
+   {
+    "k": "B",
+    "t": "성찰 일지(journal)",
+    "ok": false,
+    "why": "혼자 쓰는 기록이에요."
+   },
+   {
+    "k": "C",
+    "t": "사건 분석(critical incident)",
+    "ok": false,
+    "why": "사건 하나를 파헤쳐요."
+   },
+   {
+    "k": "D",
+    "t": "액션 리서치(action research)",
+    "ok": false,
+    "why": "전·후 자료를 비교해요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호어·함정",
+  "stem": "'improve his/her practice' 문제의 정답은?",
+  "hint": "성찰 = 거울, 방패 아님",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "학생·가정 탓 보기는 오답",
+  "explain": "ETS 정답은 학생·가정 탓이 아니라 교사 자신의 수업에서 원인을 찾고 동료·자료로 확인해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "학생의 의욕 부족을 원인으로 봄",
+    "ok": false,
+    "why": "학생 탓은 방패예요."
+   },
+   {
+    "k": "B",
+    "t": "가정 환경을 원인으로 봄",
+    "ok": false,
+    "why": "가정 탓은 방패예요."
+   },
+   {
+    "k": "C",
+    "t": "먼 학회 때까지 기다림",
+    "ok": false,
+    "why": "너무 늦고 막연해요."
+   },
+   {
+    "k": "D",
+    "t": "교사 자신의 수업에서 원인 찾기",
+    "ok": true,
+    "why": "맞아요. 성찰은 거울이에요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

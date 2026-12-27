@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 11 — Planning &amp; objectives</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 11 · 2026-11-20 (금)</div>
+    <h1>Planning Instruction: Standards, Scope &amp; Sequence, and Objectives</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">성취기준 → 단원 → 수업, 관찰·측정 가능한 목표(ABCD)와 인지·정의·심동 세 영역</p>
+    <div class="chips">
+      <span class="chip strong">II. Instructional Process · 30%</span>
+      <span class="chip">II.A</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도</span>
+      <span class="chip">5362 연결: content objective + language objective</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p>수업 계획 = <b>성취기준(standards)</b>에서 출발해 <b>보이고 셀 수 있는 목표(observable, measurable objective)</b>를 쓰고, 그 목표를 확인할 평가와 활동을 정렬하는 것. 범위(scope)는 '얼마나', 순서(sequence)는 '어떤 차례로'.</p>
+      <p>Study Companion II.A에 standards-based planning, scope and sequence, objectives in cognitive/affective/psychomotor domains (Bloom), enrichment vs remediation, resources로 나옴. 수업안 발췌의 'weakness' 찾기, 목표 문장 고치기 형태로 출제됨.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en"><mark>Standards</mark> say what students should know and be able to do. Teachers plan units and lessons from them.</p><p class="ko">→ 성취기준 = 도착점, 단원·수업은 거기서 나옴</p></div>
+      <div class="pair"><p class="en"><mark>Backward design</mark>: start with the standard, write the objective, plan the assessment, and then choose activities.</p><p class="ko">→ 기준 → 목표 → 평가 → 활동 (활동부터 고르면 X)</p></div>
+      <div class="pair"><p class="en"><mark>Scope</mark> is how much is covered. <mark>Sequence</mark> is the order it is taught in.</p><p class="ko">→ 범위 = 넓이·깊이, 순서 = 선수 개념부터 차례로</p></div>
+      <div class="pair"><p class="en">A good <mark>objective</mark> uses an observable, measurable verb: list, compare, write, solve. 'Understand' and 'appreciate' cannot be seen.</p><p class="ko">→ 보이는 동사로! understand/know/appreciate는 약한 목표 동사</p></div>
+      <div class="pair"><p class="en"><mark>ABCD</mark>: Audience (who), Behavior (the verb), Condition (given what), Degree (how well).</p><p class="ko">→ 누가·무엇을·어떤 조건에서·얼마나 잘</p></div>
+      <div class="pair"><p class="en">Three domains: <mark>cognitive</mark> (thinking), <mark>affective</mark> (feelings, attitudes, values), <mark>psychomotor</mark> (body skills).</p><p class="ko">→ 머리·가슴·손</p></div>
+      <div class="pair"><p class="en"><mark>Enrichment</mark> goes deeper or broader for students who show mastery. <mark>Remediation</mark> reteaches, in a new way, for students who have not.</p><p class="ko">→ 이미 아는 학생은 깊게, 아직인 학생은 다른 방법으로 다시</p></div>
+      <div class="pair"><p class="en">Choose <mark>resources</mark> that fit the objective: digital tools, library books, artifacts, models, manipulatives, guest speakers.</p><p class="ko">→ 자원은 '최신이라서'가 아니라 목표에 맞아서 고름</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Standards-based / backward design</td><td>기준 → 목표 → 평가 → 활동</td><td>4학년: 재미있는 공예 활동부터 고른 뒤 맞는 기준을 찾음</td><td>성취기준을 먼저 보고 목표와 평가를 정한 뒤 활동을 고름</td></tr>
+          <tr><td>Scope &amp; sequence</td><td>범위와 순서</td><td>9학년 대수: 일차방정식보다 연립방정식을 먼저 가르침</td><td>선수 개념(일차방정식)이 먼저 오도록 순서 재배열</td></tr>
+          <tr><td>Observable objective</td><td>보이고 셀 수 있는 동사</td><td>2학년: 'Students will understand fractions.'</td><td>'Given fraction strips, students will show 1/2 and 1/4 with 3 of 4 correct.'</td></tr>
+          <tr><td>Affective objective</td><td>태도·가치·흥미</td><td>중학교 학급 토론에서 서로 말을 끊음</td><td>'Students will listen without interrupting and respond to a classmate's idea in each discussion.'</td></tr>
+          <tr><td>Psychomotor objective</td><td>몸 움직임·조작 기술</td><td>PreK: 가위질 연습</td><td>'Children will cut along a straight 6-inch line, staying on the line.'</td></tr>
+          <tr><td>Enrichment vs remediation</td><td>깊게·넓게 vs 다른 방법으로 다시</td><td>6학년 exit ticket: 6명 만점, 5명 같은 오개념</td><td>만점 그룹은 확장 과제, 오개념 그룹은 다른 표상(그림·조작물)으로 재교수</td></tr>
+          <tr><td>Content + language objective (EL)</td><td>내용 목표 + 언어 목표</td><td>1학년 한국어 사용 EL이 과학 순서 설명을 어려워함</td><td>내용 목표는 그대로, 'use first, next, last to describe the life cycle' 언어 목표와 문장 틀 추가</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Affective 목표도 '관찰 가능한 행동'(chooses, volunteers, listens without interrupting)으로 쓰면 측정할 수 있다. 'appreciate' 그대로는 약한 목표.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: cognitive vs affective vs psychomotor objective</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Cognitive</th><th>Affective</th><th>Psychomotor</th></tr></thead>
+        <tbody>
+          <tr><td>무엇</td><td>지식·사고</td><td>태도·가치·흥미·감정</td><td>몸 움직임·조작 기술</td></tr>
+          <tr><td>동사 예</td><td>identify, explain, compare, solve, design</td><td>chooses, volunteers, shares willingly, listens respectfully</td><td>cuts, throws, dribbles, traces, assembles</td></tr>
+          <tr><td>장면 예</td><td>두 인물을 비교해 표로 정리</td><td>자유 시간에 스스로 책을 고름</td><td>공을 20번 연속 드리블</td></tr>
+          <tr><td>함정</td><td>'understand'는 인지지만 관찰 불가 → 약한 동사</td><td>'appreciate'는 정의적이지만 관찰 불가 → 행동으로 바꿔 씀</td><td>에세이를 '손으로 쓴다'고 심동이 아님 → 내용은 인지</td></tr>
+          <tr><td>시험 단서</td><td>thinking, knowledge, reasoning</td><td>attitude, value, willingness, interest</td><td>physical, motor, coordination</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>ABCD = 누·뭘·조·얼</b><span><b>A</b>udience 누가 · <b>B</b>ehavior 뭘(동사) · <b>C</b>ondition 어떤 조건(Given…) · <b>D</b>egree 얼마나(80%, 4 of 5). '누뭘조얼, 에이비씨디!'</span></div>
+      <div class="mn"><b>세 영역 = 머·가·손</b><span><b>머</b>리 = cognitive, <b>가</b>슴 = affective, <b>손</b>(몸) = psychomotor.</span></div>
+      <div class="mn"><b>Scope vs sequence</b><span><b>스코프</b> = 망원경 시야, '얼마나 넓게 보나'(범위). <b>시퀀스</b> = 줄 세우기, '어떤 차례로'(순서).</span></div>
+      <div class="mn"><b>Backward design = 내비게이션</b><span>목적지(기준·목표) 먼저 → 도착 확인 방법(평가) → 그다음 길(활동). '목·평·활', 활동부터 고르면 길 잃음.</span></div>
+      <div class="mn"><b>안 보이는 동사 = 이·알·감</b><span><b>이</b>해하다(understand) · <b>알</b>다(know) · <b>감</b>상하다(appreciate) → '이알감은 안 보여요!' 보기에 나오면 약점 후보.</span></div>
+      <div class="mn"><b>Enrichment vs remediation</b><span><b>enrich</b> = 풍부하게(이미 아는 학생, 깊고 넓게), <b>re-mediate</b> = 다시(re) 고치기(아직인 학생, 다른 방법으로). 같은 문제 더 주기는 둘 다 아님.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>범위·순서, 보이는 동사로!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (II.A)</td><td>standards-based planning, scope and sequence, observable and measurable objectives in the cognitive, affective, and psychomotor domains using Bloom's taxonomy, enrichment vs remediation, resources</td><td><span class="verdict-chip ok">맞음</span></td><td>목표 문장과 수업안 약점 찾기로 나옴. 세 영역 구별 + 관찰 가능한 동사가 핵심.</td></tr>
+          <tr><td>REA PLT (§4.2 errata)</td><td>심동 영역 수준(complex overt response 등)을 'Bloom's'로 표기</td><td><span class="verdict-chip no">교정</span></td><td>심동 영역 분류는 Simpson(1972) 등이 정리. 5625 대비는 세 영역 구별 수준이면 충분.</td></tr>
+          <tr><td>REA PLT (§4.2 errata)</td><td>comparing·inferring을 Analysis로 채점</td><td><span class="verdict-chip no">교정</span></td><td>Anderson &amp; Krathwohl 개정 Bloom에서 comparing·inferring은 Understand. 목표 동사의 Bloom 수준을 물으면 옛 이름·새 이름이 섞였는지 확인.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'affective objectives cannot be measured' / scope와 sequence를 같은 뜻으로 씀</td><td><span class="verdict-chip no">교정</span></td><td>affective도 관찰 가능한 행동으로 진술하면 측정 가능. scope = 범위, sequence = 순서.</td></tr>
+          <tr><td>꼭 볼 것: ABCD 용어</td><td>ABCD라는 이름이 Study Companion에 직접 나오는지는 unverified. ETS 표현은 'observable, measurable objectives'</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>용어 이름보다 '조건 + 관찰 동사 + 기준'이 있는 목표를 고르는 능력이 중요.</td></tr>
+          <tr><td>ETS 토론 질문 각도 (일반화)</td><td>성취기준을 단원·수업 목표로 어떻게 옮기는지, 목표에 맞는 평가를 어떻게 고르는지 설명하게 하는 방향 (정확한 문구는 Study Companion에서 확인)</td><td><span class="verdict-chip add">보충</span></td><td>답에 '기준 → 목표 → 평가 → 활동 정렬'을 넣는다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>Objective: Students will understand the causes of the Civil War. → 관찰 불가 동사 → 목표 약점</li>
+      <li>the teacher first chooses a craft activity and then looks for a standard it might fit → backward design 위반 (활동 먼저)</li>
+      <li>students who scored 100% on the exit ticket complete another page of the same problems → enrichment 부재 (more of the same)</li>
+      <li>the unit begins with multi-digit multiplication before place value is taught → sequence 문제 (선수 개념 순서)</li>
+      <li>students will volunteer to share an idea during each discussion → affective domain 목표</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>observable / measurable</td><td>행동 동사 + 기준이 있는 목표</td></tr>
+          <tr><td>most significant weakness (lesson plan)</td><td>목표-평가 불일치, 관찰 불가 동사</td></tr>
+          <tr><td>aligned with</td><td>기준-목표-평가-활동 일치</td></tr>
+          <tr><td>attitude / value / willingness</td><td>affective</td></tr>
+          <tr><td>physical skill / coordination</td><td>psychomotor</td></tr>
+          <tr><td>already mastered</td><td>enrichment (같은 것 더 주기 X)</td></tr>
+          <tr><td>prerequisite</td><td>sequence</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>'understand / know / learn / appreciate' 동사가 든 목표를 좋은 목표로 고르기</li>
+      <li>재미있거나 최신 기술이라서 고른 활동·자원 (목표와 무관)</li>
+      <li>형제 영역 바꾸기: affective ↔ cognitive (예: 'explain why honesty matters'는 인지)</li>
+      <li>scope ↔ sequence 바꾸기</li>
+      <li>숙달 학생에게 같은 유형 문제 더 주기를 enrichment라고 부르기</li>
+      <li>remediation = 같은 설명을 더 천천히·크게 반복 (정답은 다른 방법으로 재교수)</li>
+      <li>평가가 목표와 다른 행동을 잼 (목표: explain, 평가: 색칠·선다형 용어)</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 성취기준과 정렬되어 있고, 조건 + 관찰 가능한 동사 + 기준(degree)이 있으며, 평가가 목표의 행동을 그대로 확인한다. 학생 자료(점수, exit ticket)가 있으면 숙달 수준에 따라 enrichment와 remediation을 나눈다.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재는 'Which is a behavioral objective?' 같은 회상형 → 5625형은 수업안 발췌를 주고 'most significant weakness' 또는 'revision that would MOST strengthen the plan'을 고르게 하거나, 목표 문장을 영역과 짝짓게 한다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 표시: weakness / BEST revision / aligned / which domain</li>
+      <li>목표 동사에 동그라미: 눈에 보이고 셀 수 있나? (이·알·감이면 약점)</li>
+      <li>목표 → 평가 → 활동이 같은 행동을 가리키는지 줄 긋기</li>
+      <li>영역(머·가·손)과 학생 숙달 수준(enrich / remediate) 확인 후 고르기</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 10 핵심 다시 보기 (Classroom management)</summary>
+      <ul>
+        <li>절차(routines/procedures) = 일하는 방법, 첫 주에 설명·시범·연습</li>
+        <li>규칙(standards of conduct) = 적게·긍정문·분명하게·학생과 함께</li>
+        <li>교실 배치 = 시야·동선·자료 접근 / 기록 = 객관적·날짜·비밀</li>
+        <li>교정은 근접·비언어 신호·개별 대화로 조용히, 예방이 먼저</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 10 · Day 8 · Day 4). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Planning &amp; objectives 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/21</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/23</span><span class="plus">월</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">11/27</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/4</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/20</span><span class="plus">일</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 10</span><span>Classroom management → procedures 가르치고 연습, 규칙은 적고 긍정적, 객관 기록·조용한 교정 → 가르치고·연습하고·일관되게, 예방이 먼저!</span></div>
+      <div class="sp"><span class="when">Day 8</span><span>Diverse learners → BICS(~1–3년) vs CALP(~5–7년), enrichment vs acceleration → BICS=쉬는 시간 2년, CALP=교실 5–7년 / 깊게=enrich, 빠르게=accel</span></div>
+      <div class="sp"><span class="when">Day 4</span><span>Behaviorism → reinforcement = 행동↑, punishment = 행동↓, 면제 = negative reinforcement, 감점 = punishment → 플마는 출입, 강화·벌은 행동 방향!</span></div>
+      <div class="sp"><span class="when">오늘 Day 11</span><span>Planning &amp; objectives → 기준 → 목표 → 평가 → 활동, scope = 범위 / sequence = 순서, ABCD, 머·가·손 → 범위·순서, 보이는 동사로!</span></div>
+      <div class="sp"><span class="when">5362</span><span>EL 수업 계획 = content objective는 학년 수준 그대로 + language objective(문장 틀·핵심 어휘)를 따로 세움.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>목표 동사가 이·알·감이면 약점, 누·뭘·조·얼이 다 있으면 좋은 목표.</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 12 · Four theories in planning; thematic &amp; interdisciplinary units; instructional partners</div>
+      <p>인지주의·사회학습·구성주의·행동주의를 수업 계획에 적용하고, 주제 단원과 교과 통합 단원, 협력 파트너를 구별한다.</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "짝짓기 · II.A",
+  "level": "Medium",
+  "type": "match",
+  "time": 72,
+  "src": "목표 3개 ↔ 영역 (drag-and-drop 모의)",
+  "stem": "Match each learning objective to the domain it BEST represents. One choice is not used.",
+  "hint": "각 목표의 동사만 보세요: 머리로 하는 일인가, 마음(흥미·태도)인가, 몸인가?",
+  "pattern": "REA·Cliffs 장면 3개↔개념 3개 → 짝짓기",
+  "steps": [
+   "질문어 표시: Match, One choice is not used",
+   "각 목표의 동사에 동그라미: classify / choose to look at / jump rope",
+   "머·가·손으로 분류: classify = 머리, choose to = 가슴, jump = 손(몸)",
+   "남는 보기(d) 확인: 셋 다 관찰 가능하므로 d가 남는 게 맞는지 검토"
+  ],
+  "clues": "'classify ... with 90 percent accuracy' = 인지 + 기준 · 'choose to look at books' = 자발성·흥미 = 정의 · 'jump rope ... fifteen times' = 신체 기술",
+  "tip": "ETS는 affective 목표를 '관찰 가능한 행동'으로 써서 '측정 불가' 보기를 함정으로 둔다. 동사가 보이면 측정 가능.",
+  "match": {
+   "items": [
+    {
+     "k": "1",
+     "t": "Given a map of the thirteen colonies, eighth graders will classify each colony as New England, Middle, or Southern with 90 percent accuracy."
+    },
+    {
+     "k": "2",
+     "t": "During free-choice time, kindergartners will choose to look at books from the class library at least three times a week."
+    },
+    {
+     "k": "3",
+     "t": "Third graders will jump rope with both feet fifteen times in a row without stopping."
+    }
+   ],
+   "choices": [
+    {
+     "k": "a",
+     "t": "Affective domain"
+    },
+    {
+     "k": "b",
+     "t": "Psychomotor domain"
+    },
+    {
+     "k": "c",
+     "t": "Cognitive domain"
+    },
+    {
+     "k": "d",
+     "t": "Not observable; must be rewritten"
+    }
+   ],
+   "answer": {
+    "1": "c",
+    "2": "a",
+    "3": "b"
+   },
+   "why": {
+    "1": "classify = 지식·사고(인지). 조건(Given a map)과 기준(90 percent)까지 있는 좋은 목표.",
+    "2": "choose to look at books = 독서에 대한 흥미·태도(정의). 행동으로 썼으니 관찰 가능.",
+    "3": "jump rope = 몸 협응 기술(심동)."
+   },
+   "whyUnused": "세 목표 모두 관찰 가능한 동사(classify, choose, jump)와 기준이 있어 고칠 필요가 없음. 'Not observable'은 understand·appreciate 같은 동사일 때."
+  },
+  "options": []
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · II.A",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → BEST 계획",
+  "stem": "Before a seventh-grade unit on ratios, Mr. Han gives a pretest. Six students have already mastered all of the unit objectives. Which plan for these six students is MOST appropriate?",
+  "hint": "이 여섯 명에게 필요한 건 '다시'일까요, '더 깊게'일까요?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: MOST appropriate, 대상 = 이미 숙달한 6명",
+   "증거: pretest(diagnostic)로 숙달 확인",
+   "형제 용어 remediation(B) 지우기, 같은 것 더(A)·도우미만(D) 지우기",
+   "깊이·적용을 더하는 C 선택"
+  ],
+  "clues": "'already mastered all of the unit objectives' · 'pretest' = 수업 전 진단 자료",
+  "tip": "숙달 학생 문항의 정답은 '깊이·복잡성·실생활 적용'. 양 늘리기·남 가르치기만 시키기는 오답 원형.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Give them additional worksheets with the same types of ratio problems for the rest of the unit.",
+    "ok": false,
+    "why": "오답: 'more of the same'은 enrichment가 아님."
+   },
+   {
+    "k": "B",
+    "t": "Place them in a remediation group that reteaches basic ratio vocabulary with manipulatives.",
+    "ok": false,
+    "why": "오답(형제 용어): remediation은 아직 숙달하지 못한 학생용."
+   },
+   {
+    "k": "C",
+    "t": "Provide enrichment tasks that apply ratios to complex real-world problems, such as scaling a recipe or a map, while classmates work on the core lessons.",
+    "ok": true,
+    "why": "정답: 숙달 자료(pretest)에 근거해 깊고 넓게 적용하는 enrichment."
+   },
+   {
+    "k": "D",
+    "t": "Have them tutor classmates for the whole unit instead of learning new content.",
+    "ok": false,
+    "why": "오답: 숙달 학생의 성장 기회를 빼앗음 (도우미로만 활용)."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 10",
+  "level": "Easy–Medium",
+  "type": "single",
+  "time": 72,
+  "src": "문서(게시물) → BEST 수정",
+  "stem": "Which revision to the posted list is BEST?",
+  "hint": "Day 10 규칙 원칙 '적·긍·명·함'을 모두 갖춘 보기를 찾으세요.",
+  "pattern": "OG 계획 강점·약점형 → 문서 지문형 (Day 10 standards of conduct)",
+  "stimulus": "<p><b>Posted in a 10th-grade classroom on the first day<\/b><\/p><blockquote>No talking. No phones. No food. No late work. No excuses.<\/blockquote>",
+  "steps": [
+   "질문어: BEST revision",
+   "증거: 전부 'No'로 시작(부정문), 'No talking'은 극단",
+   "결과 추가(A)·현상 유지(B)·절차로 대체(C) 지우기",
+   "적고 긍정적이고 함께 만든 D 선택"
+  ],
+  "clues": "'No ... No ... No' = 부정문 · 'No talking' = 지나치게 절대적",
+  "tip": "규칙 문항의 정답에는 positively stated, few, student input, explain가 함께 나온다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Add a specific consequence next to each rule and post the list beside the door.",
+    "ok": false,
+    "why": "오답: 부정문·결과 위주 그대로, 예방·이해가 없음."
+   },
+   {
+    "k": "B",
+    "t": "Keep the list but enforce it strictly from the first day so students take it seriously.",
+    "ok": false,
+    "why": "오답(현상 유지·통제 강화)."
+   },
+   {
+    "k": "C",
+    "t": "Replace the rules with a detailed procedure for every class activity.",
+    "ok": false,
+    "why": "오답(형제 용어): 절차는 필요하지만 행동 기대(규칙)를 대신하지 못함."
+   },
+   {
+    "k": "D",
+    "t": "With student input, rewrite the list as three to five positively stated expectations and explain why each one matters.",
+    "ok": true,
+    "why": "정답: 적·긍·명·함 (적게, 긍정, 명확, 함께)."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 8",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → BEST 계획 (EL)",
+  "stem": "A fifth-grade English learner chats easily with friends at recess but struggles to write explanations in science. When planning the next science unit, what should the teacher do?",
+  "hint": "쉬는 시간 영어(BICS)와 교실 학업 영어(CALP)는 걸리는 시간이 다릅니다. 내용 수준은 지키고 언어를 받쳐 주세요.",
+  "pattern": "REA 장면→BEST 행동 → 적용형 (Day 8 BICS vs CALP)",
+  "steps": [
+   "질문어: what should the teacher do (계획 단계)",
+   "증거: 대화 유창(BICS), 과학 글쓰기 어려움(CALP)",
+   "지원 없음(B)·수준 낮추기(C)·특수교육 의뢰(D) 지우기",
+   "내용 목표 + 언어 목표 A 선택"
+  ],
+  "clues": "'chats easily ... at recess' = BICS · 'struggles to write explanations in science' = CALP",
+  "tip": "EL 계획 문항 정답 = grade-level content + language scaffolds. 수준 낮추기·특수교육 의뢰는 단골 오답.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Keep the grade-level science objectives and add a language objective, such as using 'because' and 'as a result' to explain causes, with sentence frames.",
+    "ok": true,
+    "why": "정답: 내용 수준 유지 + 언어 목표·비계 = CALP 지원."
+   },
+   {
+    "k": "B",
+    "t": "Plan no extra supports, since the student's fluent conversation shows that academic English is fully developed.",
+    "ok": false,
+    "why": "오답: BICS(1–3년) ≠ CALP(5–7년)."
+   },
+   {
+    "k": "C",
+    "t": "Replace the science objectives with lower-grade objectives until the student's academic English catches up.",
+    "ok": false,
+    "why": "오답(결핍 관점): 내용 기대를 낮춤 (modification 성격)."
+   },
+   {
+    "k": "D",
+    "t": "Refer the student for a special education evaluation because spoken and written skills differ.",
+    "ok": false,
+    "why": "오답: 언어 발달 차이 ≠ 장애."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 4",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면 → 개념 (행동주의)",
+  "stem": "A ninth-grade teacher's unit plan states: 'Students who turn in all homework this week will not have to complete the Friday review worksheet.' Homework completion rises. Which concept does this plan use?",
+  "hint": "행동은 늘었나요, 줄었나요? 그리고 무엇이 더해졌나요, 빠졌나요?",
+  "pattern": "Cliffs 장면→용어 → 적용형 (Day 4 negative reinforcement vs punishment)",
+  "steps": [
+   "행동 방향: 숙제 제출 ↑ → 강화",
+   "더하기/빼기: 학습지를 '빼 줌' → negative",
+   "벌(A)·소거(C)·고전적 조건화(D) 지우기",
+   "B 선택"
+  ],
+  "clues": "'will not have to complete' = 싫은 것 제거 · 'completion rises' = 행동 증가",
+  "tip": "negative reinforcement는 '면제'로 숨어 나온다. 벌점·점수 감점은 punishment.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Positive punishment",
+    "ok": false,
+    "why": "오답: 벌은 행동을 줄임. 여기선 행동이 늘어남."
+   },
+   {
+    "k": "B",
+    "t": "Negative reinforcement",
+    "ok": true,
+    "why": "정답: 싫은 것(금요일 학습지)을 없애 숙제 제출(행동)이 늘어남."
+   },
+   {
+    "k": "C",
+    "t": "Extinction",
+    "ok": false,
+    "why": "오답: 강화를 끊어 행동이 사라지는 것."
+   },
+   {
+    "k": "D",
+    "t": "Classical conditioning",
+    "ok": false,
+    "why": "오답(다른 이론): 자발적 행동과 결과의 관계 = operant."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "회상 · II.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 관찰 가능한 목표",
+  "stem": "Which objective is written in observable, measurable terms?",
+  "hint": "이·알·감 동사를 지우세요.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Students will understand photosynthesis.",
+    "ok": false,
+    "why": "understand = 관찰 불가."
+   },
+   {
+    "k": "B",
+    "t": "Students will appreciate poetry.",
+    "ok": false,
+    "why": "appreciate = 관찰 불가."
+   },
+   {
+    "k": "C",
+    "t": "Students will know the parts of a cell.",
+    "ok": false,
+    "why": "know = 관찰 불가."
+   },
+   {
+    "k": "D",
+    "t": "Given a diagram, students will label five parts of a plant cell with no more than one error.",
+    "ok": true,
+    "why": "정답: 조건 + label(관찰 동사) + 기준."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "회상 · II.A",
+  "level": "Easy",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · scope &amp; sequence",
+  "stem": "Which statements about scope and sequence are accurate? <em>Select ALL that apply.<\/em>",
+  "hint": "스코프 = 망원경 시야(얼마나), 시퀀스 = 줄 세우기(차례).",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Scope refers to the breadth and depth of the content covered.",
+    "ok": true,
+    "why": "맞음: 범위."
+   },
+   {
+    "k": "B",
+    "t": "Sequence refers to the order in which content is taught.",
+    "ok": true,
+    "why": "맞음: 순서."
+   },
+   {
+    "k": "C",
+    "t": "Scope and sequence mean the same thing.",
+    "ok": false,
+    "why": "틀림: 범위 ≠ 순서."
+   },
+   {
+    "k": "D",
+    "t": "A good sequence places prerequisite skills before the skills that depend on them.",
+    "ok": true,
+    "why": "맞음: 선수 개념 먼저."
+   },
+   {
+    "k": "E",
+    "t": "Scope refers to the time of day when a lesson is taught.",
+    "ok": false,
+    "why": "틀림: 시간표와 무관."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "회상 · II.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · ABCD",
+  "stem": "In the objective 'Given a number line, second graders will locate unit fractions with 4 of 5 correct,' which phrase is the condition?",
+  "hint": "누·뭘·조·얼 중 '조'는 보통 'Given ...'으로 시작해요.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "second graders",
+    "ok": false,
+    "why": "Audience (누가)."
+   },
+   {
+    "k": "B",
+    "t": "Given a number line",
+    "ok": true,
+    "why": "정답: Condition (어떤 조건에서)."
+   },
+   {
+    "k": "C",
+    "t": "will locate unit fractions",
+    "ok": false,
+    "why": "Behavior (관찰 동사)."
+   },
+   {
+    "k": "D",
+    "t": "with 4 of 5 correct",
+    "ok": false,
+    "why": "Degree (얼마나 잘)."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "역방향 설계(backward design) 순서는?",
+  "hint": "목적지 먼저, 활동은 마지막!",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "'aligned with' = 기준·목표·평가·활동 일치",
+  "explain": "성취기준(도착점) → 목표 → 평가(도착 확인) → 활동(길) 순서예요. 활동부터 고르면 약점이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "기준→목표→평가→활동",
+    "ok": true,
+    "why": "맞아요. 목적지부터!"
+   },
+   {
+    "k": "B",
+    "t": "활동→평가→목표→기준",
+    "ok": false,
+    "why": "거꾸로 가면 길을 잃어요."
+   },
+   {
+    "k": "C",
+    "t": "기준→활동→목표→평가",
+    "ok": false,
+    "why": "활동은 평가 뒤에 와요."
+   },
+   {
+    "k": "D",
+    "t": "목표→활동→평가→기준",
+    "ok": false,
+    "why": "기준이 출발점이에요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "헷갈리는 쌍 구별",
+  "stem": "'친구 말을 끝까지 듣기'는 어느 영역 목표?",
+  "hint": "머·가·손 = 인지·정의·심동",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "attitude, value = 정의 영역",
+  "explain": "목표는 머리(인지, 생각)·가슴(정의, 태도·가치)·손(심동, 몸 기술) 세 영역이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "인지(cognitive)",
+    "ok": false,
+    "why": "생각하는 머리 영역이에요."
+   },
+   {
+    "k": "B",
+    "t": "심동(psychomotor)",
+    "ok": false,
+    "why": "몸 움직임 기술 영역이에요."
+   },
+   {
+    "k": "C",
+    "t": "해당 영역 없음",
+    "ok": false,
+    "why": "태도도 목표 영역이에요."
+   },
+   {
+    "k": "D",
+    "t": "정의(affective)",
+    "ok": true,
+    "why": "맞아요. 태도·존중은 가슴!"
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 출제 성향",
+  "stem": "목표에 'understand'만 쓰면 왜 약점일까?",
+  "hint": "보이는 동사: list, compare, write",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "'most significant weakness' → 안 보이는 동사",
+  "explain": "understand·know·appreciate는 눈으로 확인할 수 없어요. list, compare, write처럼 보이는 동사로 써요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "너무 어려워서",
+    "ok": false,
+    "why": "어렵기 때문이 아니에요."
+   },
+   {
+    "k": "B",
+    "t": "눈으로 볼 수 없어서",
+    "ok": true,
+    "why": "맞아요. 보이는 동사로 바꿔요."
+   },
+   {
+    "k": "C",
+    "t": "조건이 길어서",
+    "ok": false,
+    "why": "길이와 상관없어요."
+   },
+   {
+    "k": "D",
+    "t": "심동 영역이라서",
+    "ok": false,
+    "why": "understand는 인지 영역 동사예요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

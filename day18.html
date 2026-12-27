@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 18 — Assessment types</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 18 · 2026-11-27 (금)</div>
+    <h1>Assessment I: Formal vs. Informal; Formative, Summative, and Diagnostic</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">평가는 '언제·왜'로 분류한다: 시작 전 diagnostic, 도중 formative, 끝 summative + 목표에 맞는 평가 형식</p>
+    <div class="chips">
+      <span class="chip strong">III. Assessment · 20%</span>
+      <span class="chip">III.A</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도: formative vs summative vs diagnostic</span>
+      <span class="chip">5362 연결: EL 언어 선별 = 진단, 연간 ELP 시험 = 총괄</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p><mark>Diagnostic</mark> = 수업 <b>시작 전</b> 강점·결손 파악(사전검사), <mark>formative</mark> = 수업 <b>도중</b> 수업을 고치기 위해, <mark>summative</mark> = <b>끝</b>에서 숙달 판정. <mark>Formal</mark>(정해진 절차·채점 기준) vs <mark>informal</mark>(관찰·질문·대화)은 <b>다른 축</b>이다. 분류 기준은 '채점하느냐'가 아니라 <b>목적 + 시점</b>.</p>
+      <p>Study Companion III.A 'formal vs informal', 'formative, summative, diagnostic', 'matching assessment format to objective'. 시험은 정의 회상보다 '이 계획에서 형성적으로 쓰인 평가 2개', '이 목표에 가장 맞는 평가'로 묻는다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en">A <mark>diagnostic assessment</mark> comes before teaching. It shows what students already know and what they still need.</p><p class="ko">→ 진단 = 시작 전, 이미 아는 것·부족한 것 찾기 (사전검사)</p></div>
+      <div class="pair"><p class="en">A <mark>formative assessment</mark> happens during learning. The teacher uses the results to change the next lesson.</p><p class="ko">→ 형성 = 도중, 결과로 다음 수업을 고친다</p></div>
+      <div class="pair"><p class="en">A <mark>summative assessment</mark> comes at the end. It shows whether students met the goal.</p><p class="ko">→ 총괄 = 끝, 목표 달성 판정</p></div>
+      <div class="pair"><p class="en">A grade does not decide the type. A graded quiz is still formative if the teacher uses it to reteach before the unit ends.</p><p class="ko">→ 점수가 붙어도 도중에 고치는 데 쓰면 formative</p></div>
+      <div class="pair"><p class="en">A <mark>formal assessment</mark> has set directions and a scoring key. An <mark>informal assessment</mark> is watching, asking, and listening.</p><p class="ko">→ formal = 정해진 절차·채점, informal = 관찰·질문·대화</p></div>
+      <div class="pair"><p class="en">Formal or informal is one question. Before, during, or after is another question.</p><p class="ko">→ formal/informal 축과 진단/형성/총괄 축은 따로 판단</p></div>
+      <div class="pair"><p class="en"><mark>Match the format to the objective</mark>. If students must do something, let them do it.</p><p class="ko">→ 목표 동사가 '하기'면 평가도 '해 보기'(performance)</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Diagnostic</td><td>수업 시작 전 강점·결손 확인 (사전검사, 선별)</td><td>K: 학년 초 자모음 소리 확인 1:1 점검</td><td>결과로 소집단·시작점을 정하고, 성적에는 넣지 않음</td></tr>
+          <tr><td>Formative</td><td>수업 도중 이해 확인 → 수업 조정</td><td>2학년 한국어 사용 EL 포함 반: 그림 단서 카드로 엄지 위·아래 + 화이트보드 답</td><td>오답이 많은 개념을 바로 다시 가르치고, EL은 그림·몸짓으로도 답하게 함</td></tr>
+          <tr><td>Summative</td><td>단원·학기 끝에 숙달 판정</td><td>고3 end-of-course exam</td><td>단원 목표와 맞춘 문항으로 출제하고 기준을 미리 공유</td></tr>
+          <tr><td>Graded but formative</td><td>점수가 있어도 도중에 고치려고 쓰면 형성</td><td>중1 과학: 성적 10% 반영 실험 퀴즈 → 틀린 학생 다음 날 짝과 실험 재도전</td><td>결과를 다음 수업 조정에 사용 (목적 + 시점으로 분류)</td></tr>
+          <tr><td>Formal</td><td>정해진 지시·조건·채점 기준</td><td>중2 단원 시험(채점 키), 주 표준화 시험</td><td>같은 조건으로 실시하되 IEP/504/EL 조정은 그대로 제공</td></tr>
+          <tr><td>Informal</td><td>관찰·질문·대화·일화 기록</td><td>PreK 놀이 영역에서 숫자 세기 관찰 메모</td><td>날짜와 사실만 짧게 기록해 다음 활동 계획에 반영</td></tr>
+          <tr><td>Format ↔ objective</td><td>목표 동사에 맞는 형식</td><td>고2 '주장을 근거로 논증한다' 목표</td><td>선택형 퀴즈가 아니라 논술 + 루브릭으로 평가</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">분류 순서: ① 언제 쓰나(시작 전·도중·끝) ② 결과를 무엇에 쓰나(시작점 정하기·수업 고치기·숙달 판정) ③ 따로 formal/informal 판단. 구 교재 중 사전검사를 formative로 채점한 문항이 있으나, 보기에 diagnostic이 있으면 수업 전 사전검사는 diagnostic.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: diagnostic vs formative vs summative (+ formal/informal)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Diagnostic</th><th>Formative</th><th>Summative</th></tr></thead>
+        <tbody>
+          <tr><td>시점</td><td>수업·단원 시작 전</td><td>수업·단원 도중</td><td>수업·단원·학기 끝</td></tr>
+          <tr><td>목적</td><td>강점·결손·시작점 파악</td><td>이해 확인 → 수업 조정, 피드백</td><td>목표 숙달 판정, 성적·보고</td></tr>
+          <tr><td>대표 예</td><td>pretest, 학년 초 읽기 선별</td><td>exit ticket, 화이트보드, 관찰, 중간 퀴즈 후 재교수</td><td>단원 시험, 기말고사, 최종 프로젝트</td></tr>
+          <tr><td>formal/informal</td><td>둘 다 가능 (공식 사전검사 / 대화로 선행지식 확인)</td><td>둘 다 가능 (채점 퀴즈 / 엄지 신호)</td><td>둘 다 가능 (표준화 시험 / 최종 수행 관찰)</td></tr>
+          <tr><td>시험 단서</td><td>'before the unit', 'prerequisite', 'what students already know'</td><td>'used to adjust', 'reteach tomorrow', 'during the lesson'</td><td>'at the end', 'final grade', 'whether students mastered'</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>진·형·총 = 앞·중간·끝</b><span>한국어 이름 그대로: 진단평가(시작 전) → 형성평가(도중) → 총괄평가(끝). '진형총'은 문 열고(진) 안에서 모양 잡고(형) 나갈 때 총정리(총).</span></div>
+      <div class="mn"><b>수프 비유</b><span>요리사가 끓이는 중에 맛보면 formative, 손님이 다 된 수프를 맛보면 summative (평가학자 Robert Stake의 비유로 널리 알려짐). 장 보기 전에 냉장고를 열어 보면 diagnostic.</span></div>
+      <div class="mn"><b>채점은 옷, 목적은 몸</b><span>점수(옷)를 입혀도 몸(목적)이 '도중에 고치기'면 formative. 'graded = summative'는 시험의 단골 함정.</span></div>
+      <div class="mn"><b>formal = 정장, informal = 평상복</b><span>정장 = 정해진 지시·조건·채점 키. 평상복 = 둘러보기·질문·대화·메모. 정장인지 평상복인지는 '언제·왜'와 따로 판단.</span></div>
+      <div class="mn"><b>동사가 평가를 고른다</b><span>identify·select → 선택형 / explain·argue → 논술 + 루브릭 / demonstrate·measure·perform → 수행 과제 + 체크리스트·루브릭 / growth over time → 포트폴리오.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>도중=formative, 끝=summative, 시작 전=diagnostic — 채점 여부가 아니라 목적 + 시점!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (III.A)</td><td>formal vs informal, formative/summative/diagnostic 평가의 특징과 쓰임, 평가 형식을 목표에 맞추기가 명시됨.</td><td><span class="verdict-chip ok">맞음</span></td><td>이름 회상보다 '이 평가는 어떤 목적으로 쓰였나', '이 목표에 BEST 평가는'으로 출제.</td></tr>
+          <tr><td>CliffsTestPrep PLT 오류 (§4.3)</td><td>수업 전 사전검사를 formative로 채점한 문항.</td><td><span class="verdict-chip no">교정</span></td><td>보기에 diagnostic이 있으면 수업 전 사전검사 = diagnostic.</td></tr>
+          <tr><td>REA PLT 오류 (§4.2)</td><td>수업 전 사전지식·결손 파악을 곳에 따라 다르게 채점.</td><td><span class="verdict-chip no">교정</span></td><td>시작 전 + 강점·결손 파악 = diagnostic으로 통일.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'성적에 들어가면 summative', 'formal = summative, informal = formative'.</td><td><span class="verdict-chip no">교정</span></td><td>목적 + 시점으로 분류. formal/informal은 별개의 축이라 네 조합이 모두 가능.</td></tr>
+          <tr><td>꼭 볼 것 · 5362 연결</td><td>EL 입학 시 영어 능력 선별(screener) = 진단적 성격, 연간 영어 능력(ELP) 시험 = 총괄적 성격, 수업 중 그림·몸짓 응답 허용 = EL용 형성평가.</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>EL의 형성평가는 영어 산출량이 아니라 내용 이해를 볼 수 있게 응답 방식을 넓힌다.</td></tr>
+          <tr><td>ETS discussion question 관점</td><td>형성평가 결과로 수업을 어떻게 조정하는지, 목표에 맞는 평가를 어떻게 고르는지 설명할 수 있어야 함.</td><td><span class="verdict-chip add">보충</span></td><td>정답 = 결과를 실제로 '사용'하는 행동 (재교수, 소집단, 피드백).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>given on the first day of the unit to find out which prerequisite skills students have → diagnostic</li>
+      <li>sorted the exit slips that evening and retaught the misconception the next morning → formative</li>
+      <li>used to determine each student's grade for the course → summative</li>
+      <li>circulated during group work and jotted down what students said → informal assessment</li>
+      <li>students measure the samples at a lab station while the teacher uses a checklist → 목표에 맞춘 performance assessment</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>before the unit / pretest / prerequisite</td><td>diagnostic</td></tr>
+          <tr><td>to adjust instruction / reteach / regroup</td><td>formative (점수가 있어도)</td></tr>
+          <tr><td>at the end / final grade / mastery</td><td>summative</td></tr>
+          <tr><td>set directions, scoring key, standardized</td><td>formal</td></tr>
+          <tr><td>observation, questioning, conversation, anecdotal</td><td>informal</td></tr>
+          <tr><td>demonstrate / perform / measure (목표 동사)</td><td>수행 과제로 평가</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>점수가 붙었다는 이유로 summative라고 고르기 (graded = summative 함정)</li>
+      <li>수업 전 사전검사를 formative로 고르기 (형제 용어: diagnostic)</li>
+      <li>formal/informal을 formative/summative와 같은 축으로 섞기</li>
+      <li>'하기' 목표를 선택형 퀴즈로 평가 (참이지만 목표와 어긋남)</li>
+      <li>형성평가 결과를 보고도 진도대로 나가기 (현상 유지·교사 편의)</li>
+      <li>도움이 필요한 학생에게 단원 시험을 앞당겨 실시 (시점 오류)</li>
+      <li>수업 개선 대신 '나중에 다시 보자'로 미루기 (판단 보류)</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 평가를 시점·목적으로 정확히 분류하고, 결과를 다음 수업 조정(재교수·소집단·피드백)에 실제로 사용하며, 목표 동사와 같은 행동을 요구하는 형식(수행·논술·선택형)을 고르는 보기다.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 'A pretest is an example of…' 같은 정의 회상 → ETS는 단원 계획 지문을 주고 '형성적으로 쓰인 평가 TWO', '이 목표에 BEST 평가', '이 사전검사는 어떤 목적인가'처럼 계획·장면 속에서 고르게 한다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 확인: BEST / Which TWO / MOST consistent, 몇 개 고르는지 표시</li>
+      <li>시점 표시: before · during · at the end</li>
+      <li>결과 사용 표시: 시작점 정하기 / 수업 고치기 / 숙달 판정·성적</li>
+      <li>점수·형식(graded, formal)은 따로 두고 목적+시점으로만 분류</li>
+      <li>목표 동사와 평가 형식이 같은 행동을 요구하는 보기 선택</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 17 핵심 다시 보기 (Communication)</summary>
+      <ul>
+        <li>말과 몸이 같은 메시지: body language, gesture, tone, eye contact, personal space.</li>
+        <li>문화·성별에 따라 눈맞춤·침묵·거리 규범이 다름 → 단정하지 말고 학생·가족에게 확인.</li>
+        <li>Active listening = 주의 기울이기 → 되말하기 → 질문하기 → 해석 확인 → 지지적 피드백.</li>
+        <li>안전한 토론: 협력적 분위기, 다양한 의견 존중, 위험 감수 지지.</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 17 · Day 15 · Day 11). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Assessment types 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/28</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/30</span><span class="plus">월</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">12/4</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/11</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/27</span><span class="plus">일</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 17</span><span>소통 → verbal / nonverbal, 문화·성별, active listening → 끄덕이고 되말하고 물어보기!</span></div>
+      <div class="sp"><span class="when">Day 15</span><span>학습 지원 → I do → we do → you do, 비계는 점차 제거, 청킹·반복으로 장기 기억 → 나→우리→너, 묶고 반복해서 장기 기억으로!</span></div>
+      <div class="sp"><span class="when">Day 11</span><span>계획·목표 → 관찰·측정 가능한 동사 + 조건 + 기준 (understand·know X) → 범위·순서, 보이는 동사로!</span></div>
+      <div class="sp"><span class="when">Day 18 (오늘)</span><span>평가 목적 → diagnostic(시작 전) / formative(도중) / summative(끝), formal vs informal은 별개 축, 형식은 목표에 맞춤 → 도중=formative, 끝=summative, 시작 전=diagnostic</span></div>
+      <div class="sp"><span class="when">5362 연결</span><span>EL 평가 → 입학 시 영어 능력 선별 = 진단적, 연간 ELP 시험 = 총괄적, 수업 중 그림·몸짓 응답 = EL용 형성평가</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>평가 이름은 채점 여부가 아니라 언제 왜 쓰는지로 정하고, 평가 형식은 목표 동사를 따라간다</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 19 · Assessment II: rubrics, checklists, anecdotal notes, portfolios</div>
+      <p>평가 도구: 루브릭·체크리스트·일화 기록·포트폴리오, 자기·동료 평가, holistic vs analytic 채점</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "Select TWO · III.A",
+  "level": "Medium–Hard",
+  "type": "two",
+  "time": 72,
+  "src": "단원 계획 지문 · 형성적으로 쓰인 평가 2개 고르기",
+  "stem": "Which TWO assessments in Ms. Park's plan are being used for a formative purpose? <em>Select TWO.<\/em>",
+  "hint": "각 평가 옆에 '언제(시작 전·도중·끝)'와 '결과를 무엇에 썼나'를 적어 보세요. 성적 반영 여부는 잠시 가리세요.",
+  "pattern": "OG Identify TWO형 → Select TWO",
+  "stimulus": "<p><b>Unit plan excerpt: Ms. Park, Grade 10 Biology – Cell Transport (10 class days)<\/b><\/p><ul><li><b>Day 1:<\/b> Ungraded 15-item pretest on prerequisite ideas (cell parts, concentration) given before any instruction on cell transport; the scores are kept only to measure growth at the end of the unit.<\/li><li><b>Days 2–9:<\/b> Exit tickets at the end of each lesson. Each evening Ms. Park sorts them and reteaches the most common misconception at the start of the next class.<\/li><li><b>Day 5:<\/b> Lab quiz that counts for 10 percent of the unit grade. Students who miss the key items redo the lab with a partner on Day 6 before the class moves on.<\/li><li><b>Day 10:<\/b> Unit test that determines each student's mastery grade for the unit.<\/li><li><b>After Day 10:<\/b> Each student's unit test score is compared with the Day 1 pretest score, and the growth is reported to families.<\/li><\/ul>",
+  "steps": [
+   "질문어 표시: 'Which TWO… formative purpose' → 도중 + 수업 조정 2개",
+   "시점 표시: Day 1 시작 전 / Days 2–9 도중 / Day 5 도중 / Day 10 끝 / 끝난 뒤",
+   "결과 사용 표시: 재교수(B), 재실험 후 진행(C) = 수업 조정",
+   "함정 지우기: A는 diagnostic, D·E는 summative, C의 '10 percent'는 분류와 무관",
+   "B, C 선택"
+  ],
+  "clues": "'before any instruction' · 'reteaches the most common misconception' · 'counts for 10 percent… redo the lab… before the class moves on'",
+  "tip": "ETS는 정답 보기에 '성적 반영' 같은 summative 냄새를 일부러 섞는다. 점수가 아니라 결과를 언제·어디에 썼는지로 판단.",
+  "options": [
+   {
+    "k": "A",
+    "t": "The Day 1 pretest",
+    "ok": false,
+    "why": "수업 시작 전 선행지식 파악 = diagnostic (형제 용어)."
+   },
+   {
+    "k": "B",
+    "t": "The exit tickets on Days 2–9",
+    "ok": true,
+    "why": "수업 도중, 결과로 다음 날 재교수 = formative."
+   },
+   {
+    "k": "C",
+    "t": "The Day 5 lab quiz",
+    "ok": true,
+    "why": "성적 10%가 붙어도 도중에 결과로 재실험·재학습을 시킴 = formative (점수 ≠ 종류)."
+   },
+   {
+    "k": "D",
+    "t": "The Day 10 unit test",
+    "ok": false,
+    "why": "단원 끝 숙달 판정 = summative."
+   },
+   {
+    "k": "E",
+    "t": "The comparison of Day 10 and Day 1 scores reported to families",
+    "ok": false,
+    "why": "단원이 끝난 뒤 성장 결과 보고 = summative 쓰임, 수업 조정 없음."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · III.A",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "목표 지문 + 평가 형식 맞추기 · BEST",
+  "stem": "Which assessment BEST matches this objective?",
+  "hint": "목표의 동사에 동그라미! 'measure'를 하는 학생을 직접 볼 수 있는 평가는 무엇일까요?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "stimulus": "<p><b>Lesson objective (Grade 6 science):<\/b> Given a graduated cylinder and three liquid samples, students will measure the volume of each sample to the nearest milliliter by reading the bottom of the meniscus at eye level.<\/p>",
+  "steps": [
+   "질문어 표시: 'BEST matches this objective'",
+   "목표 분해: 조건(graduated cylinder, 3 samples) · 행동(measure) · 기준(nearest mL, eye level, bottom of meniscus)",
+   "보기마다 같은 행동을 요구하나 확인: A 알아보기, B 수업 전, C 설명하기, D 측정하기",
+   "D 선택: 행동 + 기준까지 체크리스트로 확인"
+  ],
+  "clues": "'students will measure' · 'to the nearest milliliter' · 'reading the bottom of the meniscus at eye level'",
+  "tip": "ETS의 '목표에 맞는 평가' 문항에서는 같은 주제를 다루지만 다른 행동을 재는 선택형 보기가 가장 그럴듯한 오답이다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "A multiple-choice quiz that asks students to identify the meniscus on labeled diagrams of graduated cylinders",
+    "ok": false,
+    "why": "관련은 있지만 '알아보기'만 잼. 목표는 직접 '측정하기' (참이지만 목표와 어긋남)."
+   },
+   {
+    "k": "B",
+    "t": "A diagnostic pretest on metric units given before the lesson begins",
+    "ok": false,
+    "why": "형제 용어: 수업 전 진단. 목표 달성 여부를 보여 주지 못함."
+   },
+   {
+    "k": "C",
+    "t": "A short essay explaining why scientists use the metric system",
+    "ok": false,
+    "why": "목표 동사(measure)와 다른 행동(explain why)을 요구."
+   },
+   {
+    "k": "D",
+    "t": "A performance task in which each student measures the three samples at a lab station while the teacher checks each step on a checklist and records the readings",
+    "ok": true,
+    "why": "목표의 조건(실린더·시료 3개)·행동(측정)·기준(1 mL, 눈높이·메니스커스 아래)을 그대로 수행으로 확인."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 17",
+  "level": "Easy–Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · active listening (평가 협의 장면)",
+  "stem": "During a writing conference, a Grade 8 student explains, 'I put my strongest reason last because I wanted the reader to remember it.' Which teacher response BEST demonstrates active listening?",
+  "hint": "Day 17 '끄덕이고 되말하고 물어보기!' 세 가지가 모두 있는 보기는?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'BEST demonstrates active listening'",
+   "active listening 요소: 주의 → 되말하기 → 질문하기",
+   "막연한 칭찬(B), 딴짓 비언어(C), 즉시 판단·절대어(D) 지우기",
+   "되말하기 + 질문이 있는 A 선택"
+  ],
+  "clues": "'because I wanted the reader to remember it' (학생의 이유)",
+  "tip": "ETS의 active listening 정답은 학생 말을 자기 말로 되돌려 주고 이어서 묻는 모양이 많다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "'So you saved your strongest reason for the end so that it would stick with the reader. What made you decide that reason was the strongest?'",
+    "ok": true,
+    "why": "되말하기(restate) + 생각을 더 묻는 질문 = active listening."
+   },
+   {
+    "k": "B",
+    "t": "'Good thinking. Now let's look at your spelling errors.'",
+    "ok": false,
+    "why": "막연한 칭찬 후 화제 전환. 학생 생각을 듣고 확인하지 않음."
+   },
+   {
+    "k": "C",
+    "t": "The teacher nods and says, 'Mm-hm,' while continuing to grade another student's paper.",
+    "ok": false,
+    "why": "비언어 신호가 '안 듣고 있음'을 전달 (말과 몸 불일치)."
+   },
+   {
+    "k": "D",
+    "t": "'The strongest reason should always come first, so move it to the beginning.'",
+    "ok": false,
+    "why": "이해하기 전에 판단·지시 + 'always' 절대 표현."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 15",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · gradual release + 형성평가 사용",
+  "stem": "A Grade 3 teacher models two-digit subtraction with regrouping and then leads guided practice. A quick whiteboard check shows that 6 of her 24 students are still regrouping incorrectly. Which next step BEST reflects gradual release of responsibility and the purpose of the check?",
+  "hint": "Day 15 '나→우리→너'. 아직 '우리' 단계가 필요한 학생은 누구일까요? 그리고 화이트보드 점검은 오늘 무엇을 위한 평가인가요?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'next step BEST'",
+   "증거 표시: 6/24 오류 = 일부 학생만 아직 guided 단계",
+   "지우기: 비계 조기 제거(A), 같은 방식 전체 반복(B), summative 앞당기기(D)",
+   "자료에 따라 소집단 guided practice(C) 선택"
+  ],
+  "clues": "'6 of her 24 students' · 'quick whiteboard check' (형성평가)",
+  "tip": "ETS는 형성평가 결과를 '반 전체 같은 조치'로 쓰는 보기를 오답으로 둔다. 정답은 자료에 맞춘 차별화.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Move the whole class to independent practice so that the six students can learn from their mistakes on their own.",
+    "ok": false,
+    "why": "지원(비계)을 너무 일찍 제거. 형성평가 결과를 무시."
+   },
+   {
+    "k": "B",
+    "t": "Reteach the entire lesson to the whole class the next day in exactly the same way.",
+    "ok": false,
+    "why": "18명은 이미 숙달, 같은 방식 반복은 자료를 쓰지 않은 조정."
+   },
+   {
+    "k": "C",
+    "t": "Have the other 18 students begin independent practice while the teacher works with the six students using base-ten blocks and more guided practice.",
+    "ok": true,
+    "why": "자료로 소집단 재교수 + 구체물 비계 = I do → we do → you do를 학생별로 조정."
+   },
+   {
+    "k": "D",
+    "t": "Give the six students the end-of-unit test now to document their difficulty.",
+    "ok": false,
+    "why": "형제 용어 함정: 도중에 summative를 앞당김. 기록만 하고 지원이 없음."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 11",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 관찰 가능한 목표 → 평가 연결",
+  "stem": "A Grade 9 health teacher writes the objective 'Students will understand food labels' and realizes she cannot tell how to assess it. Which revision BEST makes the objective measurable and points directly to a matching assessment?",
+  "hint": "Day 11 '범위·순서, 보이는 동사로!' 눈으로 확인할 수 있는 동사와 기준이 있는 보기는?",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어 표시: 'measurable… matching assessment'",
+   "보기마다 동사 표시: appreciate / identify·calculate / know / work to make",
+   "관찰 불가 동사(A, C)와 활동 서술(D) 지우기",
+   "조건·동사·기준이 모두 있는 B 선택"
+  ],
+  "clues": "'cannot tell how to assess it' (understand = 관찰 불가)",
+  "tip": "ETS는 목표 문항과 평가 문항을 이어서 낸다. 좋은 목표는 평가 방법이 저절로 보이는 목표.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Students will appreciate the importance of reading food labels.",
+    "ok": false,
+    "why": "appreciate = 관찰 불가 (정의적 표현)."
+   },
+   {
+    "k": "B",
+    "t": "Given a cereal box label, students will identify the serving size and calculate the calories in two servings with no errors.",
+    "ok": true,
+    "why": "조건(label) + 관찰 가능한 동사(identify, calculate) + 기준(no errors) → 평가가 바로 보임."
+   },
+   {
+    "k": "C",
+    "t": "Students will know the parts of a food label.",
+    "ok": false,
+    "why": "know = 관찰 불가 동사."
+   },
+   {
+    "k": "D",
+    "t": "Students will work in groups to make a poster about food labels.",
+    "ok": false,
+    "why": "학습 결과가 아니라 활동 서술. 기준 없음."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "출구 티켓 · III.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 평가 목적",
+  "stem": "An assessment given before instruction begins to find out what students already know and which skills they still need is called",
+  "hint": "진·형·총 중 '시작 전'은?",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "a formative assessment",
+    "ok": false,
+    "why": "수업 도중 조정용 (시점 다름)."
+   },
+   {
+    "k": "B",
+    "t": "a summative assessment",
+    "ok": false,
+    "why": "끝에서 숙달 판정."
+   },
+   {
+    "k": "C",
+    "t": "a diagnostic assessment",
+    "ok": true,
+    "why": "시작 전 + 강점·결손 파악 = diagnostic."
+   },
+   {
+    "k": "D",
+    "t": "a norm-referenced assessment",
+    "ok": false,
+    "why": "규준 집단과 비교하는 해석 방식 (Day 20 개념)."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "출구 티켓 · III.A",
+  "level": "Easy–Medium",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · formal vs informal, 목적 분류",
+  "stem": "Which statements about classroom assessment are accurate? <em>Select ALL that apply.<\/em>",
+  "hint": "진술마다 따로 참·거짓! '점수'와 '절대 표현'을 조심하세요.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Observing students during group work and noting what they say is an informal assessment.",
+    "ok": true,
+    "why": "관찰·메모 = informal."
+   },
+   {
+    "k": "B",
+    "t": "Any assessment that receives a grade is summative.",
+    "ok": false,
+    "why": "분류 기준은 목적 + 시점. 점수가 붙어도 formative일 수 있음."
+   },
+   {
+    "k": "C",
+    "t": "A formal assessment uses structured procedures, such as set directions and a scoring key.",
+    "ok": true,
+    "why": "formal = 정해진 절차·채점 기준."
+   },
+   {
+    "k": "D",
+    "t": "Informal assessments cannot be used to make instructional decisions.",
+    "ok": false,
+    "why": "관찰·질문은 형성적 결정의 핵심 근거 (절대 표현)."
+   },
+   {
+    "k": "E",
+    "t": "A quick question-and-answer check during a lesson can serve a formative purpose.",
+    "ok": true,
+    "why": "도중 + 조정 = formative."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "출구 티켓 · III.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · summative 예시",
+  "stem": "Which of the following is an example of a summative assessment?",
+  "hint": "'끝'과 '판정'이 함께 있는 보기를 찾으세요.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "A final project scored at the end of a unit to determine whether students met the unit standards",
+    "ok": true,
+    "why": "끝 + 숙달 판정 = summative."
+   },
+   {
+    "k": "B",
+    "t": "A thumbs-up, thumbs-down check during a lesson",
+    "ok": false,
+    "why": "도중 이해 확인 = formative."
+   },
+   {
+    "k": "C",
+    "t": "A pretest given before a unit begins",
+    "ok": false,
+    "why": "시작 전 = diagnostic."
+   },
+   {
+    "k": "D",
+    "t": "Exit tickets reviewed to plan the next day's lesson",
+    "ok": false,
+    "why": "결과로 다음 수업 조정 = formative."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "진단·형성·총괄을 나누는 기준은 무엇일까요?",
+  "hint": "도중 = 형성, 끝 = 총괄, 전 = 진단",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "목적 + 시점으로 가르기",
+  "explain": "진단은 수업 전, 형성은 수업 중 조정용, 총괄은 끝에서 판정이에요. 점수 유무는 기준이 아니에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "평가 목적과 시점",
+    "ok": true,
+    "why": "맞아요. 언제, 왜 쓰는지예요."
+   },
+   {
+    "k": "B",
+    "t": "점수를 매겼는지",
+    "ok": false,
+    "why": "채점해도 형성평가일 수 있어요."
+   },
+   {
+    "k": "C",
+    "t": "문항 수와 시험 시간",
+    "ok": false,
+    "why": "길이는 기준이 아니에요."
+   },
+   {
+    "k": "D",
+    "t": "종이로 푸는지 말로 하는지",
+    "ok": false,
+    "why": "형식은 기준이 아니에요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "형제 개념 구별",
+  "stem": "교실을 돌며 메모해 다음 수업에 쓰는 평가는?",
+  "hint": "관찰 = 비형식, 조정 = 형성",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "두 축을 따로 판단하기",
+  "explain": "형식/비형식과 진단/형성/총괄은 다른 축이에요. 관찰·메모는 비형식, 수업 조정에 쓰면 형성이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "형식 + 총괄",
+    "ok": false,
+    "why": "표준화 시험 같은 평가예요."
+   },
+   {
+    "k": "B",
+    "t": "비형식 + 형성",
+    "ok": true,
+    "why": "맞아요. 관찰·메모 + 수업 조정이에요."
+   },
+   {
+    "k": "C",
+    "t": "형식 + 진단",
+    "ok": false,
+    "why": "정해진 사전검사 같은 평가예요."
+   },
+   {
+    "k": "D",
+    "t": "비형식 + 총괄",
+    "ok": false,
+    "why": "끝에서 판정하는 평가가 아니에요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호·함정 분석",
+  "stem": "'reteach tomorrow'가 나오면 어떤 평가일까요?",
+  "hint": "고치려고 쓰면 formative",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "'It was graded' ≠ 반드시 총괄",
+  "explain": "reteach, adjust instruction은 formative 신호예요. 점수가 있어도 목적이 조정이면 형성이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "diagnostic(진단)",
+    "ok": false,
+    "why": "진단은 수업 시작 전에 해요."
+   },
+   {
+    "k": "B",
+    "t": "summative(총괄)",
+    "ok": false,
+    "why": "총괄은 끝에서 판정해요."
+   },
+   {
+    "k": "C",
+    "t": "formative(형성)",
+    "ok": true,
+    "why": "맞아요. 결과로 수업을 고쳐요."
+   },
+   {
+    "k": "D",
+    "t": "formal(형식)",
+    "ok": false,
+    "why": "형식은 지시문·채점 기준 신호예요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 12 — Four theories in planning</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 12 · 2026-11-21 (토)</div>
+    <h1>Planning with Four Theories, Thematic &amp; Interdisciplinary Units, and Instructional Partners</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">인지주의·사회학습·구성주의·행동주의를 수업 계획에 적용하기, 주제 단원 vs 교과 통합 단원, 협력 파트너의 역할</p>
+    <div class="chips">
+      <span class="chip strong">II. Instructional Process · 30%</span>
+      <span class="chip">II.A</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도: 활동 → 이론 판정</span>
+      <span class="chip">5362 연결: 주제 단원 = 어휘 반복 노출, ESL 교사와 공동 계획</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p>수업 계획의 활동마다 뒤에 이론이 있다: <mark>cognitivism</mark>(머릿속 정리: 스키마 활성화·청킹·개념도), <mark>social learning</mark>(보고 배우기: 모델링·또래 관찰·자기효능감), <mark>constructivism</mark>(만들며 배우기: 경험·문제 기반·탐구·ZPD·scaffolding), <mark>behaviorism</mark>(보상으로 다지기: 분명한 목표·작은 단계·즉각 피드백·강화). <mark>Thematic unit</mark> = 하나의 주제가 내용을 묶고, <mark>interdisciplinary unit</mark> = 여러 교과의 기준·기술을 통합한다. 계획은 특수교사·사서·영재 교사·IEP 팀·보조교사(paraeducator)와 함께 세운다.</p>
+      <p>Study Companion II.A 'Planning instruction': 네 이론의 계획 적용(cognitivism, social learning, constructivism, behaviorism), thematic and interdisciplinary units, instructional partners(special education teachers, librarians, gifted and talented teachers, IEP team members, paraeducators). 시험은 '이 활동은 어느 이론을 반영하나', '이 필요에는 어느 파트너가 BEST인가', '보조교사에게 맡겨도 되는 역할은'으로 묻는다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en"><mark>Cognitivism</mark> focuses on what happens inside the mind. Teachers activate <mark>schema</mark>, chunk new information, and use concept maps.</p><p class="ko">→ 인지주의 = 머릿속 정리 (스키마·청킹·개념도)</p></div>
+      <div class="pair"><p class="en"><mark>Social learning theory</mark> (Bandura) says students learn by watching others. Teachers <mark>model</mark> and think aloud.</p><p class="ko">→ 사회학습 = 보고 배우기 (모델링·생각 말하기)</p></div>
+      <div class="pair"><p class="en"><mark>Constructivism</mark> says students build knowledge through experience. Teachers plan inquiry, problem-based tasks, and <mark>scaffolding</mark> in the ZPD.</p><p class="ko">→ 구성주의 = 직접 해 보며 지식 짓기</p></div>
+      <div class="pair"><p class="en"><mark>Behaviorism</mark> focuses on observable behavior. Teachers set clear targets, use small steps, give immediate feedback, and reinforce progress.</p><p class="ko">→ 행동주의 = 작은 단계 + 즉각 피드백 + 강화</p></div>
+      <div class="pair"><p class="en">A <mark>thematic unit</mark> uses one big theme, such as 'Change,' to connect lessons.</p><p class="ko">→ 주제 단원 = 큰 주제 하나로 묶기</p></div>
+      <div class="pair"><p class="en">An <mark>interdisciplinary unit</mark> joins two or more subjects, such as science, math, and reading, around one topic or question.</p><p class="ko">→ 교과 통합 단원 = 여러 교과를 함께</p></div>
+      <div class="pair"><p class="en">Teachers plan with <mark>instructional partners</mark>: special education teachers, librarians, gifted and talented teachers, the IEP team, and paraeducators.</p><p class="ko">→ 혼자 말고 협력 파트너와 계획</p></div>
+      <div class="pair"><p class="en">A <mark>paraeducator</mark> supports students under the teacher's direction. The teacher and the IEP team make the plan.</p><p class="ko">→ 보조교사는 교사 지도 아래 지원, 계획·결정은 교사·IEP 팀</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>Cognitivism</td><td>정보 처리·스키마·기억 구조</td><td>중1 과학 '세포' 단원 첫날</td><td>아는 것 묻기(스키마 활성화) → 개념도로 연결 → 새 정보를 작은 덩어리로 제시</td></tr>
+          <tr><td>Social learning</td><td>관찰·모델링·대리 강화·자기효능감</td><td>3학년 쓰기, 학생들이 문단 쓰기를 어려워함</td><td>교사가 생각을 말하며 시범(think-aloud), 또래 모범 글 함께 보기</td></tr>
+          <tr><td>Constructivism</td><td>경험·탐구·문제 해결로 지식을 짓기, ZPD·scaffolding</td><td>고1 물리, 다리 모형 만들기 프로젝트</td><td>실제 문제 제시 + 모둠 설계·실험 + 단계별 비계를 점점 줄이기</td></tr>
+          <tr><td>Behaviorism</td><td>관찰 가능한 행동·강화·작은 단계</td><td>K 알파벳 소리 익히기</td><td>작은 단계 연습 + 즉각적 피드백 + 정답에 구체적 칭찬(강화)</td></tr>
+          <tr><td>Special education teacher</td><td>IEP 학생의 조정·수정·특수 지도 전문가</td><td>2학년 통합 학급, 읽기장애 학생이 있는 단원 계획</td><td>단원 시작 전 함께 계획(co-planning)해 IEP 조정을 활동마다 넣기</td></tr>
+          <tr><td>Librarian / media specialist</td><td>자료·조사 기술·정보 문해</td><td>중2 사회 조사 프로젝트</td><td>신뢰할 수 있는 자료 찾기·평가하기 수업과 수준별 자료 모음을 함께 준비</td></tr>
+          <tr><td>Gifted &amp; talented teacher</td><td>심화·압축(compacting)·확장 과제 전문가</td><td>4학년 수학, 사전 평가 만점 학생 3명</td><td>영재 교사와 심화 과제·교육과정 압축 계획 (같은 문제 더 주기 X)</td></tr>
+          <tr><td>Paraeducator</td><td>교사 지도·감독 아래 학생 지원</td><td>1학년 한국어 사용 EL·IEP 학생이 있는 반</td><td>교사가 계획한 활동을 소집단에서 반복·지원하고 관찰 기록을 교사에게 전달하도록 역할 안내</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">IEP 팀(특수교사, 일반교사, 부모, 학교 대표, 평가 결과 해석자, 필요하면 학생)은 IEP의 목표·서비스·조정·수정을 결정한다. 일반교사는 혼자 IEP 내용을 바꾸지 않고, 보조교사에게 계획·평가·IEP 변경을 맡기지 않는다. 네 이론은 서로 배타적이지 않아서 한 단원에 모두 섞일 수 있다. 시험은 '이 활동 하나가 가장 잘 보여 주는 이론'을 묻는다.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: Thematic unit vs Interdisciplinary unit</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Thematic unit</th><th>Interdisciplinary unit</th><th>시험 단서</th></tr></thead>
+        <tbody>
+          <tr><td>묶는 원리</td><td>큰 주제·개념 하나 (예: 'Change', 'Courage')</td><td>두 개 이상 교과의 기준·기술을 통합</td><td>'organized around a theme' vs 'integrates standards from science, math, and ELA'</td></tr>
+          <tr><td>교과 수</td><td>한 교과 안에서도 가능 (예: 문학 단원 '용기')</td><td>반드시 두 교과 이상</td><td>교과 이름이 여러 개 나오면 interdisciplinary</td></tr>
+          <tr><td>관계</td><td>많은 주제 단원은 여러 교과를 함께 쓰기도 함 (겹침)</td><td>보통 하나의 주제·질문을 중심으로 함</td><td>둘이 겹칠 수 있으니 지문이 강조하는 특징으로 판정</td></tr>
+          <tr><td>장점</td><td>의미 있는 연결, 어휘 반복 노출 (EL에게 유리)</td><td>실제 세계처럼 여러 교과 지식을 함께 적용, 전이</td><td>'real-world', 'connections across subjects'</td></tr>
+          <tr><td>계획 함정</td><td>주제만 귀엽고 기준·목표가 빠짐</td><td>교과 하나의 기준이 사라짐, 활동만 나열</td><td>정답 = 각 교과 기준·목표·평가가 살아 있는 계획</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>네 이론 = 머릿속·보고·만들며·보상!</b><span><b>머릿속</b> = cognitivism(스키마·청킹·개념도) · <b>보고</b> = social learning(모델링·think-aloud·또래 관찰) · <b>만들며</b> = constructivism(경험·탐구·문제 기반·ZPD·scaffolding) · <b>보상</b> = behaviorism(작은 단계·즉각 피드백·강화).</span></div>
+      <div class="mn"><b>활동 → 이론 판정 열쇠말</b><span>'what you already know, concept map, chunk' → 머릿속 / 'watch, model, think aloud' → 보고 / 'investigate, design, solve a real problem' → 만들며 / 'points, immediate feedback, small steps, reward' → 보상.</span></div>
+      <div class="mn"><b>Thematic = 테마 하나, Inter = 교과 사이</b><span><b>Theme</b>atic = 테마(주제) 하나가 끈. <b>Inter</b>disciplinary = inter(사이) + discipline(교과) = '교과와 교과 사이를 잇는 다리'. 교과 이름이 둘 이상이면 inter.</span></div>
+      <div class="mn"><b>파트너 5명 = 특·사·영·아·보</b><span><b>특</b>수교사(조정·특수 지도) · <b>사</b>서(자료·조사 기술) · <b>영</b>재 교사(심화·압축) · <b>아</b>이이피 팀(IEP 목표·서비스·조정 결정) · <b>보</b>조교사(paraeducator, 교사 지도 아래 지원). '특사로 영재 아이를 보낸다'.</span></div>
+      <div class="mn"><b>보조교사는 '도와'는 OK, '정해'는 NO</b><span>Paraeducator: 소집단 반복·조정 제공·관찰 기록 = OK. 수업 설계·성적 결정·IEP 변경·학생을 하루 종일 교실 밖으로 = NO (교사·IEP 팀의 일, LRE 위반 위험).</span></div>
+      <div class="mn"><b>Scaffolding은 '만들며' 칸</b><span>ZPD·scaffolding = Vygotsky = constructivism(사회적 구성주의). Social learning(Bandura, 보고 배우기)으로 옮기면 함정.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>머릿속·보고·만들며·보상!</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (II.A)</td><td>네 이론의 계획 적용(cognitivism: schema·information processing·mapping / social learning: modeling·reciprocal determinism·vicarious learning / constructivism: experience·PBL·ZPD·scaffolding·inquiry / behaviorism: conditioning·rewards·reinforcement·punishment), thematic and interdisciplinary units, instructional partners가 명시됨.</td><td><span class="verdict-chip ok">맞음</span></td><td>활동 하나 → 이론 하나, 필요 하나 → 파트너 하나로 짝짓는 연습.</td></tr>
+          <tr><td>CliffsTestPrep PLT 교재 오류 (§4.3)</td><td>Scaffolding을 'social learning theory'로 채점.</td><td><span class="verdict-chip no">교정</span></td><td>Scaffolding·ZPD = Vygotsky(사회문화 이론, 구성주의 칸). Social learning = Bandura(모델링, 대리 학습).</td></tr>
+          <tr><td>REA PLT 교재 오류 (§4.2)</td><td>Scaffolding을 ZPD와 함께 Bruner로 채점, 견학을 anchored instruction으로 채점.</td><td><span class="verdict-chip no">교정</span></td><td>지문에 ZPD가 있으면 Vygotsky. 견학은 experiential(경험) 활동.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'thematic unit과 interdisciplinary unit은 같은 말', '보조교사가 IEP 학생의 수업을 설계하고 평가해도 된다'.</td><td><span class="verdict-chip no">교정</span></td><td>두 단원은 겹칠 수 있지만 기준이 다름(주제 하나 vs 여러 교과 통합). 보조교사는 교사 지도·감독 아래 지원.</td></tr>
+          <tr><td>꼭 볼 것 · Day 23 연결</td><td>IEP 팀 구성(특수교사, 일반교사, 부모, 학교 대표, 평가 해석자, 필요하면 학생)과 상담교사·SLP·OT/PT의 역할.</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>IEP 내용 변경 = 팀 결정. 일반교사 혼자 X, 보조교사 X.</td></tr>
+          <tr><td>ETS discussion question 관점</td><td>한 단원 계획에 네 이론을 어떻게 녹이는지, 어떤 파트너와 무엇을 함께 계획하는지 설명할 수 있어야 함.</td><td><span class="verdict-chip add">보충</span></td><td>정답 = 목표에 맞는 이론 선택 + 구체적 협력 행동(co-planning, 자료 준비, 심화 과제).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>begins by asking what students already know and builds a concept map → cognitivism (스키마 활성화·mapping)</li>
+      <li>the teacher thinks aloud while solving a problem, then students try → social learning (modeling)</li>
+      <li>students design and test their own solution to a real problem with support that fades → constructivism (PBL·scaffolding)</li>
+      <li>earns a point immediately for each correct response → behaviorism (reinforcement)</li>
+      <li>a unit that addresses science, math, and ELA standards through one local issue → interdisciplinary unit</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>already know, prior knowledge, concept map, chunk</td><td>cognitivism</td></tr>
+          <tr><td>model, demonstrate, think aloud, observe a peer</td><td>social learning</td></tr>
+          <tr><td>investigate, inquiry, real problem, design, ZPD, scaffold</td><td>constructivism</td></tr>
+          <tr><td>reward, points, immediate feedback, small steps, reinforce</td><td>behaviorism</td></tr>
+          <tr><td>theme, big idea vs across subjects, integrates</td><td>thematic vs interdisciplinary</td></tr>
+          <tr><td>locate and evaluate sources, research skills</td><td>librarian / media specialist</td></tr>
+          <tr><td>already mastered, extension, compacting</td><td>gifted and talented teacher</td></tr>
+          <tr><td>IEP goals, services, change the plan</td><td>special education teacher + IEP team (보조교사 X)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>Scaffolding·ZPD를 social learning(Bandura)이나 behaviorism 칸에 넣기 (이론가 혼동)</li>
+      <li>모델링(think-aloud)을 constructivism으로, 개념도를 behaviorism으로 바꾸는 형제 이론 맞바꾸기</li>
+      <li>보조교사에게 수업 설계·평가·IEP 변경을 맡기기 (역할 혼동)</li>
+      <li>IEP 학생을 하루 종일 교실 밖에서 지도 (LRE 위반 + 교사 편의)</li>
+      <li>영재 학생에게 IEP 팀·특수교사를 연결 (IDEA 장애 범주 아님) 또는 '같은 문제 더'</li>
+      <li>주제 단원·통합 단원에서 교과 기준이 빠진 '재미있는 활동 나열'</li>
+      <li>'thematic = 항상 여러 교과'처럼 겹치는 개념을 단정하는 극단 진술</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 활동의 핵심 특징(스키마 연결, 모델링, 탐구·비계, 즉각 강화)을 이론 하나에 정확히 짝짓고, 학생의 필요(IEP, 심화, 조사 기술)에 맞는 전문 파트너와 단원 시작 전에 함께 계획하며, 보조교사는 교사가 계획한 범위 안에서 쓰는 모양이다.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 'Which theorist is associated with…', 'An interdisciplinary unit is…' 같은 회상 → ETS는 단원 계획 발췌를 주고 '활동과 이론의 짝이 맞는 진술을 모두 고르기', '이 계획에서 보조교사의 역할로 가장 적절한 것', '이 필요에 BEST 파트너'로 바꿔 묻는다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 확인: Select ALL / BEST / MOST appropriate / 'which theory MOST' 표시</li>
+      <li>활동마다 동사 표시: activate·map(머릿속) / model·think aloud(보고) / investigate·design(만들며) / reward·feedback(보상)</li>
+      <li>진술 하나씩 따로 참·거짓 판정 (여러 개 고르기)</li>
+      <li>파트너 문항: 필요(IEP·심화·자료)를 먼저 적고 그 전문가 고르기, 보조교사에게 결정권 주는 보기 지우기</li>
+      <li>기준·목표가 살아 있고 협력적인 보기 선택</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 11 핵심 다시 보기 (Planning &amp; objectives)</summary>
+      <ul>
+        <li>Backward design = 목·평·활: 기준·목표 → 평가 → 활동. Scope = 범위(망원경 시야), sequence = 순서(줄 세우기).</li>
+        <li>좋은 목표 = ABCD '누·뭘·조·얼' (Audience · Behavior · Condition · Degree), 관찰·측정 가능한 동사.</li>
+        <li>이·알·감(understand · know · appreciate)은 안 보이는 동사 → 약점 후보.</li>
+        <li>세 영역 = 머·가·손(cognitive · affective · psychomotor) / enrichment(깊고 넓게) vs remediation(다른 방법으로 다시).</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 11 · Day 9 · Day 5). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Four theories in planning 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/22</span><span class="plus">일</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/24</span><span class="plus">화</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">11/28</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/5</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/21</span><span class="plus">월</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 11</span><span>Planning &amp; objectives → 기준 → 목표 → 평가 → 활동, scope = 범위 / sequence = 순서, ABCD, cognitive·affective·psychomotor → 범위·순서, 보이는 동사로!</span></div>
+      <div class="sp"><span class="when">Day 9</span><span>특수교육법 → IDEA(IEP, FAPE, LRE) vs 504 vs ADA, accommodation vs modification → IDEA = IEP·특수교육, 504 = 접근 조정, ADA = 사회 전체 / 조정은 길, 수정은 목적지</span></div>
+      <div class="sp"><span class="when">Day 5</span><span>Erikson &amp; Kohlberg → 초등 = Industry vs. Inferiority, 청소년 = Identity vs. Role Confusion / Kohlberg 추론 3수준 → 초딩은 잘해! 청소년은 누구? / 나 → 우리 → 원칙!</span></div>
+      <div class="sp"><span class="when">오늘 Day 12</span><span>Four theories in planning → cognitivism(스키마·청킹·개념도) · social learning(모델링) · constructivism(탐구·ZPD·scaffolding) · behaviorism(작은 단계·즉각 피드백·강화), thematic vs interdisciplinary, 파트너 5 → 머릿속·보고·만들며·보상!</span></div>
+      <div class="sp"><span class="when">5362 연결</span><span>주제 단원은 같은 어휘를 여러 활동에서 반복 노출 → EL에게 유리. ESL 교사와 content objective + language objective를 함께 계획.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>활동의 동사로 이론을 고르고(머릿속·보고·만들며·보상), 필요에 맞는 파트너와 함께 계획하되 IEP 변경은 팀이, 보조교사는 교사 지도 아래 지원한다</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 13 · Instructional models</div>
+      <p>direct, indirect, independent, experiential/virtual, interactive 다섯 수업 모델을 목표에 맞춰 고르기</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "여러 개 고르기 · II.A",
+  "level": "Medium",
+  "type": "all",
+  "time": 72,
+  "src": "단원 계획 지문 + 활동↔이론 진술 판정",
+  "stem": "Which of the following statements correctly match an activity to the learning theory it MOST directly reflects? <em>Select ALL that apply.<\/em>",
+  "hint": "활동마다 동사에 표시하세요: 'already know·concept map', 'thinks aloud', 'investigate·gradually removes', 'right away·earn a point'. 머릿속·보고·만들며·보상!",
+  "pattern": "REA 로마숫자형 → 여러 개 고르기",
+  "stimulus": "<p><b>Unit plan excerpt: 'Our River,' Grade 7 (science, math, and ELA)<\/b><\/p><ul><li><b>Activity 1:<\/b> Students list what they already know about the local river, and the class builds a concept map that links new vocabulary to those ideas.<\/li><li><b>Activity 2:<\/b> The teacher thinks aloud while reading a stream-flow graph, then students try a similar graph with a partner.<\/li><li><b>Activity 3:<\/b> Teams investigate why the river floods each spring by collecting data and proposing a solution, with guiding questions that the teacher gradually removes.<\/li><li><b>Activity 4:<\/b> Students take short daily vocabulary quizzes, get their results right away, and earn a point toward a class goal for each correct answer.<\/li><\/ul>",
+  "steps": [
+   "질문어 표시: 'Select ALL', 'MOST directly reflects' → 진술마다 따로 판정",
+   "활동별 열쇠말 표시: 1 = 스키마·개념도, 2 = think-aloud 시범, 3 = 탐구 + 비계 줄이기, 4 = 즉각 결과 + 점수",
+   "열쇠말 → 이론: 1 인지주의, 2 사회학습, 3 구성주의, 4 행동주의",
+   "진술 대조: A ✓, B ✓, C ✗(3은 구성주의), D ✗(4는 행동주의), E ✓",
+   "A, B, E 선택"
+  ],
+  "clues": "'what they already know… concept map' · 'thinks aloud… then students try' · 'investigate… gradually removes' · 'get their results right away… earn a point'",
+  "tip": "ETS 여러 개 고르기는 같은 활동에 두 이론을 붙여(C vs E) 하나만 맞게 만든다. 진술마다 따로 판정.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Activity 1 reflects cognitivism.",
+    "ok": true,
+    "why": "아는 것 끌어내기 + 개념도 = 스키마 활성화·mapping = 인지주의."
+   },
+   {
+    "k": "B",
+    "t": "Activity 2 reflects social learning theory.",
+    "ok": true,
+    "why": "교사의 think-aloud 시범 → 학생 시도 = modeling = Bandura 사회학습."
+   },
+   {
+    "k": "C",
+    "t": "Activity 3 reflects behaviorism.",
+    "ok": false,
+    "why": "실제 문제 탐구 + 점점 줄이는 비계 = constructivism. 형제 이론 맞바꾸기."
+   },
+   {
+    "k": "D",
+    "t": "Activity 4 reflects constructivism.",
+    "ok": false,
+    "why": "즉각 결과 + 정답마다 점수 = reinforcement = behaviorism."
+   },
+   {
+    "k": "E",
+    "t": "Activity 3 reflects constructivism.",
+    "ok": true,
+    "why": "investigate·propose a solution(문제 기반·탐구) + gradually removes(scaffolding) = 구성주의."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · II.A",
+  "level": "Medium–Hard",
+  "type": "single",
+  "time": 72,
+  "src": "짧은 지문 + BEST 계획 · 보조교사의 역할",
+  "stem": "Which plan for the paraeducator's role during the unit is MOST appropriate?",
+  "hint": "보조교사는 '도와'는 OK, '정해'는 NO! 계획·평가·IEP 변경을 보조교사가 정하는 보기를 지우세요.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "stimulus": "<p><b>Planning note, Grade 1 thematic unit 'Seeds and Growing' (Ms. Kang)<\/b><\/p><ul><li>Jun, a Korean-speaking student with an IEP for a speech or language impairment, is in my class all day.<\/li><li>His IEP lists picture supports, directions repeated in short steps, and extra practice with new vocabulary.<\/li><li>A paraeducator is assigned to my room for 45 minutes each morning.<\/li><\/ul>",
+  "steps": [
+   "질문어 표시: 'paraeducator's role', 'MOST appropriate'",
+   "지문 표시: IEP 조정 3개(그림, 짧은 지시, 어휘 연습), 하루 종일 일반 학급, 보조교사 45분",
+   "보기마다 '누가 결정하나' 확인: A 평가·성적(교사 일), D 조정 중단(IEP 팀 일)",
+   "LRE 위반·교사 편의(C) 지우기",
+   "교사 계획 안에서 IEP 조정대로 지원 + 기록하는 B 선택"
+  ],
+  "clues": "'IEP lists picture supports, directions repeated in short steps, and extra practice with new vocabulary' · 'is in my class all day' · '45 minutes each morning'",
+  "tip": "ETS 보조교사 문항의 정답은 '교사가 계획한 것을 교사 감독 아래 지원'이다. 설계·평가·IEP 변경은 늘 오답.",
+  "options": [
+   {
+    "k": "A",
+    "t": "The paraeducator writes Jun's unit assessments and decides his grades, since the paraeducator works with him most closely.",
+    "ok": false,
+    "why": "평가 설계·성적 결정 = 교사의 책임. 보조교사 역할 혼동."
+   },
+   {
+    "k": "B",
+    "t": "The paraeducator reviews the unit vocabulary with Jun and a small group using the teacher's picture cards, repeats directions in short steps, and records notes for the teacher to review.",
+    "ok": true,
+    "why": "교사가 계획한 활동을 IEP 조정(그림·짧은 지시·어휘 연습)대로 지원 + 관찰 기록 전달 = 적절한 보조교사 역할."
+   },
+   {
+    "k": "C",
+    "t": "The paraeducator takes Jun to a separate room for the whole unit so the rest of the class is not slowed down.",
+    "ok": false,
+    "why": "IEP에 없는 분리 = LRE 위반 + 교사 편의."
+   },
+   {
+    "k": "D",
+    "t": "The paraeducator decides to stop the picture supports once Jun seems to understand the routine.",
+    "ok": false,
+    "why": "IEP 조정 변경은 IEP 팀 결정. 형제 역할 혼동(보조교사 ↔ IEP 팀)."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 11",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 목표 영역 + 관찰 가능성",
+  "stem": "A sixth-grade teacher is planning an interdisciplinary unit on school recycling. Which objective is in the affective domain AND is stated in observable terms?",
+  "hint": "Day 11 머·가·손 + 이·알·감! 두 조건(가슴 영역 + 보이는 동사)을 모두 만족하는 것은?",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어 표시: 'affective domain AND observable' → 조건 두 개",
+   "영역 분류: A 가슴, B 머리, C 가슴, D 손",
+   "가슴 영역 A, C 중 관찰 가능성 확인: appreciate(A) = 안 보임, choose to volunteer + record two(C) = 보임",
+   "C 선택"
+  ],
+  "clues": "'affective domain AND… observable' · 'choose to volunteer… record at least two'",
+  "tip": "ETS는 조건이 두 개인 문항에서 조건 하나만 맞는 보기를 둘 이상 넣는다. 두 조건을 따로 체크.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Students will appreciate the importance of recycling.",
+    "ok": false,
+    "why": "정의적이지만 appreciate = 이·알·감, 관찰 불가."
+   },
+   {
+    "k": "B",
+    "t": "Given cafeteria waste data, students will calculate the percentage of waste that was recycled.",
+    "ok": false,
+    "why": "관찰 가능하지만 cognitive(계산) 영역."
+   },
+   {
+    "k": "C",
+    "t": "Students will choose to volunteer for the class recycling team and record at least two contributions in the team log during the unit.",
+    "ok": true,
+    "why": "자발적 참여·가치 행동 = affective, 'record at least two' = 관찰·측정 가능."
+   },
+   {
+    "k": "D",
+    "t": "Students will cut and fold cardboard to build a recycling bin by following a diagram.",
+    "ok": false,
+    "why": "손 기술 = psychomotor 영역."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 9",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · modification은 누가 정하나",
+  "stem": "While planning an interdisciplinary unit, an eighth-grade teacher thinks a student with an IEP would do better with shorter, simplified reading assignments and fewer questions on the unit test. These changes are not in the student's IEP. What should the teacher do?",
+  "hint": "Day 9 '조정은 길, 수정은 목적지'. 문항 수·내용을 줄이는 건 어느 쪽이고, 누가 정하나요?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "증거 표시: 'shorter, simplified… fewer questions' = 기대 변경 = modification, 'not in the student's IEP'",
+   "원칙: IEP 내용 변경은 IEP 팀",
+   "혼자 결정(A), 보조교사 결정(B), 조정 생략(C) 지우기",
+   "특수교사 협력 + IEP 팀 요청 D 선택"
+  ],
+  "clues": "'shorter, simplified… fewer questions' · 'not in the student's IEP'",
+  "tip": "ETS 특수교육 문항의 정답 주어는 '팀'이다. 교사 혼자·보조교사 혼자가 결정하면 오답.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Make the changes on her own, because the general education teacher knows the unit best.",
+    "ok": false,
+    "why": "기대 내용을 줄이는 modification을 교사 혼자 결정 (IEP 팀 배제)."
+   },
+   {
+    "k": "B",
+    "t": "Ask the paraeducator to decide which questions to remove.",
+    "ok": false,
+    "why": "보조교사에게 결정권 = 역할 혼동 (오늘 Day 12 형제 함정)."
+   },
+   {
+    "k": "C",
+    "t": "Give the student the same assignments with no supports so that grading stays fair for everyone.",
+    "ok": false,
+    "why": "IEP에 있는 조정까지 생략 = 계획 위반 + '공평' 포장."
+   },
+   {
+    "k": "D",
+    "t": "Share her observations with the special education teacher and, if a modification may be needed, bring the request to the IEP team.",
+    "ok": true,
+    "why": "modification은 IEP 팀이 결정. 특수교사와 협력 + 증거 공유 = 정답 모양."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 5",
+  "level": "Easy–Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면→수준 · Kohlberg 도덕 추론",
+  "stem": "During a fourth-grade thematic unit on 'Rules and Communities,' the teacher asks why people follow class rules. Mia answers, 'So the teacher and my friends will think I'm a good kid.' Mia's reasoning BEST fits which of Kohlberg's levels?",
+  "hint": "Day 5 '나 → 우리 → 원칙!' '좋은 아이로 봐 줬으면'은 나·우리·원칙 중 어디?",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "질문어 표시: 'Kohlberg's levels' → 이유 문장으로 판정",
+   "이유 표시: 'think I'm a good kid' = 남의 인정",
+   "인정·법과 질서 = conventional",
+   "벌 피하기(B), 원칙(C), 다른 이론가(D) 지우고 A 선택"
+  ],
+  "clues": "'So the teacher and my friends will think I'm a good kid'",
+  "tip": "ETS는 나이(4학년)로 유혹하지만 Kohlberg는 나이가 아니라 이유 문장으로 판정한다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Conventional",
+    "ok": true,
+    "why": "남의 인정·'착한 아이' = conventional (Stage 3)."
+   },
+   {
+    "k": "B",
+    "t": "Preconventional",
+    "ok": false,
+    "why": "벌 피하기·내 이득이 이유일 때. 미아의 이유는 인정받기."
+   },
+   {
+    "k": "C",
+    "t": "Postconventional",
+    "ok": false,
+    "why": "사회 계약·보편 원리. 여기는 원칙이 아님."
+   },
+   {
+    "k": "D",
+    "t": "Industry vs. inferiority",
+    "ok": false,
+    "why": "Erikson의 심리사회 단계 (다른 이론가)."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "출구 티켓 · II.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · interdisciplinary 정의",
+  "stem": "Which feature BEST defines an interdisciplinary unit?",
+  "hint": "inter = 사이, discipline = 교과!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "It is organized around one theme within a single subject.",
+    "ok": false,
+    "why": "한 교과 안의 주제 단원 = thematic (형제 개념)."
+   },
+   {
+    "k": "B",
+    "t": "It lists the order in which skills are taught across a school year.",
+    "ok": false,
+    "why": "1년 동안 기술을 가르치는 순서 = scope and sequence (Day 11)."
+   },
+   {
+    "k": "C",
+    "t": "It integrates content and skills from two or more subject areas.",
+    "ok": true,
+    "why": "여러 교과 통합 = interdisciplinary."
+   },
+   {
+    "k": "D",
+    "t": "It is taught only by a team of teachers from different departments.",
+    "ok": false,
+    "why": "'only' 극단. 교사 한 명도 통합 단원을 가르칠 수 있음."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "출구 티켓 · II.A",
+  "level": "Easy",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · 파트너 역할",
+  "stem": "Which of the following are appropriate ways for a classroom teacher to work with instructional partners? <em>Select ALL that apply.<\/em>",
+  "hint": "특·사·영·아·보! '도와'는 OK, '정해'는 팀의 일.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Ask the school librarian to help gather texts at several reading levels and teach research skills.",
+    "ok": true,
+    "why": "사서 = 자료·조사 기술."
+   },
+   {
+    "k": "B",
+    "t": "Ask the paraeducator to write the IEP goals for a student.",
+    "ok": false,
+    "why": "IEP 목표는 IEP 팀이 정함. 보조교사 역할 아님."
+   },
+   {
+    "k": "C",
+    "t": "Co-plan accommodations for a unit with the special education teacher.",
+    "ok": true,
+    "why": "특수교사와 co-planning = 정답 모양."
+   },
+   {
+    "k": "D",
+    "t": "Ask the gifted and talented teacher for extension tasks for students who have already mastered the content.",
+    "ok": true,
+    "why": "영재 교사 = 심화·확장."
+   },
+   {
+    "k": "E",
+    "t": "Remove a support listed in a student's IEP without consulting anyone because the student seems fine.",
+    "ok": false,
+    "why": "IEP 변경은 팀 결정. 혼자 결정 X."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "출구 티켓 · II.A",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 행동주의 계획",
+  "stem": "Which planning choice is MOST consistent with behaviorism?",
+  "hint": "머릿속·보고·만들며·보상! 행동주의는 '보상' 칸.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Breaking a skill into small steps and giving immediate feedback and praise for each correct response",
+    "ok": true,
+    "why": "작은 단계 + 즉각 피드백 + 강화 = 행동주의."
+   },
+   {
+    "k": "B",
+    "t": "Having students build a concept map that connects new terms to prior knowledge",
+    "ok": false,
+    "why": "스키마·mapping = cognitivism."
+   },
+   {
+    "k": "C",
+    "t": "Having students watch a peer model the steps before trying them",
+    "ok": false,
+    "why": "관찰·모델링 = social learning."
+   },
+   {
+    "k": "D",
+    "t": "Having students investigate an open-ended question through hands-on inquiry",
+    "ok": false,
+    "why": "탐구·경험 = constructivism."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "개념도·청킹·스키마 활성화는 어느 이론?",
+  "hint": "머릿속 정리 = 인지주의",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "열쇠말 하나로 이론 하나에 짝짓기",
+  "explain": "수업 활동 뒤에는 이론이 있어요. 머릿속=인지, 보고=사회학습, 만들며=구성, 보상=행동이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "행동주의",
+    "ok": false,
+    "why": "행동주의는 보상·강화예요."
+   },
+   {
+    "k": "B",
+    "t": "사회학습",
+    "ok": false,
+    "why": "사회학습은 모델 관찰이에요."
+   },
+   {
+    "k": "C",
+    "t": "인지주의(cognitivism)",
+    "ok": true,
+    "why": "맞아요. 머릿속 정리 도구예요."
+   },
+   {
+    "k": "D",
+    "t": "구성주의",
+    "ok": false,
+    "why": "구성주의는 탐구·경험이에요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "헷갈리는 쌍 구별",
+  "stem": "ZPD와 비계(scaffolding)는 어느 이론?",
+  "hint": "ZPD·비계 = Vygotsky",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "이론가 맞바꾸기가 ETS 단골 함정",
+  "explain": "비고츠키의 ZPD와 비계는 구성주의 도구예요. Bandura는 모델링(보고 배우기)이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "구성주의(Vygotsky)",
+    "ok": true,
+    "why": "맞아요. 함께 한 칸 올라가요."
+   },
+   {
+    "k": "B",
+    "t": "행동주의",
+    "ok": false,
+    "why": "행동주의는 강화 중심이에요."
+   },
+   {
+    "k": "C",
+    "t": "인지주의",
+    "ok": false,
+    "why": "인지주의는 정보 처리예요."
+   },
+   {
+    "k": "D",
+    "t": "사회학습(Bandura)",
+    "ok": false,
+    "why": "Bandura는 모델링·자기효능감이에요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호어·함정 판별",
+  "stem": "'modeling, vicarious learning'이 나오면?",
+  "hint": "보고 배운다 = Bandura",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "Bandura 신호어에 Vygotsky 보기를 섞어요",
+  "explain": "사회학습 이론의 신호어: 모델링, 대리 학습(vicarious), 상호 결정론(reciprocal determinism: 사람·행동·환경).",
+  "options": [
+   {
+    "k": "A",
+    "t": "행동주의",
+    "ok": false,
+    "why": "행동주의는 보상·강화예요."
+   },
+   {
+    "k": "B",
+    "t": "사회학습 (Bandura)",
+    "ok": true,
+    "why": "맞아요. 보고 배우기예요."
+   },
+   {
+    "k": "C",
+    "t": "인지주의",
+    "ok": false,
+    "why": "인지주의는 스키마·정보처리예요."
+   },
+   {
+    "k": "D",
+    "t": "구성주의 (Vygotsky)",
+    "ok": false,
+    "why": "구성주의는 경험·ZPD예요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

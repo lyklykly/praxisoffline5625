@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 24 — Law I</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 24 · 2026-12-03 (목)</div>
+    <h1>Law I: FERPA, Title IX, Equal Access Act, Lau, Plyler, Brown</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">학교법 6개를 한 줄씩: 기록 프라이버시, 성차별 금지, 동아리 동등 대우, EL 언어 지원, 체류 신분 무관 등록, 인종 분리 위헌</p>
+    <div class="chips">
+      <span class="chip strong">IV. Professional Development, Leadership, and Community · 19%</span>
+      <span class="chip">IV.B</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 법 빈출: 이름보다 '학교가 해야 할 행동'</span>
+      <span class="chip">5362 연결: Lau (EL 언어 지원) · Plyler (체류 신분 무관 등록)</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p><mark>FERPA</mark> = 교육 기록 프라이버시 (부모 열람·정정 요청, 공개 전 동의, 18세에 학생에게 권리 이전), <mark>Title IX</mark> = 연방 지원 교육에서 성차별 금지 (성희롱·운동 포함), <mark>Equal Access Act</mark> (1984) = 비교과 동아리를 허용한 공립 중등학교는 종교·정치·철학 동아리도 동등하게, <mark>Lau v. Nichols</mark> (1974) = 같은 교과서·교사 ≠ 평등 (EL 언어 지원 필요, 방법은 지정 안 함), <mark>Plyler v. Doe</mark> (1982) = 체류 신분과 무관하게 K-12 무상 공교육, <mark>Brown v. Board</mark> (1954) = 공립학교 인종 분리 위헌.</p>
+      <p>Study Companion IV.B 'law and court decisions'(equal access, privacy/confidentiality 등). 시험은 법 이름 회상보다 '이 상황에서 학교·교사가 해야 할 행동', '어떤 행동이 법에 맞는가'로 묻는다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en"><mark>FERPA</mark> protects the privacy of student <mark>education records</mark>.</p><p class="ko">→ FERPA = 학생 교육 기록 프라이버시</p></div>
+      <div class="pair"><p class="en">Parents may review the records. Usually the school needs <mark>written consent</mark> before it shares them with outsiders. At age 18, the rights move to the student.</p><p class="ko">→ 부모 열람권, 외부 공개 전 서면 동의, 18세가 되면 학생에게</p></div>
+      <div class="pair"><p class="en"><mark>Title IX</mark> says no one can be treated unfairly because of sex in a school that gets federal money. This includes <mark>sexual harassment</mark> and sports.</p><p class="ko">→ Title IX = 성차별 금지 (성희롱·운동 포함)</p></div>
+      <div class="pair"><p class="en">Under the <mark>Equal Access Act</mark>, if a public secondary school lets one non-curriculum club meet, it must let religious and political student clubs meet on the same terms.</p><p class="ko">→ 동아리 하나 열면 종교·정치 동아리도 같은 조건으로</p></div>
+      <div class="pair"><p class="en"><mark>Lau v. Nichols</mark>: the same books and teachers are not equal if a student cannot understand English. Schools must help ELs, but the Court did not choose one method.</p><p class="ko">→ 같은 책 ≠ 평등, 언어 지원 필요 (방법은 학교가 선택)</p></div>
+      <div class="pair"><p class="en"><mark>Plyler v. Doe</mark>: a state cannot deny free public K-12 education to children because of their <mark>immigration status</mark>.</p><p class="ko">→ 체류 신분과 무관하게 무상 공교육</p></div>
+      <div class="pair"><p class="en"><mark>Brown v. Board of Education</mark>: separating public school students by race is unconstitutional. Separate schools are not equal.</p><p class="ko">→ 인종 분리 = 위헌, 분리는 본질적으로 불평등</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>FERPA (1974)</td><td>교육 기록 프라이버시: 부모 열람·정정 요청, 외부 공개 전 서면 동의 (예외: 정당한 교육적 이익이 있는 학교 직원, 전학 학교 등)</td><td>3학년 학부모 자원봉사자가 'IEP 있는 아이가 누구냐'고 물음</td><td>알려 주지 않음. 그 학생을 가르치는 교직원에게만 필요한 범위에서 공유</td></tr>
+          <tr><td>FERPA: 권리 이전·양쪽 부모</td><td>18세(또는 대학 진학) 학생에게 권리 이전. 양육권 없는 부모도 법원 명령 등이 제한하지 않으면 열람 가능</td><td>고2 학생의 비양육 부모가 출결 기록 열람을 요청</td><td>법원 명령 등 제한 서류가 없는지 학교 절차로 확인 후 열람 허용</td></tr>
+          <tr><td>Title IX (1972)</td><td>연방 지원 교육 프로그램에서 성차별 금지: 성희롱, 운동, 임신·양육 학생 포함. 학교마다 Title IX coordinator</td><td>중2 여학생이 복도에서 반복되는 성적 발언을 털어놓음</td><td>가볍게 넘기지 않고 학교 절차대로 즉시 관리자·Title IX coordinator에게 보고</td></tr>
+          <tr><td>Equal Access Act (1984)</td><td>비교과 학생 동아리를 하나라도 허용한 공립 중등학교(limited open forum)는 종교·정치·철학 내용 때문에 차별 금지. 학생 주도·자발 참여</td><td>고1 학생들이 체스 동아리처럼 방과 후 성경 공부 모임을 신청</td><td>같은 조건으로 허용, 교사는 감독만 (종교 모임에는 참여·지도 X)</td></tr>
+          <tr><td>Lau v. Nichols (1974)</td><td>Title VI(출신국 차별 금지) 근거. 영어를 모르는 학생에게 같은 교과서·교사·교육과정 = 평등 아님. 방법(ESL, 이중언어 등)은 지정 안 함</td><td>중1 신규 입국 EL이 지원 없이 일반 교과서만 받음</td><td>ESL 교사와 협력해 언어 지원 + 학년 내용 비계 (그림, 단어 은행, L1 활용)</td></tr>
+          <tr><td>Plyler v. Doe (1982)</td><td>수정헌법 14조 평등보호. 체류 신분을 이유로 K-12 무상 공교육을 거부할 수 없음</td><td>2학년 신규 가정이 '비자 서류가 없는데 등록되나요?'라고 물음</td><td>체류 신분을 묻거나 기록하지 않고 똑같이 등록·지도, 질문은 학교 등록 절차로</td></tr>
+          <tr><td>Brown v. Board (1954)</td><td>수정헌법 14조 평등보호. 공립학교 인종 분리 위헌, 'separate educational facilities are inherently unequal' (Plessy의 separate but equal을 공교육에서 뒤집음)</td><td>고등 사회 수업에서 '분리하되 시설은 같다면 괜찮지 않나?' 질문</td><td>모든 학생에게 동등한 교육 기회라는 원리로 설명</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">FERPA·Title IX·Equal Access Act는 연방 지원(funding)을 받는 학교에 적용되는 연방 법률, Lau·Plyler·Brown은 연방 대법원 판결. 참고: 같은 날(1954-05-17) Bolling v. Sharpe는 D.C. 공립학교 인종 분리를 수정헌법 5조 적법절차 조항으로 위헌 판결. 교사의 개인 메모(본인만 보관, 공유하지 않음)는 FERPA의 education record가 아님.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: Lau vs Plyler vs Brown (+ Equal Access Act 이름 함정)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>Lau v. Nichols (1974)</th><th>Plyler v. Doe (1982)</th><th>Brown v. Board (1954)</th></tr></thead>
+        <tbody>
+          <tr><td>쟁점</td><td>영어를 모르는 학생이 수업을 이해할 수 있나</td><td>체류 신분 때문에 학교에 못 다니나</td><td>인종으로 학교를 나누어도 되나</td></tr>
+          <tr><td>근거</td><td>Civil Rights Act of 1964 Title VI (출신국 차별 금지)</td><td>수정헌법 14조 Equal Protection</td><td>수정헌법 14조 Equal Protection</td></tr>
+          <tr><td>핵심 판시</td><td>같은 시설·교과서·교사·교육과정 ≠ 평등. 언어 장벽 해소 조치 필요, 방법은 지정 안 함</td><td>주는 체류 신분을 이유로 아동의 무상 공교육을 거부할 수 없음</td><td>공교육에서 인종 분리는 본질적으로 불평등 → 위헌</td></tr>
+          <tr><td>교실 의미</td><td>ESL·이중언어 등 효과적인 언어 지원 + 학년 내용 접근</td><td>등록·수업에서 체류 신분 묻지 않기, 똑같이 가르치기</td><td>모든 학생에게 동등한 교육 기회</td></tr>
+          <tr><td>시험 단서</td><td>'same textbooks, cannot understand English'</td><td>'proof of immigration status, visa, undocumented'</td><td>'separated by race, separate but equal'</td></tr>
+          <tr><td>이름 함정</td><td>Equal Access Act는 EL 지원법이 아님 → 비교과 동아리 법</td><td>이중언어 수업을 요구한 판결 아님</td><td>언어·체류 신분 사건 아님</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>한 줄 구호: 6법 6단어</b><span>프라이버시=FERPA, 성별=Title IX, 동아리=EAA, 언어=Lau, 체류 신분=Plyler, 인종=Brown. 지문의 핵심 명사 하나(기록·성별·동아리·영어·서류·인종)로 법을 고른다.</span></div>
+      <div class="mn"><b>연도 줄 세우기: 54 → 72 → 74·74 → 82 → 84</b><span>브라운(1954) → 타이틀 나인(1972) → 74년 쌍둥이 FERPA·Lau(1974) → 플라일러(1982) → 동아리 EAA(1984). 연도는 순서만 기억, 시험은 원리를 묻는다.</span></div>
+      <div class="mn"><b>FERPA = 기록 '퍼'뜨리지 '마'!</b><span>퍼(뜨리지)마: 부모는 열람·정정 요청 가능, 외부 공개 전 서면 동의. 18세 생일 = 기록 열쇠가 학생에게. 단, 그 학생을 가르치는 교직원끼리 필요한 범위의 공유는 OK.</span></div>
+      <div class="mn"><b>Title IX = '나도 in!'</b><span>타이틀 나인 → 성별 때문에 out 되는 사람 없이 모두 in. 성희롱, 운동 기회, 임신·양육 학생까지 포함. 들으면 넘기지 말고 Title IX coordinator 절차로.</span></div>
+      <div class="mn"><b>EAA = 문 하나 열면 다 열린다</b><span>공립 중등학교가 비교과 동아리 문을 하나라도 열면(limited open forum) 종교·정치·철학 동아리에도 같은 문을 연다. 학생 주도·자발 참여, 교사는 지켜보기만.</span></div>
+      <div class="mn"><b>Lau·Plyler = 5362 쌍둥이</b><span>라우: '못 읽는 책은 빈 책' → 같은 책 ≠ 평등, 언어 지원 필수 (방법은 학교가 선택). 플라일러: '서류 대신 책가방' → 체류 신분 묻지 않고 K-12 무상교육.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>프라이버시=FERPA, 성별=Title IX, 동아리=EAA, 언어=Lau, 체류 신분=Plyler, 인종=Brown</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (IV.B)</td><td>법과 판례: equal access, privacy/confidentiality, First Amendment, intellectual freedom, mandated reporting, due process, liability, copyright 등 법 '영역'이 명시됨.</td><td><span class="verdict-chip ok">맞음</span></td><td>특정 판례 이름이 문항에 직접 나오는지는 unverified. 이름보다 '상황 → 학교가 할 행동'으로 대비.</td></tr>
+          <tr><td>구 PLT 교재 공통 (§4.1, Cliffs §3.2)</td><td>Cliffs 모의고사에는 교육사 연대·인물 회상 문항이 많음.</td><td><span class="verdict-chip no">교정</span></td><td>교육사는 5625 목록 밖. Brown은 연도 회상이 아니라 '동등한 교육 기회' 원리로만 대비.</td></tr>
+          <tr><td>REA 오답 원형 (§3.1 '법 오해')</td><td>법이 요구하지 않는 절차를 요구한다고 하거나(예: 수색 전 부모 통지), 법 이름을 맞바꾼 보기.</td><td><span class="verdict-chip no">교정</span></td><td>법 문항 오답 = 형제 법 이름 바꾸기 + 법에 없는 조건 붙이기.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'Lau가 이중언어교육을 의무화했다', 'FERPA 때문에 교사는 동료 교사와도 학생 정보를 나눌 수 없다', 'Equal Access Act = 모든 학생에게 평등한 교육 접근', 'Brown이 separate but equal을 세웠다'.</td><td><span class="verdict-chip no">교정</span></td><td>Lau는 방법 지정 X / 정당한 교육적 이익이 있는 교직원 공유는 가능 / EAA = 중등 비교과 동아리 / separate but equal은 Plessy(1896), Brown이 공교육에서 뒤집음.</td></tr>
+          <tr><td>꼭 볼 것 · 5362 연결</td><td>Equal Educational Opportunities Act (1974): 언어 장벽 해소를 위한 'appropriate action' 요구. Castañeda v. Pickard (1981, 연방 제5순회 항소법원): EL 프로그램 3기준 = 이론(theory) · 실행(resources) · 결과(results).</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>5362에서 Lau 다음으로 자주 짝지어 나오는 기준. 5625에서는 'EL 언어 지원 의무' 원리만 확실히.</td></tr>
+          <tr><td>ETS discussion question 관점</td><td>법과 판례가 교실 실천(기록 공유, 학생 동아리, EL 지원, 등록, 괴롭힘 신고)에 어떤 의미인지 설명할 수 있어야 함.</td><td><span class="verdict-chip add">보충</span></td><td>정답 = 학생 권리 보호 + 학교 절차 따르기 + 필요한 사람에게만 공유.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>a parent volunteer asks which students in the class have IEPs → FERPA (교육 기록 프라이버시)</li>
+      <li>students ask to start an after-school prayer group like the existing chess club → Equal Access Act</li>
+      <li>newcomers receive the same textbooks as everyone else and no language support → Lau v. Nichols</li>
+      <li>the enrollment form asks for a visa or a green card → Plyler v. Doe</li>
+      <li>a student reports repeated sexual comments from classmates in the hallway → Title IX (성희롱)</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>records, grades, file, share with, consent</td><td>FERPA → 필요한 사람만, 외부는 동의</td></tr>
+          <tr><td>turns 18, eligible student</td><td>FERPA 권리가 학생에게</td></tr>
+          <tr><td>girls' team, sexual comments, pregnant student</td><td>Title IX</td></tr>
+          <tr><td>student-led club, religious, political, after school</td><td>Equal Access Act (같은 조건으로 허용)</td></tr>
+          <tr><td>cannot understand English, same materials</td><td>Lau → 언어 지원 의무</td></tr>
+          <tr><td>immigration status, documents, undocumented</td><td>Plyler → 등록·교육 거부 불가</td></tr>
+          <tr><td>separated by race, separate but equal</td><td>Brown → 위헌</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>형제 법 이름 바꾸기: 'Equal Access Act'를 EL 교육 접근법으로, Plyler를 언어 지원 판결로</li>
+      <li>법에 없는 조건 붙이기: 'Lau = 반드시 이중언어 수업', '동아리 허용 전 부모 전원 동의'</li>
+      <li>FERPA 과잉 해석: '같은 학생을 가르치는 교사와도 공유 불가' (극단)</li>
+      <li>FERPA 과소 해석: 학부모 자원봉사자·이웃에게 학생 정보 공유 (교사 편의)</li>
+      <li>Title IX 문제를 '아이들끼리 일'로 넘기기 (현상 유지)</li>
+      <li>'같은 자료 = 평등' 논리로 EL 지원 생략 (결핍·편의)</li>
+      <li>체류 신분 확인을 등록 조건으로 (법 오해)</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 학생 권리를 보호하고(기록 비공개, 동등한 동아리 기회, 언어 지원, 등록 보장), 학교 절차(관리자, Title IX coordinator, 등록 담당)를 따르며, 정보는 정당한 교육적 이익이 있는 사람에게만 필요한 만큼 나누는 행동이다.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 'Which law protects student records?' 같은 회상 → ETS형은 '학부모 자원봉사자가 IEP 학생 명단을 요청할 때 교사의 BEST 반응', '다음 중 연방법에 맞는 학교 행동을 모두 고르라', '교장의 같은 교과서 = 평등 주장에 가장 정확한 반응'처럼 상황 → 행동으로 바꾼다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 확인: BEST / consistent with the law / Select ALL (진술마다 따로 판정)</li>
+      <li>지문의 핵심 명사 표시: 기록·성별·동아리·영어·서류·인종 → 법 하나 떠올리기</li>
+      <li>보기의 법 이름이 그 명사와 맞는지 확인 (EAA·Plyler·Lau 이름 함정)</li>
+      <li>법에 없는 조건·극단 표현(반드시, 절대 공유 불가) 지우기</li>
+      <li>학생 권리 보호 + 학교 절차 + 필요한 범위 공유인 보기 선택</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 23 핵심 다시 보기 (Collaboration &amp; families)</summary>
+      <ul>
+        <li>IEP 팀 = 특수교사·일반교사·부모·학교 대표(LEA)·평가 해석자 + 필요하면 학생. 상담교사, SLP, OT/PT, 사서, 영재 교사, 보조교사, 보건교사가 협력 파트너.</li>
+        <li>가정과 소통 = 양방향, 가족의 언어로 통역(아이는 통역사가 아니다), 강점 중심, 가능한 시간에 맞추기.</li>
+        <li>협력 5요소 = 목적·이해관계자·실행 계획·소통·지원. 교사는 학생의 옹호자(advocate). 구호: 목적·사람·소통·지원, 가정은 파트너!</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 23 · Day 21 · Day 8). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>Law I 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">12/4</span><span class="plus">금</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">12/6</span><span class="plus">일</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">12/10</span><span class="plus">목</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/17</span><span class="plus">목</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">1/2</span><span class="plus">토</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 23</span><span>협력·가정 → IEP 팀, 지원 인력, 양방향 소통, 가족 언어 통역 → 목적·사람·소통·지원, 가정은 파트너! (아이는 통역사가 아니다)</span></div>
+      <div class="sp"><span class="when">Day 21</span><span>점수 용어 → GE 6.3 ≠ 6학년 내용 준비 완료, percentile ≠ percent correct → 퍼센타일 80 = 80%보다 잘함(80% 맞힘 아님)</span></div>
+      <div class="sp"><span class="when">Day 8</span><span>다양한 학습자 → difference ≠ deficit, L1 = 자원, 학년 내용 유지 + 비계 → BICS=쉬는 시간 2년, CALP=교실 5–7년 / 깊게=enrich, 빠르게=accel</span></div>
+      <div class="sp"><span class="when">Day 24 (오늘)</span><span>Law I → FERPA(기록·동의·18세) / Title IX(성차별·성희롱·운동) / EAA 1984(중등 비교과 동아리 동등) / Lau 1974(같은 것 ≠ 평등, 방법 지정 X) / Plyler 1982(체류 신분 무관 K-12) / Brown 1954(인종 분리 위헌) → 프라이버시=FERPA, 성별=Title IX, 동아리=EAA, 언어=Lau, 체류 신분=Plyler, 인종=Brown</span></div>
+      <div class="sp"><span class="when">5362 연결</span><span>Lau v. Nichols = EL 언어 지원 의무(방법은 학교가 선택), Plyler v. Doe = 체류 신분과 무관한 등록·교육 → 라우는 빈 책 금지, 플라일러는 서류 대신 책가방</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>기록은 FERPA, 성별은 Title IX, 동아리는 EAA, 영어는 Lau, 체류 신분은 Plyler, 인종은 Brown</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 25 · Law II</div>
+      <p>Tinker(표현의 자유), Goss v. Lopez(정학 전 소명 기회), T.L.O.(합리적 의심), 아동학대 신고 의무, 과실 책임, 저작권·fair use, 도서 이의 제기</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "여러 개 고르기 · IV.B",
+  "level": "Medium–Hard",
+  "type": "all",
+  "time": 72,
+  "src": "여러 개 고르기 · 학교 상황 5개를 법에 비추어 판정",
+  "stem": "A first-year teacher at a public high school that receives federal funds reviews five situations from the school's first month. Which of the following school actions are consistent with federal law and court decisions? <em>Select ALL that apply.<\/em>",
+  "hint": "다섯 진술을 하나씩 따로 판정하세요. 각 진술의 핵심 명사(기록·성별·동아리·체류 서류·영어)로 법을 떠올리고, 학교 행동이 그 법에 맞는지 보세요.",
+  "pattern": "REA 로마숫자형 → 여러 개 고르기",
+  "steps": [
+   "질문어 표시: 'consistent with federal law', 'Select ALL' → 진술마다 참·거짓",
+   "핵심 명사 → 법: A 기록(FERPA), B 성적 발언(Title IX), C 동아리(EAA), D 체류 서류(Plyler), E 영어 못함 + 같은 교과서(Lau)",
+   "학교 행동 판정: A 동의 없이 공개 안 함 ✓, C 같은 조건 허용 ✓",
+   "B 무시 ✗, D 신분 요구 ✗, E 지원 없음 ✗ → '착한 이유'(identical = equal)에 속지 않기",
+   "A, C 선택"
+  ],
+  "clues": "'without signed consent' · 'already allows a chess club and an anime club' · 'proof of legal immigration status' · 'identical materials mean equal treatment'",
+  "tip": "ETS 법 문항의 오답은 그럴듯한 이유('공평하게 똑같이', '학생들끼리 문제')를 붙인 학교 행동이다. 이유 말고 행동이 학생 권리를 지키는지 볼 것.",
+  "options": [
+   {
+    "k": "A",
+    "t": "A private tutoring company asks for the names and grades of struggling students so that it can advertise its services. The school releases no student information without signed consent from the parent (or from the student, if the student is 18 or older).",
+    "ok": true,
+    "why": "FERPA: 교육 기록을 외부에 공개하려면 원칙적으로 부모 서면 동의 필요. 학교 행동이 법에 맞음."
+   },
+   {
+    "k": "B",
+    "t": "When a student reports that a group of classmates keeps making sexual comments to her in the hallway, a teacher tells her it is a social problem between students and not something the school handles.",
+    "ok": false,
+    "why": "Title IX: 학생 간 성희롱도 학교가 대응해야 하는 성차별 문제. '아이들끼리 일'로 넘기기 = 현상 유지 함정."
+   },
+   {
+    "k": "C",
+    "t": "Because the school already allows a chess club and an anime club to meet in classrooms after school, the principal approves a student-led Bible study club on the same terms, with a teacher present only to supervise.",
+    "ok": true,
+    "why": "Equal Access Act: 비교과 동아리를 허용했으므로 종교 동아리도 같은 조건으로. 학생 주도 + 교사는 비참여 감독 = 법에 맞음."
+   },
+   {
+    "k": "D",
+    "t": "The front office asks families of newly arrived students to show proof of legal immigration status before the students can enroll.",
+    "ok": false,
+    "why": "Plyler v. Doe: 체류 신분을 이유로 K-12 공교육을 거부할 수 없음. 등록 조건으로 신분 증명 요구 = 법 오해."
+   },
+   {
+    "k": "E",
+    "t": "Newcomer English learners are placed in regular classes with the same textbooks as everyone else and receive no language support, because identical materials mean equal treatment.",
+    "ok": false,
+    "why": "Lau v. Nichols: 같은 교과서·교사 ≠ 평등. 언어 장벽 해소 조치가 필요함."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · IV.B",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "짧은 지문 + 가장 정확한 반응 · Lau vs 형제 판례",
+  "stem": "Which response from the ESL teacher MOST accurately reflects federal law?",
+  "hint": "교장의 논리 '같은 교과서 = 평등'을 정면으로 다룬 판결은 무엇일까요? 이름이 비슷한 법(Equal Access)에 속지 마세요.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "stimulus": "<p><b>Email from the principal to the ESL teacher, Grade 7<\/b><\/p><blockquote>Our six newcomer students (who speak Dari, Spanish, and Korean) sit in the same classes, use the same textbooks, and have the same teachers as everyone else. That means we are already treating them equally, so I don't see a need for separate English language support this year.<\/blockquote>",
+  "steps": [
+   "질문어 표시: 'MOST accurately reflects federal law'",
+   "지문 단서 표시: newcomers, same textbooks, same teachers, 'treating them equally', no English support",
+   "단서 → 판례: 영어 못함 + 같은 교과서 = Lau",
+   "형제 판례·법 지우기: A Plyler(체류 신분) + 법에 없는 조건, B EAA(동아리), D FERPA(참이지만 무관)",
+   "C 선택"
+  ],
+  "clues": "'same classes, same textbooks, same teachers' · 'already treating them equally' · 'no separate English language support'",
+  "tip": "ETS는 'equal'이라는 단어로 Equal Access Act를 미끼로 쓴다. 지문의 핵심 명사(영어)로 판례를 고를 것.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Under Plyler v. Doe, the school must offer bilingual classes in each newcomer's first language.",
+    "ok": false,
+    "why": "형제 판례: Plyler는 체류 신분과 무상 공교육. 이중언어 수업 의무도 법에 없는 조건."
+   },
+   {
+    "k": "B",
+    "t": "Under the Equal Access Act, the newcomers have equal access because they use the same textbooks, so the current plan is lawful.",
+    "ok": false,
+    "why": "이름 함정: EAA는 중등학교 비교과 동아리 법. EL 교육과 무관."
+   },
+   {
+    "k": "C",
+    "t": "Under Lau v. Nichols, giving students the same textbooks, teachers, and curriculum is not equal treatment when they cannot understand English; the school must take steps to help them overcome language barriers, although the Court did not require one specific method.",
+    "ok": true,
+    "why": "Lau: 같은 것 ≠ 평등, 언어 장벽 해소 조치 필요, 방법은 지정 안 함. 교장의 논리를 정확히 반박."
+   },
+   {
+    "k": "D",
+    "t": "The plan is lawful as long as the newcomers' grades and test scores are kept private under FERPA.",
+    "ok": false,
+    "why": "참이지만 무관: FERPA 프라이버시는 언어 지원 의무를 대신하지 못함."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 23",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 가정 소통과 통역 (+ 오늘의 프라이버시)",
+  "stem": "A Grade 10 English teacher needs to meet with the father of Tomás, who is failing two courses. The father speaks mainly Spanish and works until 6 p.m. on weekdays. Tomás offers to interpret at the meeting. Which action is BEST?",
+  "hint": "Day 23 구호 '아이는 통역사가 아니다!'. 그리고 오늘 배운 프라이버시: 이웃이 성적을 들어도 될까요?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'BEST'",
+   "증거 표시: 아버지 = 스페인어, 6시까지 근무, 학생이 통역 제안",
+   "지우기: A 아이 통역, C 일방향·영어, D 훈련 안 된 이웃 + 정보 노출",
+   "통역 + 시간 배려 + 양방향인 B 선택"
+  ],
+  "clues": "'speaks mainly Spanish' · 'works until 6 p.m.' · 'Tomás offers to interpret'",
+  "tip": "가정 소통 문항의 정답 단골: 가족 언어의 훈련된 통역, 유연한 시간, 양방향 대화.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Accept Tomás's offer, because he already knows the details of his grades and can explain them quickly.",
+    "ok": false,
+    "why": "아이를 통역사로: 성적 문제를 학생이 통역 = 정확성·부모 권위·학생 부담 문제 (Day 23 함정)."
+   },
+   {
+    "k": "B",
+    "t": "Arrange a trained school interpreter for a meeting at a time the father can attend, in person or by phone, and plan to ask about his goals for Tomás as well as share concerns.",
+    "ok": true,
+    "why": "가족 언어의 훈련된 통역 + 가능한 시간 + 양방향 소통 = 가정은 파트너."
+   },
+   {
+    "k": "C",
+    "t": "Email the father a summary of the grades in English and ask him to reply with any questions.",
+    "ok": false,
+    "why": "일방향 + 가족 언어 아님. 소통 장벽을 그대로 둠."
+   },
+   {
+    "k": "D",
+    "t": "Ask the father to bring an English-speaking neighbor to interpret during the meeting.",
+    "ok": false,
+    "why": "훈련 안 된 제3자 + 학생 성적 정보가 이웃에게 노출 (오늘 FERPA 프라이버시 관점에서도 부적절)."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 21",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "자료형 · grade-equivalent 해석",
+  "stem": "On a standardized math achievement test for third graders, Lily earns a grade-equivalent score of 5.2. Her father asks whether she should move into the Grade 5 math class. Which response from the teacher is MOST accurate?",
+  "hint": "Day 21: GE 6.3 ≠ 6학년 내용 준비 완료. Lily가 본 시험은 몇 학년 시험인가요?",
+  "pattern": "REA 점수표 → 자료형",
+  "steps": [
+   "질문어 표시: 'MOST accurate'",
+   "증거 표시: third-grade test, GE 5.2, 학급 이동 질문",
+   "GE의 뜻: 이 3학년 시험에서 5학년 2개월째 학생의 전형적 점수만큼 받음",
+   "지우기: A 5학년 숙달로 확대, B 정답률로 오독, C 점수 하나로 결정",
+   "D 선택"
+  ],
+  "clues": "'standardized math achievement test for third graders' · 'grade-equivalent score of 5.2' · 'move into the Grade 5 math class'",
+  "tip": "점수 문항의 정답은 '정확한 뜻 + 한계 + 다른 증거'를 함께 말하는 가장 신중한 설명이다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Yes. A grade-equivalent score of 5.2 shows that Lily has mastered the fifth-grade math curriculum.",
+    "ok": false,
+    "why": "GE 오해: 5학년 내용을 시험 본 적이 없음. GE 5.2 ≠ 5학년 준비 완료."
+   },
+   {
+    "k": "B",
+    "t": "The score means Lily answered 52 percent of the items correctly, so she is not ready for fifth-grade math.",
+    "ok": false,
+    "why": "형제 용어 혼동: GE를 정답률로 읽음 (percentile ≠ percent correct와 같은 함정)."
+   },
+   {
+    "k": "C",
+    "t": "Grade-equivalent scores are the most precise scores on the report, so they should decide her placement on their own.",
+    "ok": false,
+    "why": "점수 하나로 결정 X. GE는 오히려 오해받기 쉬운 점수."
+   },
+   {
+    "k": "D",
+    "t": "Lily scored about as well as a typical student in the second month of Grade 5 would be expected to score on this third-grade test. It shows strong performance, but it does not mean she has learned fifth-grade content, so let's look at other evidence together.",
+    "ok": true,
+    "why": "GE의 정확한 뜻 + 강점 인정 + 한계 설명 + 다른 증거·가정과 함께 = 가족에게 설명하는 정답 모양."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 8",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · EL 지원 (+ 오늘의 Lau)",
+  "stem": "Two newcomers from Korea join a Grade 4 class in the middle of a science unit on the water cycle. Both read well in Korean but understand little English. Which plan BEST supports their learning?",
+  "hint": "Day 8: difference ≠ deficit, L1 = 자원, 학년 내용은 유지하고 비계를 더한다.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'BEST supports their learning'",
+   "증거 표시: 한국어 읽기 잘함(강점), 영어 이해 적음, 학년 과학 단원 중",
+   "지우기: B 내용 포기, C L1 금지, D 장애로 의뢰",
+   "학년 내용 + 언어 비계 + L1 활용인 A 선택"
+  ],
+  "clues": "'read well in Korean' · 'understand little English' · 'science unit on the water cycle'",
+  "tip": "EL 문항의 정답은 '내용 수준은 그대로, 접근 방법을 더하기'. 내용을 빼는 보기는 결핍 관점.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Keep the grade-level science concepts and add visuals, a word bank with English and Korean terms, sentence frames, and a partner who shares their first language.",
+    "ok": true,
+    "why": "학년 내용 유지 + 언어 비계 + L1 = 자원. Lau의 '의미 있는 교육 접근'을 교실에서 실현."
+   },
+   {
+    "k": "B",
+    "t": "Give them coloring pages unrelated to the unit until their English improves.",
+    "ok": false,
+    "why": "결핍 관점 + 내용 접근 차단 = '같은 교실, 다른 기회 없음'. 기대를 낮춤."
+   },
+   {
+    "k": "C",
+    "t": "Ask them to use only English in class so that they learn English faster.",
+    "ok": false,
+    "why": "L1을 장애물로 봄. 모국어 문해력은 강점이자 전이 자원."
+   },
+   {
+    "k": "D",
+    "t": "Refer them for a special education evaluation because they cannot follow the lessons.",
+    "ok": false,
+    "why": "언어 차이 ≠ 장애 (Day 9 형제 함정). 성급한 의뢰."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "출구 티켓 · IV.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 법과 보호 대상",
+  "stem": "Which federal law gives parents the right to review their child's education records and generally requires written consent before the school discloses those records to outside parties?",
+  "hint": "기록 '퍼'뜨리지 '마' = FERPA!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Title IX of the Education Amendments of 1972",
+    "ok": false,
+    "why": "성차별 금지법."
+   },
+   {
+    "k": "B",
+    "t": "The Family Educational Rights and Privacy Act (FERPA)",
+    "ok": true,
+    "why": "정답: 교육 기록 프라이버시 = FERPA."
+   },
+   {
+    "k": "C",
+    "t": "The Equal Access Act",
+    "ok": false,
+    "why": "중등학교 비교과 동아리의 동등 대우."
+   },
+   {
+    "k": "D",
+    "t": "Plyler v. Doe",
+    "ok": false,
+    "why": "법률이 아니라 판결, 체류 신분과 무상 공교육."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "출구 티켓 · IV.B",
+  "level": "Medium",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · Lau v. Nichols 판별",
+  "stem": "Which of the following statements about Lau v. Nichols (1974) are accurate? <em>Select ALL that apply.<\/em>",
+  "hint": "라우: '못 읽는 책은 빈 책', 방법은 학교가 선택!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "The case involved Chinese-speaking students in San Francisco public schools.",
+    "ok": true,
+    "why": "샌프란시스코의 중국어 사용 학생들 사건."
+   },
+   {
+    "k": "B",
+    "t": "The Court held that giving students the same facilities, textbooks, teachers, and curriculum is not equal treatment when they do not understand English.",
+    "ok": true,
+    "why": "Lau의 핵심: 같은 것 ≠ 평등."
+   },
+   {
+    "k": "C",
+    "t": "The Court required every school to use bilingual education.",
+    "ok": false,
+    "why": "방법은 지정하지 않음 (ESL, 이중언어 등 여러 선택 가능)."
+   },
+   {
+    "k": "D",
+    "t": "The Court held that a state may not deny free public education to children because of their immigration status.",
+    "ok": false,
+    "why": "형제 판례 Plyler v. Doe (1982)."
+   },
+   {
+    "k": "E",
+    "t": "The decision ended the doctrine of separate but equal in public education.",
+    "ok": false,
+    "why": "형제 판례 Brown v. Board (1954)."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "출구 티켓 · IV.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 판례 구별",
+  "stem": "Which Supreme Court decision held that a state cannot deny children a free public K-12 education because of their immigration status?",
+  "hint": "플라일러: '서류 대신 책가방'!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Brown v. Board of Education",
+    "ok": false,
+    "why": "인종 분리 위헌 (1954)."
+   },
+   {
+    "k": "B",
+    "t": "Lau v. Nichols",
+    "ok": false,
+    "why": "EL 언어 지원 (1974)."
+   },
+   {
+    "k": "C",
+    "t": "Goss v. Lopez",
+    "ok": false,
+    "why": "정학 전 통지·소명 기회 (내일 Day 25)."
+   },
+   {
+    "k": "D",
+    "t": "Plyler v. Doe",
+    "ok": true,
+    "why": "정답: 체류 신분 무관 K-12 무상 공교육 (1982)."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "FERPA는 무엇을 지키는 법일까요?",
+  "hint": "FERPA = 기록 프라이버시",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "구호: 프라이버시 = FERPA",
+  "explain": "FERPA는 교육 기록을 보호해요. 부모가 볼 수 있고 공개 전 동의가 필요하며 18세에 권리가 학생에게 넘어가요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "성별에 따른 차별 금지",
+    "ok": false,
+    "why": "그건 Title IX예요."
+   },
+   {
+    "k": "B",
+    "t": "동아리를 동등하게 대하기",
+    "ok": false,
+    "why": "그건 Equal Access Act예요."
+   },
+   {
+    "k": "C",
+    "t": "학생 교육 기록의 프라이버시",
+    "ok": true,
+    "why": "맞아요. 공개 전 동의가 필요해요."
+   },
+   {
+    "k": "D",
+    "t": "체류 신분 상관없는 공교육",
+    "ok": false,
+    "why": "그건 Plyler v. Doe예요."
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "헷갈리는 쌍 구별",
+  "stem": "비교과 동아리를 허용한 고등학교, 종교 동아리는?",
+  "hint": "동아리 공평 = EAA",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "'student religious club' → 동아리 공평법(EAA)",
+  "explain": "Equal Access Act: 비교과 동아리를 허용한 공립 중등학교는 종교·정치 동아리도 똑같이 대해야 해요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "학교 재량으로 거부",
+    "ok": false,
+    "why": "차별이라 안 돼요."
+   },
+   {
+    "k": "B",
+    "t": "똑같이 허용해야 함",
+    "ok": true,
+    "why": "맞아요. Equal Access Act(1984)."
+   },
+   {
+    "k": "C",
+    "t": "교사가 이끌어야 함",
+    "ok": false,
+    "why": "교직원은 참여 없이 지켜보기만 해요."
+   },
+   {
+    "k": "D",
+    "t": "부모 동의 시만 허용",
+    "ok": false,
+    "why": "그런 조건은 법에 없어요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 신호어·함정 판별",
+  "stem": "'EL에게 같은 교과서만, 언어 지원 없음'은?",
+  "hint": "언어 = Lau",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "5362 연결: EL 언어 지원 의무 = Lau",
+  "explain": "Lau v. Nichols(1974): 영어를 모르는 학생에게 같은 교과서·수업만 주면 평등한 교육이 아니에요. 방법은 정하지 않았어요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Plyler v. Doe",
+    "ok": false,
+    "why": "Plyler는 체류 신분이에요."
+   },
+   {
+    "k": "B",
+    "t": "Brown v. Board",
+    "ok": false,
+    "why": "Brown은 인종 분리예요."
+   },
+   {
+    "k": "C",
+    "t": "Title IX",
+    "ok": false,
+    "why": "Title IX는 성차별이에요."
+   },
+   {
+    "k": "D",
+    "t": "Lau v. Nichols",
+    "ok": true,
+    "why": "맞아요. 같은 것 ≠ 평등(1974)."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>

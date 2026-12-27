@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Praxis 5625 Day 9 — IDEA, 504, ADA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --ink: #18202E;
+  --muted: #5A6478;
+  --line: #DCE1EA;
+  --accent: #2747A8;
+  --accent-soft: #E8EDFA;
+  --mark: rgba(244, 196, 48, 0.42);
+  --ok: #1E7A5A;
+  --ok-soft: #E3F3EC;
+  --bad: #B23A34;
+  --bad-soft: #FBE9E7;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+    --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+    --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151D; --surface: #181E29; --ink: #E7EAF1; --muted: #9AA4B8; --line: #2A3242;
+  --accent: #93ABF4; --accent-soft: #1F2840; --mark: rgba(233, 184, 36, 0.30);
+  --ok: #5CC79A; --ok-soft: #16302A; --bad: #EE7B73; --bad-soft: #3A1E1D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 28px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(30px, 6vw, 42px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+mark { background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 1px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.sec-head { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+
+header { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); background: var(--surface); }
+.chip.strong { color: var(--accent); border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+.toc a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+.toc a:hover, .toc a:focus-visible { border-bottom-color: var(--accent); }
+.oneline { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.oneline p { max-width: 65ch; }
+
+.pairs { display: flex; flex-direction: column; gap: 12px; }
+.pair { display: flex; flex-direction: column; gap: 2px; }
+.pair .en { font-weight: 500; max-width: 65ch; }
+.pair .ko { color: var(--muted); font-size: 15px; max-width: 65ch; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.note { font-size: 15px; color: var(--ink); max-width: 65ch; }
+.note strong { font-weight: 600; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+
+.verdict-chip { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.verdict-chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+.verdict-chip.no { color: var(--bad); border: 1px solid var(--bad); }
+.verdict-chip.add { color: var(--accent); border: 1px solid var(--accent); }
+
+.mnemo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.mn b { font-size: 17px; }
+.mn span { color: var(--muted); font-size: 14.5px; }
+
+ol.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+ol.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+.scorebar .score { font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+.btn { font: inherit; font-size: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.primary:hover { filter: brightness(1.08); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.q { background: var(--surface); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.q-meta .qid { color: var(--accent); font-weight: 600; }
+.stem { font-weight: 500; max-width: 65ch; }
+.stem em { font-style: normal; font-family: var(--font-mono); font-size: 13px; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 4px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { font: inherit; text-align: left; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); }
+.opt .body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt.sel .k { color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+.opt.right .k { color: var(--ok); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.wrong .k { color: var(--bad); }
+.opt.missed { border-color: var(--ok); border-style: dashed; }
+.why { font-size: 14px; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+.tag.ok { color: var(--ok); border: 1px solid var(--ok); }
+.tag.no { color: var(--bad); border: 1px solid var(--bad); }
+.tag.miss { color: var(--ok); border: 1px dashed var(--ok); }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.err { color: var(--bad); font-size: 14px; }
+.hint { background: var(--accent-soft); padding: 10px 12px; font-size: 14.5px; border-radius: 6px; }
+.result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.verdict { font-weight: 700; }
+.verdict.ok { color: var(--ok); }
+.verdict.no { color: var(--bad); }
+.result h4 { margin: 0; font-size: 13px; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; }
+.tip { font-size: 14.5px; }
+.src { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+details.recap { background: var(--surface); border: 1px solid var(--line); padding: 12px 16px; }
+details.recap summary { cursor: pointer; font-weight: 600; }
+details.recap ul { margin: 10px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+
+.exit { display: flex; flex-direction: column; gap: 10px; }
+.et { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.et .ans { font-size: 15px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+.dates { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.date { background: var(--surface); border: 1px solid var(--line); padding: 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.date .plus { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.date .d { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.spiral { display: flex; flex-direction: column; gap: 8px; }
+.sp { background: var(--surface); border: 1px solid var(--line); padding: 10px 14px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; font-size: 15px; }
+.sp .when { font-family: var(--font-mono); font-size: 12px; color: var(--muted); padding-top: 3px; }
+.next { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 560px) {
+  .mnemo { grid-template-columns: minmax(0, 1fr); }
+  .dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .q { padding: 14px; }
+  .sp { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result, .hint { animation: rise .18s ease-out; }
+  @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
+}
+/* 5625 additions (engine extensions only; tokens unchanged) */
+.stimulus { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--muted); padding: 12px 14px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; overflow-x: auto; max-width: 100%; }
+.stimulus p, .stimulus ul, .stimulus blockquote { margin: 0; max-width: 65ch; }
+.stimulus ul { padding-left: 20px; }
+.stimulus blockquote { border-left: 2px solid var(--line); padding-left: 10px; }
+.stimulus table { min-width: 0; font-size: 14px; background: var(--surface); }
+.pattern { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.mbank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
+.mbank .k, .mrow .k { font-family: var(--font-mono); font-weight: 600; color: var(--muted); margin-right: 6px; }
+.mrows { display: flex; flex-direction: column; gap: 8px; }
+.mrow { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow select { font: inherit; font-size: 15px; width: 100%; max-width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.mrow select:disabled { opacity: 1; }
+.mrow.right { border-color: var(--ok); background: var(--ok-soft); }
+.mrow.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.table-box.compact table { min-width: 0; }
+body { margin: 0; padding: 0; overflow-wrap: break-word; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+
+/* Korean concept check (optional) */
+#concept .q { border-left: 4px solid var(--accent); }
+.explain { font-size: 15px; background: var(--accent-soft); padding: 10px 12px; border-radius: 6px; }
+</style>
+<link rel="stylesheet" href="fonts.css"><meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes"></head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Praxis 5625 · Day 9 · 2026-11-18 (수)</div>
+    <h1>Exceptionalities &amp; Law: IDEA vs. Section 504 vs. ADA</h1>
+    <p style="font-size:18px;color:var(--muted);max-width:65ch">특수교육법 3총사와 accommodation vs modification, 언어 차이 ≠ 장애</p>
+    <div class="chips">
+      <span class="chip strong">I. Students as Learners · 31%</span>
+      <span class="chip">I.B</span>
+      <span class="chip">문항당 72초</span>
+      <span class="chip">★ 고빈도: IDEA vs 504 vs ADA</span>
+      <span class="chip">5362 연결: 언어 차이 ≠ 장애</span>
+    </div>
+    <nav class="toc" aria-label="이 페이지의 순서">
+      <a href="#lesson">레슨</a><a href="#compare">헷갈리는 개념</a><a href="#mnemonics">연상 암기법</a><a href="#sources">자료 교차확인</a><a href="#ets">ETS 출제자 성향</a><a href="#routine">사고 순서</a><a href="#concept">개념 이해 (한국어)</a><a href="#quiz">오늘의 문제</a><a href="#spiral-quiz">스파이럴 문제</a><a href="#exit">Exit ticket</a><a href="#close">간격 복습</a>
+    </nav>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 한 줄</div>
+      <p><mark>IDEA</mark> = 13개 장애 범주 + <mark>IEP</mark> + <mark>FAPE</mark> in the <mark>LRE</mark> (특수교육 서비스), <mark>Section 504</mark> = 연방 지원 기관의 차별 금지, 504 plan으로 접근 조정, <mark>ADA</mark> = 사회 전체의 장애 차별 금지. <mark>Accommodation</mark>은 '어떻게' 배우고 보여 주는지를 바꾸고, <mark>modification</mark>은 '무엇을' 기대하는지를 바꾼다.</p>
+      <p>Study Companion I.B 'exceptionalities'와 'IDEA, Section 504, ADA가 교실 실천에 주는 의미'. 시험은 법 이름 회상보다 'IEP/504 계획대로 교사가 해야 할 행동', '이 조정은 accommodation인가'로 묻는다.</p>
+    </div>
+  </header>
+
+  <section id="lesson">
+    <div class="sec-head"><div class="eyebrow">Lesson 1</div><h2>쉬운 영어로 핵심 개념, 한 줄씩</h2></div>
+    <div class="pairs">
+      <div class="pair"><p class="en"><mark>IDEA</mark> is a special education law. It lists 13 disability categories.</p><p class="ko">→ IDEA = 특수교육법, 13개 범주</p></div>
+      <div class="pair"><p class="en">An eligible student gets an <mark>IEP</mark>, a written plan made by a team that includes the parents.</p><p class="ko">→ IEP = 부모가 포함된 팀이 만드는 개별화교육계획</p></div>
+      <div class="pair"><p class="en">IDEA promises <mark>FAPE</mark> (a free appropriate public education) in the <mark>LRE</mark> (least restrictive environment).</p><p class="ko">→ 무상의 적절한 공교육을 가능한 한 일반 학급에 가깝게</p></div>
+      <div class="pair"><p class="en">Parents have rights, such as giving consent and asking for a <mark>due process</mark> hearing.</p><p class="ko">→ 부모 권리: 동의, 이의 제기(due process)</p></div>
+      <div class="pair"><p class="en"><mark>Section 504</mark> is a civil rights law. A <mark>504 plan</mark> gives accommodations so a student can access learning.</p><p class="ko">→ 504 = 차별 금지법, 504 plan = 접근을 위한 조정</p></div>
+      <div class="pair"><p class="en">The <mark>ADA</mark> bans disability discrimination in public life, not only in schools.</p><p class="ko">→ ADA = 학교 밖 사회 전체 차별 금지</p></div>
+      <div class="pair"><p class="en">An <mark>accommodation</mark> changes how a student learns or shows learning. A <mark>modification</mark> changes what the student is expected to learn.</p><p class="ko">→ 조정은 길, 수정은 목적지</p></div>
+      <div class="pair"><p class="en">Learning English is not a disability. A <mark>language difference</mark> must not be treated as a disability.</p><p class="ko">→ 영어를 배우는 중 ≠ 장애</p></div>
+    </div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>개념</th><th>뜻</th><th>교실 장면</th><th>BEST 교사 행동</th></tr></thead>
+        <tbody>
+          <tr><td>IDEA + IEP</td><td>13개 범주 중 하나 + 특수교육이 필요 → IEP (3–21세)</td><td>2학년 specific learning disability 학생, 읽기 목표가 IEP에 있음</td><td>IEP 목표·조정을 그대로 실행하고 진전 자료를 기록해 IEP 팀과 공유</td></tr>
+          <tr><td>LRE</td><td>가능한 한 비장애 또래와 함께 (일반 학급 우선)</td><td>중1 autism 학생이 일반 학급 과학 수업 참여</td><td>시각 일정표·예고 신호 등 지원으로 일반 학급 참여 유지</td></tr>
+          <tr><td>Section 504 plan</td><td>특수교육 없이도 '접근'을 위한 조정이 필요</td><td>고2 ADHD 학생: 시험 시간 연장, 조용한 장소</td><td>504 plan에 적힌 조정을 모든 시험에 빠짐없이 제공</td></tr>
+          <tr><td>ADA</td><td>공공 생활 전반의 장애 차별 금지, 합리적 편의</td><td>휠체어를 쓰는 학부모가 학교 행사에 참석</td><td>경사로·접근 가능한 장소에서 행사 진행</td></tr>
+          <tr><td>Accommodation</td><td>방법만 바꿈, 기준은 같음</td><td>5학년 시각장애 학생: 큰 글씨 시험지</td><td>같은 문항·같은 기준으로 형식만 바꿔 제공</td></tr>
+          <tr><td>Modification</td><td>기대·내용 자체를 바꿈 (IEP 팀 결정)</td><td>고1 intellectual disability 학생: 단순화된 목표로 평가</td><td>교사 혼자 정하지 않고 IEP에 적힌 수정만 적용</td></tr>
+          <tr><td>Language difference</td><td>EL의 언어 발달 중 = 장애 아님</td><td>1학년 한국어 사용 신규 입국생이 수업 중 거의 말하지 않음</td><td>ESL 교사와 협의, L1 정보 수집, 언어 지원을 먼저 제공·기록</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">IDEA 13범주: autism, deaf-blindness, deafness, emotional disturbance, hearing impairment, intellectual disability, multiple disabilities, orthopedic impairment, other health impairment, specific learning disability, speech or language impairment, traumatic brain injury, visual impairment (including blindness). Developmental delay(3–9세)는 주 선택 범주. ADHD는 보통 other health impairment 또는 504로 지원.</p>
+  </section>
+
+  <section id="compare">
+    <div class="sec-head"><div class="eyebrow">Lesson 2</div><h2>헷갈리는 개념 구별: IDEA vs Section 504 vs ADA</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>비교</th><th>IDEA</th><th>Section 504</th><th>ADA</th></tr></thead>
+        <tbody>
+          <tr><td>법의 성격</td><td>특수교육법 (교육 서비스 제공)</td><td>민권법 (연방 지원 기관의 차별 금지, Rehabilitation Act 1973)</td><td>민권법 (공공 생활 전반의 차별 금지, 1990)</td></tr>
+          <tr><td>대상</td><td>13개 범주 + 특수교육이 필요한 3–21세</td><td>주요 생활 활동을 상당히 제한하는 장애 (더 넓은 정의)</td><td>학교·직장·공공시설 등 사회 전체의 장애인</td></tr>
+          <tr><td>문서</td><td>IEP (목표, 서비스, 조정, LRE)</td><td>504 plan (주로 조정)</td><td>개별 학생 문서 없음, 합리적 편의</td></tr>
+          <tr><td>핵심 단어</td><td>FAPE, LRE, IEP, due process</td><td>access, accommodations</td><td>reasonable accommodation, public life</td></tr>
+          <tr><td>시험 단서</td><td>'specially designed instruction', 'annual goals'</td><td>'needs accommodations but not special education'</td><td>'building, workplace, community access'</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="mnemonics">
+    <div class="sec-head"><div class="eyebrow">Memory</div><h2>연상 암기법</h2></div>
+    <div class="mnemo">
+      <div class="mn"><b>IDEA = IEP·특수교육, 504 = 접근 조정, ADA = 사회 전체</b><span>IDEA는 '아이디어 많은 특수교육 팀'이 IEP를 만든다. 504는 '오공사 = 오직 공평한 접근 조정'. ADA는 'A부터 Z까지 사회 전체'.</span></div>
+      <div class="mn"><b>조정은 길, 수정은 목적지</b><span>Accommodation = 목적지(기준)는 그대로, 가는 길(시간·형식·장소)만 바꿈. Modification = 목적지 자체(배울 내용·기준)를 바꿈.</span></div>
+      <div class="mn"><b>FAPE in the LRE = 무료로 적절하게, 최대한 같이</b><span>Free Appropriate Public Education을 Least Restrictive Environment에서. '공짜로 딱 맞게, 친구들 곁에서'.</span></div>
+      <div class="mn"><b>IEP 팀 = 부모가 빠지면 IEP가 아니다</b><span>특수교사·일반교사·부모·학교 대표(LEA)·평가 해석자 + 필요하면 학생. 부모 동의와 due process 권리가 핵심.</span></div>
+      <div class="mn"><b>예외 영역 6개(암기용 묶음): 인·청·시·운·말·행</b><span>Cognitive(인지) · auditory(청각) · visual(시각) · motor/physical(운동·신체) · speech/language(말·언어) · behavioral(행동). 'mental retardation'이 아니라 intellectual disability. 이 6개는 Study Companion의 exceptionality 영역을 외우는 묶음이고, IDEA의 13개 범주(SLD, ADHD → OHI, autism, ED 포함)와는 따로 기억하기.</span></div>
+      <div class="mn"><b>영어 공부 중 ≠ 장애</b><span>언어 차이는 장애가 아니다. IDEA도 영어 능력 부족이 결정적 이유이면 장애로 판정하지 못하게 함. 먼저 ESL 지원·L1 정보, 그다음 판단.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">오늘의 구호</div>
+      <p><b>IDEA = IEP·특수교육, 504 = 접근 조정, ADA = 사회 전체 / 조정은 길, 수정은 목적지</b></p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="sec-head"><div class="eyebrow">Cross-check</div><h2>자료 교차확인 (ETS · 구 PLT 교재 · 요약 자료)</h2></div>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>자료</th><th>내용</th><th>판정</th><th>시험용 정리</th></tr></thead>
+        <tbody>
+          <tr><td>ETS Study Companion 5625 (I.B)</td><td>예외 영역(cognitive, auditory, visual, motor/physical, speech/language, behavioral)과 IDEA, Section 504, ADA의 교실 실천 의미가 명시됨.</td><td><span class="verdict-chip ok">맞음</span></td><td>법 이름보다 '교사가 IEP/504대로 무엇을 하나'를 묻는다.</td></tr>
+          <tr><td>구 PLT 교재 공통 오류 (§4.1)</td><td>'mental retardation' 용어 사용.</td><td><span class="verdict-chip no">교정</span></td><td>지금 용어는 intellectual disability (Rosa's Law, 2010).</td></tr>
+          <tr><td>REA PLT 교재 오류 (§4.2)</td><td>ADHD를 학습장애로 해설, 6학년에게 developmental delay 적용.</td><td><span class="verdict-chip no">교정</span></td><td>ADHD = 보통 Other Health Impairment 또는 504. Developmental delay = 3–9세 주 선택 범주.</td></tr>
+          <tr><td>[secondary 요약 자료의 흔한 오개념]</td><td>'504 plan도 IDEA의 일부', '시험 문항을 줄여 주는 것도 accommodation'.</td><td><span class="verdict-chip no">교정</span></td><td>504는 Rehabilitation Act(민권법). 기대 내용·양을 줄이면 modification.</td></tr>
+          <tr><td>꼭 볼 것 · 5362 연결</td><td>EL의 특수교육 의뢰: 언어 차이와 장애 구별, L1 평가 정보, ESL 교사 협의.</td><td><span class="verdict-chip add">꼭 볼 것</span></td><td>EL 과잉 의뢰(over-referral)와 과소 판별 둘 다 문제. 증거 수집이 정답.</td></tr>
+          <tr><td>ETS discussion question 관점</td><td>IEP/504 학생을 위해 수업·평가·소통을 어떻게 조정하는지 설명할 수 있어야 함.</td><td><span class="verdict-chip add">보충</span></td><td>정답 = 계획대로 실행 + 특수교사·가정과 협력 + 진전 기록.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ets">
+    <div class="sec-head"><div class="eyebrow">Test writer</div><h2>ETS 출제자 성향</h2></div>
+    <h3>이름을 숨긴다</h3>
+    <ul class="plain">
+      <li>a plan that lists annual goals and specially designed instruction → IDEA의 IEP</li>
+      <li>needs extended time and a quiet room but no special education services → Section 504 plan</li>
+      <li>educated alongside nondisabled peers to the maximum extent appropriate → LRE</li>
+      <li>parents disagree with the placement and request a hearing → due process</li>
+      <li>is assessed on simplified goals rather than grade-level standards → modification</li>
+    </ul>
+    <h3>지문 신호어</h3>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>지문 신호어</th><th>의미 · 정답 방향</th></tr></thead>
+        <tbody>
+          <tr><td>as required by the IEP / 504 plan</td><td>계획대로 빠짐없이 실행이 정답</td></tr>
+          <tr><td>same standard, different format/time/setting</td><td>accommodation</td></tr>
+          <tr><td>fewer items, easier content, different standard</td><td>modification</td></tr>
+          <tr><td>newcomer, learning English, first language</td><td>언어 차이 먼저 확인 (장애 판단 X)</td></tr>
+          <tr><td>general education classroom with supports</td><td>LRE</td></tr>
+          <tr><td>parent consent, notice, hearing</td><td>부모 권리 / due process</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>함정 보기</h3>
+    <ul class="plain">
+      <li>IDEA ↔ 504 ↔ ADA 형제 용어 맞바꾸기 (특히 504를 특수교육법으로)</li>
+      <li>문항 수 줄이기·쉬운 문제로 바꾸기를 accommodation으로 포장</li>
+      <li>'공평하게' 모두에게 같은 조건 → 계획된 조정을 생략 (교사 편의)</li>
+      <li>조정을 '가능할 때만' 제공 (계획은 의무)</li>
+      <li>EL의 언어 차이를 바로 특수교육 의뢰 (결손 관점)</li>
+      <li>LRE를 '항상 일반 학급 100%'로 단정하는 극단 진술</li>
+      <li>부모 없이 교사·학교만 결정 (가정 배제)</li>
+    </ul>
+    <p class="note"><strong>정답 모양</strong>: 정답은 IEP/504에 적힌 조정을 그대로 실행하고, 기준은 낮추지 않으며, 특수교사·ESL 교사·가정과 협력하고, 큰 결정 전에 증거를 모으는 행동이다.</p>
+    <p class="note"><strong>교재 → ETS 변환</strong>: 구 교재의 'P.L. 94-142 is also known as…' 같은 법 회상 → ETS는 '504 plan 학생의 시험에서 교사가 해야 할 일', '이 변경은 accommodation인가 modification인가', 'EL 의뢰 전 BEST 단계'로 바꿔 묻는다.</p>
+  </section>
+
+  <section id="routine">
+    <div class="sec-head"><div class="eyebrow">Routine</div><h2>사고 순서</h2></div>
+    <ol class="steps">
+      <li>질문어 확인: BEST / MOST inconsistent / FIRST / EXCEPT 표시</li>
+      <li>학생 정보 표시: 어떤 계획(IEP/504)인가, 어떤 조정이 적혀 있나, EL인가</li>
+      <li>보기마다 판정: 방법만 바꿨나(accommodation) vs 기대를 바꿨나(modification)</li>
+      <li>법 형제 용어 가르기: 특수교육(IDEA) / 접근 조정(504) / 사회 전체(ADA)</li>
+      <li>계획 준수 + 협력 + 증거 수집 보기 선택</li>
+    </ol>
+  </section>
+
+  <section id="concept">
+    <div class="sec-head"><div class="eyebrow">Concept check · optional</div><h2>개념 먼저 이해하기 (한국어)</h2></div>
+    <p class="note">영어 문제를 풀기 전에, 오늘 꼭 알아야 할 개념과 ETS가 헷갈리게 내는 부분을 한국어로 확인해요. 실전문제가 아니라 이해용이고, 모든 문제는 선택(옵셔널)이라 건너뛰어도 돼요.</p>
+    <div class="scorebar"><span class="score" id="koScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="koList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="quiz">
+    <div class="sec-head"><div class="eyebrow">Click questions</div><h2>오늘의 문제</h2></div>
+    <div class="scorebar">
+      <span class="score" id="score">맞힌 문제 0 / 2 · 푼 문제 0</span>
+      <button class="btn" id="reset" type="button">모두 다시 풀기</button>
+    </div>
+    <details class="recap">
+      <summary>Day 8 핵심 다시 보기 (Diverse learners)</summary>
+      <ul>
+        <li>Difference ≠ deficit: funds of knowledge = 지식 통장, L1 = 자원.</li>
+        <li>BICS = Break-time Chat 약 2년, CALP = Class Academic Language 5–7년.</li>
+        <li>Krashen MANIA: Monitor · Acquisition-learning · Natural order · Input(i+1) · Affective filter.</li>
+        <li>영재: enrichment(깊게) vs acceleration(빠르게) vs compacting(압축), 같은 문제 더 주기 X.</li>
+      </ul>
+    </details>
+    <p class="note">모든 문제는 선택(옵셔널)이에요. 풀고 싶은 것만 풀어도 돼요.</p>
+    <div id="questions" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="spiral-quiz">
+    <div class="sec-head"><div class="eyebrow">Spiral extra</div><h2>스파이럴 복습 문제</h2></div>
+    <p class="note">스파이럴 복습: 지난 Day 핵심 함정을 다시 묻는 문제 (Day 8 · Day 6 · Day 2). 오늘의 문제와 따로 점수를 매겨요.</p>
+    <div class="scorebar"><span class="score" id="spiralScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="spiralList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="exit">
+    <div class="sec-head"><div class="eyebrow">Exit ticket</div><h2>보지 말고 기억에서 꺼내 쓰기</h2></div>
+    <p class="note">위 레슨을 보지 말고 기억에서 꺼내 고르세요. 문제와 보기는 영어로만 나와요. 하나 고르기와 여러 개 고르기(Select ALL)가 섞여 있어요.</p>
+    <div class="scorebar"><span class="score" id="exitScore">맞힌 문제 0 / 3 · 푼 문제 0</span></div>
+    <div id="exitList" class="opts" style="gap:18px"></div>
+  </section>
+
+  <section id="close">
+    <div class="sec-head"><div class="eyebrow">Spiral review</div><h2>IDEA, 504, ADA 간격 복습</h2></div>
+    <div class="dates">
+      <div class="date"><span class="plus">+1일</span><span class="d">11/19</span><span class="plus">목</span></div>
+      <div class="date"><span class="plus">+3일</span><span class="d">11/21</span><span class="plus">토</span></div>
+      <div class="date"><span class="plus">+7일</span><span class="d">11/25</span><span class="plus">수</span></div>
+      <div class="date"><span class="plus">+14일</span><span class="d">12/2</span><span class="plus">수</span></div>
+      <div class="date"><span class="plus">+30일</span><span class="d">12/18</span><span class="plus">금</span></div>
+    </div>
+    <h3>오늘 같이 떠올릴 것</h3>
+    <div class="spiral">
+      <div class="sp"><span class="when">Day 8</span><span>Diverse learners → BICS ~2년 vs CALP 5–7년, difference ≠ deficit, enrichment vs acceleration → BICS=쉬는 시간 2년, CALP=교실 5–7년 / 깊게=enrich, 빠르게=accel</span></div>
+      <div class="sp"><span class="when">Day 6</span><span>Maslow·동기 → physiological → safety → belonging → esteem → self-actualization → 배·안·소·존·자 / 선택권·유능감·관계 = 내적 동기!</span></div>
+      <div class="sp"><span class="when">Day 2</span><span>Bruner → enactive → iconic → symbolic, spiral curriculum → 액션–아이콘–심벌, 같은 자리 한 층 위!</span></div>
+      <div class="sp"><span class="when">Day 9 (오늘)</span><span>Exceptionalities &amp; law → IDEA(IEP, FAPE, LRE, due process) vs 504 vs ADA, accommodation vs modification → IDEA = IEP·특수교육, 504 = 접근 조정, ADA = 사회 전체 / 조정은 길, 수정은 목적지</span></div>
+      <div class="sp"><span class="when">5362 연결</span><span>언어 차이 ≠ 장애: EL 의뢰 전 ESL 교사 협의, L1 정보, 언어 지원 기록이 먼저.</span></div>
+    </div>
+    <div class="oneline">
+      <div class="eyebrow">한 줄 복습</div>
+      <p>IEP는 IDEA, 504는 접근 조정, ADA는 사회 전체, 조정은 길만 바꾸고 수정은 목적지를 바꾼다</p>
+    </div>
+    <div class="next">
+      <div class="eyebrow">내일 · Day 10 · Classroom management</div>
+      <p>첫날부터 가르치고 연습하는 규칙·절차, 예방 중심 학급경영, 존엄을 지키는 교정</p>
+    </div>
+    <p class="note">더 풀고 싶으면 “문제 2개 더”, 모의 연습은 “실전 30문항”이라고 말해 주세요.</p>
+  </section>
+
+  <footer>출제 기준: ETS 5625 Study Companion 형식과 구 PLT 자료(ETS Official Guide 2008, REA, CliffsTestPrep)의 출제 경향을 반영한 독창 문항이며 실제 기출문제가 아님.</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+ {
+  "id": "Q1",
+  "group": "문서 지문형 · I.B",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "문서 지문형 · 계획과 실행의 불일치 찾기",
+  "stem": "Which part of the teacher's plan is MOST inconsistent with Daniel's 504 plan?",
+  "hint": "504 plan 목록과 교사 메모를 한 줄씩 짝지어 보세요. 목록에 없는 것, 그리고 '무엇을' 평가하는지를 바꾼 것이 무엇인가요?",
+  "pattern": "OG 계획 강점·약점형 → 문서 지문형",
+  "stimulus": "<p><b>Excerpt: Section 504 plan, Daniel (Grade 7)<\/b><\/p><ul><li>Extended time (time and a half) on tests and quizzes<\/li><li>Testing in a reduced-distraction setting<\/li><li>Preferential seating near instruction<\/li><li>Directions given in short steps<\/li><\/ul><p><b>Teacher's note for Friday's unit test<\/b><\/p><blockquote>Daniel will sit near my desk during the review. He will take the test in the library study room with the aide, and he will get time and a half. I'll read directions one step at a time. To keep it fair, I'll remove the essay and ten of the multiple-choice questions from his copy.<\/blockquote>",
+  "steps": [
+   "질문어 표시: 'MOST inconsistent' → 계획과 다른 것 하나",
+   "504 plan 4개 항목과 교사 메모를 줄마다 대응: 좌석 ✓, 장소 ✓, 시간 ✓, 지시 ✓",
+   "남은 메모 'remove the essay and ten… questions' = 계획에 없음",
+   "방법 변경(accommodation)이 아니라 기대 변경(modification) → C 선택"
+  ],
+  "clues": "504 plan의 4개 항목 · 'To keep it fair, I'll remove…'",
+  "tip": "ETS는 오답 행동에 'to keep it fair' 같은 착한 이유를 붙인다. 이유가 아니라 행동이 계획과 맞는지를 볼 것.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Seating Daniel near the teacher's desk during the review",
+    "ok": false,
+    "why": "preferential seating과 일치."
+   },
+   {
+    "k": "B",
+    "t": "Having Daniel take the test in the library study room with the aide",
+    "ok": false,
+    "why": "reduced-distraction setting + 감독 있음 = 계획과 일치."
+   },
+   {
+    "k": "C",
+    "t": "Removing the essay and ten multiple-choice questions from Daniel's test",
+    "ok": true,
+    "why": "평가 내용·양을 줄임 = modification. 504 plan에 없고 기준을 낮춤."
+   },
+   {
+    "k": "D",
+    "t": "Reading the directions to Daniel one step at a time",
+    "ok": false,
+    "why": "'directions in short steps'와 일치."
+   }
+  ]
+ },
+ {
+  "id": "Q2",
+  "group": "적용 · I.B",
+  "level": "Medium–Hard",
+  "type": "single",
+  "time": 72,
+  "src": "짧은 지문 + BEST 다음 단계 · 언어 차이 vs 장애",
+  "stem": "Which action should the teacher take NEXT?",
+  "hint": "Sofia의 강점(포르투갈어 독서, 친구 보고 따라 하기)을 표시하세요. 이 아이에게 필요한 건 특수교육 의뢰일까요, 언어 지원일까요?",
+  "pattern": "OG 행동 원인 가설 + 확인 → BEST 증거 수집형",
+  "stimulus": "<p><b>Teacher's notes, Grade 2<\/b><\/p><ul><li>Sofia, age 7, arrived from Brazil five months ago; Portuguese is spoken at home.<\/li><li>She rarely speaks English in class but follows routines by watching classmates.<\/li><li>Her mother says Sofia read chapter books in Portuguese before moving.<\/li><li>A colleague suggests referring Sofia for a special education evaluation for a speech or language impairment.<\/li><\/ul>",
+  "steps": [
+   "질문어 표시: 'NEXT' → 지금 할 다음 단계",
+   "증거 표시: 입국 5개월, 집에서 포르투갈어, 관찰로 루틴 따라 함, L1 독서 능력",
+   "진단: silent period + L1 문해력 강점 = 언어 차이 신호, 장애 신호 없음",
+   "지우기: 즉시 의뢰(B, 결손 관점), 504 면제(C, 법 혼동), 2년 대기(D, 방치)",
+   "ESL 협력 + L1 정보 + 지원 기록(A) 선택"
+  ],
+  "clues": "'five months ago' · 'follows routines by watching classmates' · 'read chapter books in Portuguese'",
+  "tip": "ETS의 '증거 수집' 정답은 막연한 기다림이 아니라 목적 있는 정보 수집 + 지금 줄 수 있는 지원이 함께 있다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Consult the ESL teacher, gather information on Sofia's Portuguese language and literacy skills, and provide and document targeted English language support.",
+    "ok": true,
+    "why": "언어 차이 vs 장애를 가르는 증거 수집 + ESL 협력 + 지원 기록. silent period·L1 문해력 강점이 보임."
+   },
+   {
+    "k": "B",
+    "t": "Refer Sofia right away for an IDEA evaluation for a speech or language impairment.",
+    "ok": false,
+    "why": "언어 차이를 장애로 판단 (형제 용어: speech/language impairment vs 언어 차이). 장애 증거 없음."
+   },
+   {
+    "k": "C",
+    "t": "Request a Section 504 plan that excuses Sofia from English reading tasks.",
+    "ok": false,
+    "why": "504는 장애가 대상. 영어 학습 중은 장애가 아니고, 과제 면제는 기대를 낮춤."
+   },
+   {
+    "k": "D",
+    "t": "Wait until Sofia has been in the school for two full years before considering any support.",
+    "ok": false,
+    "why": "판단 보류 + 지원 없이 방치. 언어 지원은 지금 필요."
+   }
+  ]
+ }
+];
+
+const SPIRAL = [
+ {
+  "id": "SP1",
+  "group": "스파이럴 · Day 8",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · 영재 EL 판별",
+  "stem": "A fifth-grade English learner who has been in the United States for one year solves math problems two grade levels above his class but writes very short answers in English. Which teacher response is MOST appropriate?",
+  "hint": "Day 8: 영재는 깊게/빠르게, 언어 차이는 결손이 아니에요. 두 가지를 동시에 살리는 보기를 고르세요.",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "증거 표시: 수학 2학년 위 수준(강점), 영어 글쓰기 짧음(언어 발달 중)",
+   "결손 관점(A, C)과 교사 편의(B) 지우기",
+   "강점 판별 + 심화 + 언어 비계가 모두 있는 D 확인",
+   "D 선택"
+  ],
+  "clues": "'two grade levels above' · 'in the United States for one year'",
+  "tip": "ETS는 '영어가 늘면 그때'라는 그럴듯한 대기 보기를 자주 넣는다. 강점은 지금 살린다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Wait until he is proficient in English before considering him for gifted services.",
+    "ok": false,
+    "why": "언어를 영재성의 조건으로 삼음 = 결손 관점, 영재 EL 과소 판별."
+   },
+   {
+    "k": "B",
+    "t": "Give him more grade-level worksheets so he stays busy.",
+    "ok": false,
+    "why": "more of the same + 교사 편의."
+   },
+   {
+    "k": "C",
+    "t": "Place him in a remedial reading group for all subjects.",
+    "ok": false,
+    "why": "언어 지원 필요를 전 과목 보충으로 확대, 수학 강점 무시."
+   },
+   {
+    "k": "D",
+    "t": "Nominate him for gifted evaluation using measures that reduce language demands, and provide math enrichment with language scaffolds.",
+    "ok": true,
+    "why": "강점 기반 + 언어 부담을 줄인 판별 + 심화(enrichment)와 언어 비계 동시 제공."
+   }
+  ]
+ },
+ {
+  "id": "SP2",
+  "group": "스파이럴 · Day 6",
+  "level": "Medium",
+  "type": "single",
+  "time": 72,
+  "src": "적용형 · Maslow 결핍 욕구",
+  "stem": "A sixth grader whose family recently moved into a temporary shelter often falls asleep in class and misses homework. Which teacher action should come FIRST?",
+  "hint": "Day 6 '배·안·소·존·자': 잠과 안전이 흔들리는데 숙제 보상이 먼저일까요?",
+  "pattern": "REA 장면→BEST 행동 → 적용형",
+  "steps": [
+   "질문어 표시: 'FIRST'",
+   "증거 표시: 임시 거처, 수업 중 잠듦 = 생리·안전 욕구 결핍",
+   "처벌(A), 성급한 장애 의뢰(C), 외적 보상(D) 지우기",
+   "학교 인력 협력 + 기본 욕구 지원 B 선택"
+  ],
+  "clues": "'temporary shelter' · 'falls asleep in class'",
+  "tip": "ETS 정답은 상담교사·사회복지사·간호사 같은 학교 인력과 협력하는 모양이 많다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Lower his grade for each missing assignment to show that deadlines matter.",
+    "ok": false,
+    "why": "처벌. 기본 욕구 문제를 무시."
+   },
+   {
+    "k": "B",
+    "t": "Work with the school counselor or social worker to connect the family with resources such as school meal programs, and give him flexible time for homework.",
+    "ok": true,
+    "why": "Maslow: 생리·안전 욕구 먼저 + 학교 인력·가정과 협력."
+   },
+   {
+    "k": "C",
+    "t": "Refer him for a special education evaluation for an emotional disturbance.",
+    "ok": false,
+    "why": "환경 원인이 분명한데 장애로 단정 (오늘 Day 9 형제 함정)."
+   },
+   {
+    "k": "D",
+    "t": "Start a sticker chart that rewards each completed homework assignment.",
+    "ok": false,
+    "why": "외적 보상. 잠·안정 같은 결핍 욕구를 해결하지 못함."
+   }
+  ]
+ },
+ {
+  "id": "SP3",
+  "group": "스파이럴 · Day 2",
+  "level": "Easy–Medium",
+  "type": "single",
+  "time": 72,
+  "src": "장면→이론 적용형 · Bruner 3 modes",
+  "stem": "To teach subtraction, a first-grade teacher has students first act out taking away blocks, then draw pictures of the problem, and finally write number sentences such as 7 - 3 = 4. The sequence MOST closely reflects which idea?",
+  "hint": "Day 2 '액션–아이콘–심벌'! 블록 → 그림 → 숫자식.",
+  "pattern": "Cliffs 장면→용어 → 적용형",
+  "steps": [
+   "증거 표시: act out(행동) → draw(그림) → write number sentences(기호)",
+   "세 단계 표상 = Bruner",
+   "나이 단계(Piaget), 민주 교실(Dewey), 강화(Skinner) 지우기",
+   "C 선택"
+  ],
+  "clues": "'act out… then draw… finally write'",
+  "tip": "ETS는 Bruner 장면에 Piaget를 짝 오답으로 둔다. '단계(나이)'인지 '표상(방식)'인지로 가른다.",
+  "options": [
+   {
+    "k": "A",
+    "t": "Piaget's stages of cognitive development",
+    "ok": false,
+    "why": "나이에 따른 단계. 한 수업 안의 표상 순서가 아님 (다른 이론가)."
+   },
+   {
+    "k": "B",
+    "t": "Dewey's democratic classroom",
+    "ok": false,
+    "why": "학급 공동체·민주적 참여. 표상 순서와 무관."
+   },
+   {
+    "k": "C",
+    "t": "Bruner's enactive, iconic, and symbolic modes of representation",
+    "ok": true,
+    "why": "행동(블록) → 그림 → 기호(식) = 액션–아이콘–심벌."
+   },
+   {
+    "k": "D",
+    "t": "Skinner's shaping through successive approximations",
+    "ok": false,
+    "why": "강화로 행동을 조금씩 다듬기. 표상 방식과 다름 (다른 이론 가족)."
+   }
+  ]
+ }
+];
+
+const EXIT = [
+ {
+  "id": "E1",
+  "group": "출구 티켓 · I.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · 법과 문서",
+  "stem": "Which law requires an individualized education program (IEP) for each eligible student with a disability?",
+  "hint": "IDEA = IEP, 글자도 비슷!",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "The Individuals with Disabilities Education Act (IDEA)",
+    "ok": true,
+    "why": "IDEA = IEP·특수교육."
+   },
+   {
+    "k": "B",
+    "t": "Section 504 of the Rehabilitation Act",
+    "ok": false,
+    "why": "504 plan을 쓰는 민권법. IEP를 요구하는 법이 아님."
+   },
+   {
+    "k": "C",
+    "t": "The Americans with Disabilities Act (ADA)",
+    "ok": false,
+    "why": "사회 전체 차별 금지. 학생별 교육계획 없음."
+   },
+   {
+    "k": "D",
+    "t": "The Family Educational Rights and Privacy Act (FERPA)",
+    "ok": false,
+    "why": "교육 기록 개인정보법 (Day 24)."
+   }
+  ]
+ },
+ {
+  "id": "E2",
+  "group": "출구 티켓 · I.B",
+  "level": "Easy",
+  "type": "all",
+  "time": 30,
+  "src": "회상 · accommodation 판정",
+  "stem": "Which of the following are accommodations rather than modifications? <em>Select ALL that apply.<\/em>",
+  "hint": "목적지(기준)가 그대로면 조정, 목적지가 바뀌면 수정.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "Extended time on the same test",
+    "ok": true,
+    "why": "시간만 바꿈, 내용·기준 같음."
+   },
+   {
+    "k": "B",
+    "t": "Grading the student against a shorter list of simplified learning goals",
+    "ok": false,
+    "why": "기대 자체를 낮춤 = modification."
+   },
+   {
+    "k": "C",
+    "t": "Having the test read aloud on a math test",
+    "ok": true,
+    "why": "수학 실력을 재는 시험에서 읽기 부담만 없앰 = accommodation."
+   },
+   {
+    "k": "D",
+    "t": "A large-print copy of the class test",
+    "ok": true,
+    "why": "형식만 바꿈."
+   },
+   {
+    "k": "E",
+    "t": "Assigning an easier book on a different topic for the reading unit test",
+    "ok": false,
+    "why": "내용·수준이 바뀜 = modification."
+   }
+  ]
+ },
+ {
+  "id": "E3",
+  "group": "출구 티켓 · I.B",
+  "level": "Easy",
+  "type": "single",
+  "time": 30,
+  "src": "회상 · IDEA 범주 (EXCEPT)",
+  "stem": "IDEA's disability categories include all of the following EXCEPT",
+  "hint": "EXCEPT 문제! '장애 범주가 아닌 것'을 찾으세요.",
+  "pattern": "회상 → 객관식 인출형",
+  "options": [
+   {
+    "k": "A",
+    "t": "autism",
+    "ok": false,
+    "why": "IDEA 범주에 있음."
+   },
+   {
+    "k": "B",
+    "t": "specific learning disability",
+    "ok": false,
+    "why": "IDEA 범주에 있음."
+   },
+   {
+    "k": "C",
+    "t": "intellectual disability",
+    "ok": false,
+    "why": "IDEA 범주에 있음 (옛 용어 mental retardation 대체)."
+   },
+   {
+    "k": "D",
+    "t": "giftedness",
+    "ok": true,
+    "why": "영재성은 IDEA 장애 범주가 아님 (주별 영재 정책으로 지원)."
+   }
+  ]
+ }
+];
+
+const KO = [
+ {
+  "id": "K1",
+  "group": "개념 이해",
+  "level": "Easy",
+  "type": "single",
+  "time": 0,
+  "src": "핵심 개념 확인",
+  "stem": "IDEA의 'FAPE in the LRE'란?",
+  "hint": "공짜로 딱 맞게, 친구들 곁에서!",
+  "pattern": "개념 이해 → 한국어 확인형",
+  "tip": "LRE는 '무조건 100% 일반 학급'이 아니에요",
+  "explain": "FAPE는 무상(Free)의 적절한(Appropriate) 공교육, LRE는 가능한 한 비장애 또래와 함께하는 환경이에요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "특수학급에서만 교육",
+    "ok": false,
+    "why": "LRE는 또래와 함께예요."
+   },
+   {
+    "k": "B",
+    "t": "부모가 비용 부담",
+    "ok": false,
+    "why": "F는 Free, 무상이에요."
+   },
+   {
+    "k": "C",
+    "t": "모두 똑같은 수업",
+    "ok": false,
+    "why": "A는 학생에게 맞는 교육이에요."
+   },
+   {
+    "k": "D",
+    "t": "무상·맞춤 교육, 또래와 함께",
+    "ok": true,
+    "why": "맞아요. 공짜로 딱 맞게!"
+   }
+  ]
+ },
+ {
+  "id": "K2",
+  "group": "헷갈리는 쌍",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "헷갈리는 쌍 구별",
+  "stem": "특수교육 없이 시험 시간 연장만 필요해요. 문서는?",
+  "hint": "조정만 필요 = 504, 특수교육 = IEP",
+  "pattern": "형제 개념 → 구별형",
+  "tip": "'accommodations only' → 504 (조정만)",
+  "explain": "IDEA는 특수교육(IEP), Section 504는 특수교육 없이 접근 조정(504 plan), ADA는 사회 전체의 차별 금지예요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "IEP",
+    "ok": false,
+    "why": "IEP는 특수교육 대상 문서예요."
+   },
+   {
+    "k": "B",
+    "t": "ADA plan",
+    "ok": false,
+    "why": "학생 개인용 ADA 문서는 없어요."
+   },
+   {
+    "k": "C",
+    "t": "504 plan",
+    "ok": true,
+    "why": "맞아요. 접근 조정을 담아요."
+   },
+   {
+    "k": "D",
+    "t": "문서 없이 교사 재량",
+    "ok": false,
+    "why": "문서로 남기고 꼭 지켜야 해요."
+   }
+  ]
+ },
+ {
+  "id": "K3",
+  "group": "ETS 성향",
+  "level": "Medium",
+  "type": "single",
+  "time": 0,
+  "src": "ETS 출제 성향",
+  "stem": "'부모가 배치에 반대하며 청문을 요청해요'는?",
+  "hint": "동의·통지·청문 = 부모 due process",
+  "pattern": "ETS 신호어·함정 → 판별형",
+  "tip": "'disagree, hearing' = 부모의 due process",
+  "explain": "IDEA는 부모에게 동의권과 due process(이의 제기·청문) 권리를 줘요. 배치에 반대하면 청문을 요청할 수 있어요.",
+  "options": [
+   {
+    "k": "A",
+    "t": "LRE",
+    "ok": false,
+    "why": "LRE는 또래와 함께하는 환경이에요."
+   },
+   {
+    "k": "B",
+    "t": "due process(적법 절차)",
+    "ok": true,
+    "why": "맞아요. 부모의 이의 제기 권리예요."
+   },
+   {
+    "k": "C",
+    "t": "504 plan",
+    "ok": false,
+    "why": "접근 조정 문서예요."
+   },
+   {
+    "k": "D",
+    "t": "FAPE",
+    "ok": false,
+    "why": "FAPE는 무상의 적절한 교육이에요."
+   }
+  ]
+ }
+];
+
+const TYPE_LABEL = { single: "하나 고르기", two: "Select TWO", all: "여러 개 고르기", match: "짝짓기 (드래그 대체)" };
+const SETS = [
+  { box: "koList", label: "개념", scoreId: "koScore", items: KO },
+  { box: "questions", label: "오늘의 문제", scoreId: null, items: QUESTIONS },
+  { box: "spiralList", label: "스파이럴", scoreId: "spiralScore", items: SPIRAL },
+  { box: "exitList", label: "Exit", scoreId: "exitScore", items: EXIT }
+].filter(set => set.items.length);
+const state = {};
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+
+function updateScore() {
+  let doneAll = 0, totalAll = 0;
+  const parts = SETS.map(set => {
+    let right = 0, done = 0;
+    set.items.forEach(q => { const s = state[q.id]; if (s && s.done) { done++; if (s.correct) right++; } });
+    doneAll += done;
+    totalAll += set.items.length;
+    const text = set.label + " " + right + "/" + set.items.length;
+    if (set.scoreId) {
+      const box = document.getElementById(set.scoreId);
+      if (box) box.textContent = "맞힌 문제 " + right + " / " + set.items.length + " · 푼 문제 " + done;
+    }
+    return text;
+  });
+  document.getElementById("score").textContent = parts.join(" · ") + " · 푼 문제 " + doneAll + "/" + totalAll;
+}
+
+function renderQuestion(q) {
+  state[q.id] = { sel: new Set(), done: false, correct: false };
+  const card = el("article", "q");
+  card.id = "q-" + q.id;
+  const meta = el("div", "q-meta");
+  meta.append(el("span", "qid", q.id), el("span", "", q.group), el("span", "", q.level), el("span", "", TYPE_LABEL[q.type]), el("span", "", q.time ? "목표 " + q.time + "초" : "선택 · 한국어"));
+  card.append(meta);
+  if (q.stimulus) card.append(el("div", "stimulus", q.stimulus));
+  card.append(el("p", "stem", q.stem));
+  if (q.type === "match") return renderMatch(q, card);
+
+  const opts = el("div", "opts");
+  const buttons = {};
+  q.options.forEach(o => {
+    const b = el("button", "opt");
+    b.type = "button";
+    b.id = "opt-" + q.id + "-" + o.k;
+    b.setAttribute("aria-pressed", "false");
+    b.append(el("span", "k", o.k));
+    const body = el("span", "body");
+    body.append(el("span", "", o.t));
+    b.append(body);
+    b._body = body;
+    b.addEventListener("click", () => onPick(q, o.k, buttons, card));
+    buttons[o.k] = b;
+    opts.append(b);
+  });
+  card.append(opts);
+
+  const actions = el("div", "q-actions");
+  let hint = null;
+  if (q.hint) {
+    const hintBtn = el("button", "btn", "한국어 힌트");
+    hintBtn.type = "button";
+    hintBtn.id = "hint-" + q.id;
+    hint = el("p", "hint", "힌트: " + q.hint);
+    hint.hidden = true;
+    hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+    actions.append(hintBtn);
+  }
+  let checkBtn = null, err = null;
+  if (q.type !== "single") {
+    checkBtn = el("button", "btn primary", "정답 확인");
+    checkBtn.type = "button";
+    checkBtn.id = "check-" + q.id;
+    err = el("span", "err");
+    err.setAttribute("role", "alert");
+    checkBtn.addEventListener("click", () => {
+      const n = state[q.id].sel.size;
+      if (q.type === "two" && n !== 2) { err.textContent = "정확히 2개를 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+      if (q.type === "all" && n < 1) { err.textContent = "하나 이상 골라 주세요."; return; }
+      err.textContent = "";
+      submit(q, buttons, card, checkBtn);
+    });
+    actions.append(checkBtn, err);
+  }
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function onPick(q, k, buttons, card) {
+  const s = state[q.id];
+  if (s.done) return;
+  if (q.type === "single") {
+    s.sel = new Set([k]);
+    submit(q, buttons, card, null);
+    return;
+  }
+  if (s.sel.has(k)) s.sel.delete(k); else s.sel.add(k);
+  Object.entries(buttons).forEach(([key, b]) => {
+    const on = s.sel.has(key);
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const err = card.querySelector(".err");
+  if (err) err.textContent = "";
+}
+
+function submit(q, buttons, card, checkBtn) {
+  const s = state[q.id];
+  s.done = true;
+  const correctKeys = q.options.filter(o => o.ok).map(o => o.k);
+  s.correct = correctKeys.length === s.sel.size && correctKeys.every(k => s.sel.has(k));
+  q.options.forEach(o => {
+    const b = buttons[o.k];
+    b.disabled = true;
+    b.classList.remove("sel");
+    const picked = s.sel.has(o.k);
+    let tag = "";
+    if (o.ok && picked) { b.classList.add("right"); tag = "<span class=\"tag ok\">정답 · 내 선택</span>"; }
+    else if (o.ok) { b.classList.add(q.type === "single" ? "right" : "missed"); tag = q.type === "single" ? "<span class=\"tag ok\">정답</span>" : "<span class=\"tag miss\">놓친 정답</span>"; }
+    else if (picked) { b.classList.add("wrong"); tag = "<span class=\"tag no\">오답 · 내 선택</span>"; }
+    b._body.append(el("span", "why", tag + o.why));
+  });
+  if (checkBtn) checkBtn.disabled = true;
+
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + correctKeys.join(", ") + "예요."));
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) {
+    res.append(el("h4", "", "지문 단서"));
+    res.append(el("p", "tip", q.clues));
+  }
+  if (q.explain) {
+    res.append(el("h4", "", "개념 정리"));
+    res.append(el("p", "explain", q.explain));
+  }
+  if (q.tip) {
+    res.append(el("h4", "", "ETS 성향"));
+    res.append(el("p", "tip", q.tip));
+  }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+/* type "match": simulated drag-and-drop with one select per item; all-or-nothing like "two" */
+function addHint(q, card, actions) {
+  if (!q.hint) return null;
+  const hintBtn = el("button", "btn", "한국어 힌트");
+  hintBtn.type = "button";
+  hintBtn.id = "hint-" + q.id;
+  const hint = el("p", "hint", "힌트: " + q.hint);
+  hint.hidden = true;
+  hintBtn.addEventListener("click", () => { hint.hidden = !hint.hidden; hintBtn.textContent = hint.hidden ? "한국어 힌트" : "힌트 숨기기"; });
+  actions.append(hintBtn);
+  return hint;
+}
+
+function renderMatch(q, card) {
+  const m = q.match;
+  const s = state[q.id];
+  s.pick = {};
+  const bank = el("ul", "mbank");
+  m.choices.forEach(c => { const li = el("li", "", ""); li.append(el("span", "k", c.k + "."), el("span", "", c.t)); bank.append(li); });
+  card.append(bank);
+  const rows = el("div", "mrows");
+  const selects = {};
+  const checkBtn = el("button", "btn primary", "정답 확인");
+  checkBtn.type = "button";
+  checkBtn.id = "check-" + q.id;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const err = el("span", "err");
+  err.setAttribute("role", "alert");
+  const count = () => m.items.filter(it => s.pick[it.k]).length;
+  m.items.forEach(it => {
+    const row = el("div", "mrow");
+    row.id = "mrow-" + q.id + "-" + it.k;
+    const label = el("label", "", "");
+    label.htmlFor = "sel-" + q.id + "-" + it.k;
+    label.append(el("span", "k", it.k), el("span", "", it.t));
+    const sel = document.createElement("select");
+    sel.id = "sel-" + q.id + "-" + it.k;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.textContent = "— choose —";
+    sel.append(ph);
+    m.choices.forEach(c => { const o = document.createElement("option"); o.value = c.k; o.innerHTML = c.k + ". " + c.t; sel.append(o); });
+    sel.addEventListener("change", () => {
+      if (s.done) return;
+      s.pick[it.k] = sel.value;
+      checkBtn.setAttribute("aria-disabled", count() === m.items.length ? "false" : "true");
+      err.textContent = "";
+    });
+    row.append(label, sel);
+    row._sel = sel;
+    selects[it.k] = row;
+    rows.append(row);
+  });
+  card.append(rows);
+  const actions = el("div", "q-actions");
+  const hint = addHint(q, card, actions);
+  checkBtn.addEventListener("click", () => {
+    if (s.done) return;
+    const n = count();
+    if (n !== m.items.length) { err.textContent = "세 항목을 모두 골라야 해요. 지금 " + n + "개를 골랐어요."; return; }
+    err.textContent = "";
+    submitMatch(q, selects, card, checkBtn);
+  });
+  actions.append(checkBtn, err);
+  card.append(actions);
+  if (hint) card.append(hint);
+  return card;
+}
+
+function submitMatch(q, selects, card, checkBtn) {
+  const m = q.match;
+  const s = state[q.id];
+  s.done = true;
+  s.correct = m.items.every(it => s.pick[it.k] === m.answer[it.k]);
+  const byK = {};
+  m.choices.forEach(c => { byK[c.k] = c; });
+  m.items.forEach(it => {
+    const row = selects[it.k];
+    row._sel.disabled = true;
+    const ok = s.pick[it.k] === m.answer[it.k];
+    row.classList.add(ok ? "right" : "wrong");
+    const ans = byK[m.answer[it.k]] || { k: m.answer[it.k], t: "" };
+    const tag = ok ? "<span class=\"tag ok\">정답 · 내 선택</span>" : "<span class=\"tag no\">오답 · 내 선택</span><b>정답: " + ans.k + ". " + ans.t + "</b> · ";
+    row.append(el("span", "why", tag + ((m.why && m.why[it.k]) || "")));
+  });
+  checkBtn.disabled = true;
+  checkBtn.setAttribute("aria-disabled", "true");
+  const used = new Set(m.items.map(it => m.answer[it.k]));
+  const unused = m.choices.filter(c => !used.has(c.k));
+  const res = el("div", "result");
+  res.append(el("p", "verdict " + (s.correct ? "ok" : "no"), s.correct ? "정답이에요." : "아쉬워요. 정답은 " + m.items.map(it => it.k + " → " + m.answer[it.k]).join(", ") + "예요."));
+  if (unused.length && m.whyUnused) {
+    res.append(el("h4", "", "쓰지 않는 보기"));
+    res.append(el("p", "tip", unused.map(c => c.k + ". " + c.t).join(", ") + ": " + m.whyUnused));
+  }
+  if (q.steps && q.steps.length) {
+    res.append(el("h4", "", "사고 순서"));
+    const ol = el("ol", "steps");
+    q.steps.forEach(t => ol.append(el("li", "", t)));
+    res.append(ol);
+  }
+  if (q.clues) { res.append(el("h4", "", "지문 단서")); res.append(el("p", "tip", q.clues)); }
+  if (q.tip) { res.append(el("h4", "", "ETS 성향")); res.append(el("p", "tip", q.tip)); }
+  if (q.src) res.append(el("p", "src", q.src));
+  if (q.pattern) res.append(el("p", "pattern", "[" + q.pattern + "]"));
+  card.append(res);
+  updateScore();
+}
+
+function renderAll() {
+  SETS.forEach(set => {
+    const box = document.getElementById(set.box);
+    if (!box) return;
+    box.innerHTML = "";
+    set.items.forEach(q => box.append(renderQuestion(q)));
+  });
+  updateScore();
+}
+
+document.getElementById("reset").addEventListener("click", renderAll);
+renderAll();
+</script>
+<a href="index.html" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#2747A8;color:#fff;font:600 15px system-ui;padding:11px 16px;border-radius:999px;text-decoration:none">← 목록</a>
+</body>
+</html>
