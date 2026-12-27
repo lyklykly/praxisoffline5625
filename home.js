@@ -1,3 +1,4 @@
+if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());
 const $=i=>document.getElementById(i),load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const add=(box,href,t,s)=>{const a=document.createElement('a');a.href=href;const b=document.createElement('b');b.textContent=t;const c=document.createElement('span');c.textContent=s;a.append(b,c);$(box).append(a)};
 IDX.quizzes.forEach(q=>{const s=load('q-'+q.id),n=s?Object.keys(s.a).length:0,r=s?Object.values(s.a).filter(x=>x.ok).length:0;add('quizzes','quiz.html#'+q.id,q.title,n?`${n}/${q.n} 풀이 · 정답 ${r}`:`${q.n}문항`)});

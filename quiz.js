@@ -25,5 +25,9 @@ function done(){const v=Object.values(S.a),r=v.filter(x=>x.ok).length,w=Q.map((_
 app.append(E('p','q',`정답 ${r} / ${Q.length}`),E('p','muted',`틀린 문제 ${w.length}개 · 안 푼 문제 ${u.length}개`));const row=E('div','row');
 if(w.length)row.append(btn('틀린 문제 다시 풀기','p',()=>{w.forEach(i=>delete S.a[i]);save();mode='wrong';list=w;go(0)}));
 if(u.length)row.append(btn('안 푼 문제 풀기','',()=>{mode='all2';list=u;go(0)}));
-row.append(btn('처음부터 다시','',()=>{S={a:{},pos:0};save();mode='all';list=Q.map((_,i)=>i);go(0)}));app.append(row)}
+row.append(btn('처음부터 다시','',restart));app.append(row)}
+function restart(){S={a:{},pos:0};save();mode='all';list=Q.map((_,i)=>i);go(0)}
+const G=x=>document.getElementById(x);
+G('reset').onclick=()=>{if(!Q)return;G('askT').textContent=`이 퀴즈에서 푼 ${Object.keys(S.a).length}문항의 체크와 점수를 지우고 1번부터 다시 풀까요?`;G('ask').hidden=false;scrollTo(0,0);G('askNo').focus()};
+G('askNo').onclick=()=>{G('ask').hidden=true};G('askYes').onclick=()=>{G('ask').hidden=true;restart()};
 if(meta){const s=document.createElement('script');s.src=meta.file;s.onload=boot;document.body.append(s)}else location.replace('index.html');

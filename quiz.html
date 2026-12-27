@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>퀴즈</title><link rel="stylesheet" href="app.css"></head>
-<body><main class="quiz"><nav><a class="btn" href="index.html">← 목록</a><span id="score"></span></nav>
+<body><main class="quiz"><nav><a class="btn" href="index.html">← 목록</a><span class="navr"><span id="score"></span><button id="reset" class="btn" type="button">↺ 리셋</button></span></nav>
+<div id="ask" class="ask" role="alertdialog" aria-labelledby="askT" hidden><p id="askT"></p><div class="row"><button id="askNo" class="btn" type="button">취소</button><button id="askYes" class="btn p" type="button">리셋하기</button></div></div>
 <p id="title" class="muted"></p><div id="app"></div></main>
 <script src="content.js"></script><script src="quiz.js"></script></body></html>
